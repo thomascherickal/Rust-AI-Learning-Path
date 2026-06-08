@@ -763,15 +763,15 @@ export const PHASES = {
 };
 
 export const TECH_CARDS = [
-  { icon: "🦀", name: "Rust",         desc: "Systems programming, ownership model, zero-cost abstractions", accent: "var(--grad-rust)", pill: "rust" },
-  { icon: "🐍", name: "Python",       desc: "Advanced async, metaclasses, type system, protocols",           accent: "linear-gradient(135deg,#3b82f6,#60a5fa)", pill: "python" },
-  { icon: "🧠", name: "TensorFlow",   desc: "Custom training loops, tf.data, TFX production pipelines",     accent: "var(--grad-blockchain)", pill: "tf" },
-  { icon: "🔥", name: "PyTorch",      desc: "Autograd, Lightning, fine-tuning, torch.compile + Triton",     accent: "linear-gradient(135deg,#ec4899,#f43f5e)", pill: "pytorch" },
+  { icon: "🦀", name: "Rust", desc: "Systems programming, ownership model, zero-cost abstractions", accent: "var(--grad-rust)", pill: "rust" },
+  { icon: "🐍", name: "Python", desc: "Advanced async, metaclasses, type system, protocols", accent: "linear-gradient(135deg,#3b82f6,#60a5fa)", pill: "python" },
+  { icon: "🧠", name: "TensorFlow", desc: "Custom training loops, tf.data, TFX production pipelines", accent: "var(--grad-blockchain)", pill: "tf" },
+  { icon: "🔥", name: "PyTorch", desc: "Autograd, Lightning, fine-tuning, torch.compile + Triton", accent: "linear-gradient(135deg,#ec4899,#f43f5e)", pill: "pytorch" },
   { icon: "🤖", name: "AI Engineering", desc: "RAG, agents, LLMOps, vector databases, multi-agent systems", accent: "var(--grad-ai)", pill: "ai" },
-  { icon: "⛓️", name: "Blockchain",   desc: "Solana, Anchor, smart contracts, Substrate, Polkadot",         accent: "linear-gradient(135deg,#00d4ff,#06b6d4)", pill: "blockchain" },
-  { icon: "⚛️", name: "Quantum",      desc: "Qiskit, quantum gates, Grover's/Shor's, PennyLane QML",       accent: "linear-gradient(135deg,#10b981,#34d399)", pill: "quantum" },
+  { icon: "⛓️", name: "Blockchain", desc: "Solana, Anchor, smart contracts, Substrate, Polkadot", accent: "linear-gradient(135deg,#00d4ff,#06b6d4)", pill: "blockchain" },
+  { icon: "⚛️", name: "Quantum", desc: "Qiskit, quantum gates, Grover's/Shor's, PennyLane QML", accent: "linear-gradient(135deg,#10b981,#34d399)", pill: "quantum" },
   { icon: "🔍", name: "AI Code Reading", desc: "Understand, analyze, and modify production AI code", accent: "linear-gradient(135deg,#8b5cf6,#a78bfa)", pill: "ai" }
 ];
 
 // Start date of the curriculum
-export const START_DATE = new Date("2026-06-08");
+export const START_DATE = new Date("2026-06-10");

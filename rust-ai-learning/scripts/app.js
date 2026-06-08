@@ -601,7 +601,7 @@ function setupSearch() {
 
     results.innerHTML = matches.length
       ? matches.map(d => `
-          <div class="search-result-item" onclick="overlay.setAttribute('hidden','');window.location.hash='/day/${d.day}'">
+          <div class="search-result-item" onclick="document.getElementById('searchOverlay').setAttribute('hidden','');window.location.hash='/day/${d.day}'">
             <span class="result-day">Day ${d.day}</span>
             <span class="result-title">${d.title}
               ${d.type === 'project' ? '<span style="color:var(--clr-gold-light);font-size:0.7rem;margin-left:0.5rem">PROJECT</span>' : ''}

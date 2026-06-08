@@ -32,7 +32,7 @@ export function setBreadcrumb(...parts) {
   if (!el) return;
   el.innerHTML = parts.map((p, i) =>
     i < parts.length - 1
-      ? `<span>${escHtml(p)}</span>`
+      ? `<span>${escHtml(p)}</span><span class="breadcrumb-sep" aria-hidden="true"> › </span>`
       : `<span style="color:var(--txt-primary);font-weight:600">${escHtml(p)}</span>`
   ).join('');
 }
@@ -153,20 +153,31 @@ export function techPills(pills) {
 // ── Sidebar mobile control ──
 export function initMobileSidebar() {
   const sidebar = document.getElementById('sidebar');
-  const btn = document.getElementById('mobileMenuBtn');
-  if (!sidebar || !btn) return;
+  const mobileBtn = document.getElementById('mobileMenuBtn');
+  const toggleBtn = document.getElementById('sidebarToggle');
 
-  btn.addEventListener('click', () => {
-    sidebar.classList.toggle('open');
-  });
+  function openSidebar()  { sidebar?.classList.add('open'); }
+  function closeSidebar() { sidebar?.classList.remove('open'); }
+  function toggleSidebar(){ sidebar?.classList.toggle('open'); }
+
+  mobileBtn?.addEventListener('click', toggleSidebar);
+  toggleBtn?.addEventListener('click', toggleSidebar);
 
   // Close on outside click
   document.addEventListener('click', (e) => {
-    if (sidebar.classList.contains('open') &&
+    if (sidebar?.classList.contains('open') &&
         !sidebar.contains(e.target) &&
-        e.target !== btn) {
-      sidebar.classList.remove('open');
+        e.target !== mobileBtn &&
+        e.target !== toggleBtn) {
+      closeSidebar();
     }
+  });
+
+  // Close sidebar when a nav item is clicked on mobile
+  sidebar?.querySelectorAll('.phase-btn, .today-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (window.innerWidth < 768) closeSidebar();
+    });
   });
 }
 

@@ -52,7 +52,7 @@ export function isCompleted(dayNum) {
   return getCompleted().includes(dayNum);
 }
 
-export function getCompletionPct(totalDays = 43) {
+export function getCompletionPct(totalDays = 60) {
   const done = getCompleted().length;
   return Math.round((done / totalDays) * 100);
 }

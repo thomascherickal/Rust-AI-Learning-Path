@@ -1,0 +1,669 @@
+// ═══════════════════════════════════════════════════════════════
+// APP.JS — Main SPA Controller
+// Entry point: orchestrates routing, views, and global state
+// ═══════════════════════════════════════════════════════════════
+
+import { SYLLABUS, PHASES, TECH_CARDS } from '../data/syllabus.js';
+import * as storage from './storage.js';
+import { getTodayLesson, getCurrentDay, getNextDay, getPrevDay,
+         getDaysForPhase, getThisWeekDays, humanDate, shortDate,
+         relativeDate, isToday, isInPast, setupNoonCheck } from './scheduler.js';
+import { loadDayContent, renderDayContent } from './content-loader.js';
+import {
+  showToast, setBreadcrumb, showView, setActiveNav,
+  initMobileSidebar, initThemeToggle, celebrateComplete, scrollToTop
+} from './ui.js';
+
+// ── State ──
+let currentDayNum = null;
+let currentView = 'dashboard';
+let quizAnswers = {}; // track which quiz questions answered this session
+
+// ── Init ──
+document.addEventListener('DOMContentLoaded', async () => {
+  // Apply theme
+  initThemeToggle(storage.getTheme, storage.saveTheme);
+
+  // Mobile sidebar
+  initMobileSidebar();
+
+  // Register global callbacks (used by inline handlers in content)
+  window.__toggleComplete = toggleComplete;
+  window.__setObjCheck = (day, idx, checked) => storage.setObjCheck(day, idx, checked);
+  window.__saveNote = (day, text) => storage.saveNote(day, text);
+  window.__navToDay = navigateToDay;
+  window.__answerQuiz = handleQuizAnswer;
+
+  // Setup sidebar navigation
+  setupNavigation();
+
+  // Setup search
+  setupSearch();
+
+  // Setup noon notification
+  setupNoonCheck((lesson) => {
+    showToast(`📚 Noon Digest: Today's lesson — "${lesson.title}"`, 'info', 8000);
+  });
+
+  // Handle hash routing on load
+  handleHash();
+  window.addEventListener('hashchange', handleHash);
+
+  // Update top-level UI
+  updateProgressUI();
+  updateStreakUI();
+  updateTodayBadge();
+
+  // Show welcome toast if first visit
+  const lastVisit = storage.getLastVisit();
+  if (!lastVisit) {
+    setTimeout(() => showToast('🦀 Welcome to your 60-Day Rust + AI journey! Start with Day 1!', 'success', 6000), 800);
+  }
+});
+
+// ── Hash Router ──
+function handleHash() {
+  const hash = window.location.hash.replace('#', '') || '/dashboard';
+  const parts = hash.split('/').filter(Boolean);
+
+  if (!parts.length || parts[0] === 'dashboard') {
+    navigateToDashboard();
+  } else if (parts[0] === 'phase' && parts[1]) {
+    navigateToPhase(parseInt(parts[1]));
+  } else if (parts[0] === 'day' && parts[1]) {
+    navigateToDay(parseInt(parts[1]));
+  } else if (parts[0] === 'resources') {
+    navigateToResources();
+  } else if (parts[0] === 'notes') {
+    navigateToNotes();
+  } else {
+    navigateToDashboard();
+  }
+}
+
+// ── Navigation Setup ──
+function setupNavigation() {
+  document.getElementById('navDashboard')?.addEventListener('click', () => {
+    window.location.hash = '/dashboard';
+  });
+  document.getElementById('navPhase1')?.addEventListener('click', () => {
+    window.location.hash = '/phase/1';
+  });
+  document.getElementById('navPhase2')?.addEventListener('click', () => {
+    window.location.hash = '/phase/2';
+  });
+  document.getElementById('navPhase3')?.addEventListener('click', () => {
+    window.location.hash = '/phase/3';
+  });
+  document.getElementById('navResources')?.addEventListener('click', () => {
+    window.location.hash = '/resources';
+  });
+  document.getElementById('navNotes')?.addEventListener('click', () => {
+    window.location.hash = '/notes';
+  });
+
+  // Dashboard action buttons
+  document.getElementById('startTodayBtn')?.addEventListener('click', () => {
+    const today = getTodayLesson() || getCurrentDay();
+    if (today) window.location.hash = `/day/${today.day}`;
+  });
+
+  document.getElementById('viewSyllabusBtn')?.addEventListener('click', () => {
+    window.location.hash = '/phase/1';
+  });
+
+  document.getElementById('goTodayBtn')?.addEventListener('click', () => {
+    const today = getTodayLesson() || getCurrentDay();
+    if (today) window.location.hash = `/day/${today.day}`;
+  });
+}
+
+// ── Views ──
+
+// DASHBOARD
+function navigateToDashboard() {
+  currentView = 'dashboard';
+  showView('dashboard');
+  setActiveNav('navDashboard');
+  setBreadcrumb('Dashboard');
+  renderDashboard();
+}
+
+function renderDashboard() {
+  renderTechGrid();
+  renderWeekCalendar();
+  renderActivityFeed();
+  updateProgressUI();
+}
+
+function renderTechGrid() {
+  const grid = document.getElementById('techGrid');
+  if (!grid) return;
+  grid.innerHTML = TECH_CARDS.map((card, i) => `
+    <div class="tech-card anim-fade-up delay-${(i % 4) * 100}" style="--card-accent:${card.accent}"
+         onclick="navigateToCategory('${card.pill}')">
+      <span class="tech-icon">${card.icon}</span>
+      <div class="tech-name">${card.name}</div>
+      <div class="tech-desc">${card.desc}</div>
+    </div>`).join('');
+}
+
+function renderWeekCalendar() {
+  const container = document.getElementById('weekCalendar');
+  if (!container) return;
+
+  const days = getThisWeekDays();
+  const weekDayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+
+  if (!days.length) {
+    container.innerHTML = '<p class="empty-state">No lessons this week. Check back Monday!</p>';
+    return;
+  }
+
+  // Fill in all 5 weekdays
+  container.innerHTML = weekDayNames.map((wdn, i) => {
+    const lesson = days.find(d => d.weekday.startsWith(wdn.slice(0,3).toLowerCase())
+      || d.weekday.toLowerCase().startsWith(wdn.toLowerCase()));
+    if (!lesson) {
+      return `<div class="day-chip" style="opacity:0.4">
+        <div class="chip-day">${wdn}</div>
+        <div class="chip-num">—</div>
+        <div class="chip-type" style="color:var(--txt-muted)">No lesson</div>
+      </div>`;
+    }
+    const done = storage.isCompleted(lesson.day);
+    const today = isToday(lesson.date);
+    const isProj = lesson.type === 'project';
+
+    return `<div class="day-chip ${today ? 'today' : ''} ${done ? 'completed' : ''} ${isProj ? 'project' : ''}"
+      onclick="window.location.hash='/day/${lesson.day}'">
+      ${done ? '<span class="chip-badge done-badge">✓</span>' : ''}
+      ${isProj && !done ? '<span class="chip-badge project-badge">P</span>' : ''}
+      <div class="chip-day">${lesson.weekday.slice(0,3)}</div>
+      <div class="chip-num">${lesson.day}</div>
+      <div class="chip-type">${isProj ? '🏗️ Project' : '📖 Lesson'}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderActivityFeed() {
+  const feed = document.getElementById('activityFeed');
+  if (!feed) return;
+
+  const activity = storage.getActivity().slice(0, 8);
+  if (!activity.length) {
+    feed.innerHTML = '<p class="empty-state">No activity yet. Start learning today! 🚀</p>';
+    return;
+  }
+
+  const icons = { complete: '✅', visit: '👁', quiz: '🧩' };
+  feed.innerHTML = activity.map(a => {
+    const day = SYLLABUS.find(d => d.day === a.day);
+    const timeAgo = formatTimeAgo(a.ts);
+    return `<div class="activity-item anim-fade-up">
+      <div class="activity-icon">${icons[a.type] || '📖'}</div>
+      <div class="activity-text">
+        <div class="activity-title">${
+          a.type === 'complete' ? `Completed Day ${a.day}: ${day?.shortTitle || ''}` :
+          a.type === 'visit'    ? `Visited Day ${a.day}: ${day?.shortTitle || ''}` :
+          `Took quiz for Day ${a.day}`
+        }</div>
+        <div class="activity-time">${timeAgo}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// PHASE VIEW
+function navigateToPhase(phaseNum) {
+  currentView = 'phase';
+  showView('phase');
+  const navIds = { 1: 'navPhase1', 2: 'navPhase2', 3: 'navPhase3' };
+  setActiveNav(navIds[phaseNum] || 'navPhase1');
+  setBreadcrumb('Curriculum', `Phase ${phaseNum}`);
+  renderPhaseView(phaseNum);
+}
+
+function renderPhaseView(phaseNum) {
+  const phase = PHASES[phaseNum];
+  const days = getDaysForPhase(phaseNum);
+  const completed = days.filter(d => storage.isCompleted(d.day)).length;
+  const pct = days.length ? Math.round((completed / days.length) * 100) : 0;
+
+  // Phase header
+  const header = document.getElementById('phaseHeader');
+  if (header) {
+    header.innerHTML = `
+      <div class="phase-progress-bar">
+        <span class="phase-prog-label">${phase.icon} ${phase.title}</span>
+        <div class="phase-prog-track"><div class="phase-prog-fill" style="width:${pct}%"></div></div>
+        <span class="phase-prog-pct">${pct}%</span>
+      </div>
+      <h2 class="phase-title" style="background:${phase.gradient};-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
+        ${phase.title}
+      </h2>
+      <p class="phase-description">${phase.description}</p>
+    `;
+  }
+
+  // Day grid
+  const grid = document.getElementById('dayGrid');
+  if (!grid) return;
+
+  grid.innerHTML = days.map((day, i) => {
+    const done = storage.isCompleted(day.day);
+    const today = isToday(day.date);
+    const past = isInPast(day.date);
+
+    return `
+      <div class="day-card ${done ? 'completed' : ''} ${day.type === 'project' ? 'project-day' : ''} anim-fade-up delay-${(i % 5) * 100}"
+           style="--card-accent:${phase.gradient};cursor:pointer"
+           onclick="window.location.hash='/day/${day.day}'"
+           role="button" tabindex="0"
+           aria-label="Day ${day.day}: ${day.title}">
+        <div class="day-card-header">
+          <span class="day-num">Day ${day.day} · ${day.weekday.slice(0,3)} ${shortDate(day.date)}</span>
+          <span class="day-type-badge ${day.type}">${day.type === 'project' ? '🏗️ Project' : '📖 Lesson'}</span>
+        </div>
+        <div class="day-card-title">${day.title}</div>
+        <div class="day-card-topics">
+          ${day.topics.slice(0,4).map(t => `<span class="topic-tag">${t}</span>`).join('')}
+          ${day.topics.length > 4 ? `<span class="topic-tag">+${day.topics.length - 4}</span>` : ''}
+        </div>
+        <div class="day-card-footer">
+          <span class="day-date ${today ? 'neon-rust' : ''}" style="${today ? 'color:var(--clr-rust-light)' : ''}">
+            ${today ? '⚡ Today' : relativeDate(day.date)}
+          </span>
+          <span class="day-time">⏱ ${day.estimatedTime}</span>
+          <span class="day-status">
+            ${done ? '✅' : today ? '🔥' : past ? '○' : '🔒'}
+          </span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// DAY VIEW
+async function navigateToDay(dayNum) {
+  currentDayNum = dayNum;
+  currentView = 'day';
+  showView('day');
+  scrollToTop();
+
+  const dayMeta = SYLLABUS.find(d => d.day === dayNum);
+  if (!dayMeta) {
+    showToast(`Day ${dayNum} not found`, 'error');
+    navigateToDashboard();
+    return;
+  }
+
+  setActiveNav(dayMeta.phase === 1 ? 'navPhase1' : dayMeta.phase === 2 ? 'navPhase2' : 'navPhase3');
+  setBreadcrumb(`Phase ${dayMeta.phase}`, `Day ${dayNum}`, dayMeta.shortTitle);
+  storage.logPageVisit(dayNum);
+
+  // Show loader
+  const loader = document.getElementById('dayLoader');
+  const area   = document.getElementById('dayContentArea');
+  if (loader) loader.removeAttribute('hidden');
+  if (area)   area.setAttribute('hidden', '');
+
+  // Load content
+  const content = await loadDayContent(dayNum);
+
+  // Attach prev/next to content object
+  if (content) {
+    const prev = getPrevDay(dayNum);
+    const next = getNextDay(dayNum);
+    content.prevDay = prev ? { day: prev.day, shortTitle: prev.shortTitle } : null;
+    content.nextDay = next ? { day: next.day, shortTitle: next.shortTitle } : null;
+  }
+
+  // Render
+  if (loader) loader.setAttribute('hidden', '');
+  if (area) {
+    area.removeAttribute('hidden');
+    renderDayContent(content, area, storage);
+  }
+
+  // Update progress
+  updateProgressUI();
+}
+
+// RESOURCES VIEW
+function navigateToResources() {
+  currentView = 'resources';
+  showView('resources');
+  setActiveNav('navResources');
+  setBreadcrumb('Resource Library');
+  renderResources();
+}
+
+function renderResources() {
+  const container = document.getElementById('resourcesContainer');
+  if (!container) return;
+
+  const categories = [
+    {
+      title: '🦀 Rust Official Resources',
+      resources: [
+        { title: 'The Rust Programming Language Book', url: 'https://doc.rust-lang.org/book/', type: 'official' },
+        { title: 'Rust by Example', url: 'https://doc.rust-lang.org/rust-by-example/', type: 'official' },
+        { title: 'Rustlings Exercises', url: 'https://github.com/rust-lang/rustlings', type: 'tool' },
+        { title: 'The Async Book', url: 'https://rust-lang.github.io/async-book/', type: 'official' },
+        { title: 'The Rustonomicon (Unsafe Rust)', url: 'https://doc.rust-lang.org/nomicon/', type: 'official' },
+        { title: 'Rust Reference', url: 'https://doc.rust-lang.org/reference/', type: 'official' },
+        { title: 'Tokio Tutorial', url: 'https://tokio.rs/tokio/tutorial', type: 'official' },
+        { title: 'Axum Documentation', url: 'https://docs.rs/axum/latest/axum/', type: 'official' },
+        { title: 'Zero To Production In Rust (Book)', url: 'https://www.zero2prod.com/', type: 'book' },
+        { title: 'Jon Gjengset — Rust Deep Dives (YouTube)', url: 'https://www.youtube.com/@jonhoo', type: 'video' },
+      ]
+    },
+    {
+      title: '🤖 AI Engineering Resources',
+      resources: [
+        { title: 'LangChain Documentation', url: 'https://python.langchain.com/docs/', type: 'official' },
+        { title: 'LangGraph Documentation', url: 'https://langchain-ai.github.io/langgraph/', type: 'official' },
+        { title: 'Hugging Face Course', url: 'https://huggingface.co/learn/nlp-course', type: 'course' },
+        { title: 'RAGAS — RAG Evaluation Framework', url: 'https://docs.ragas.io/', type: 'official' },
+        { title: 'Andrej Karpathy — Neural Networks: Zero to Hero', url: 'https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ', type: 'video' },
+        { title: 'Sebastian Raschka — LLM Courses', url: 'https://github.com/rasbt', type: 'article' },
+        { title: 'The Full Stack LLM Bootcamp', url: 'https://fullstackdeeplearning.com/llm-bootcamp/', type: 'course' },
+        { title: 'Weaviate Vector Database Docs', url: 'https://weaviate.io/developers/weaviate', type: 'official' },
+        { title: 'ChromaDB Documentation', url: 'https://docs.trychroma.com/', type: 'official' },
+      ]
+    },
+    {
+      title: '🔥 PyTorch Resources',
+      resources: [
+        { title: 'PyTorch Official Tutorials', url: 'https://pytorch.org/tutorials/', type: 'official' },
+        { title: 'PyTorch Documentation', url: 'https://pytorch.org/docs/stable/', type: 'official' },
+        { title: 'PyTorch Lightning Docs', url: 'https://lightning.ai/docs/pytorch/stable/', type: 'official' },
+        { title: 'Hugging Face Transformers Docs', url: 'https://huggingface.co/docs/transformers', type: 'official' },
+        { title: 'PEFT (Parameter-Efficient Fine-Tuning)', url: 'https://huggingface.co/docs/peft', type: 'official' },
+        { title: 'TRL — Transformer Reinforcement Learning', url: 'https://huggingface.co/docs/trl', type: 'official' },
+        { title: 'Triton — GPU Programming in Python', url: 'https://triton-lang.org/', type: 'official' },
+        { title: 'fast.ai Practical Deep Learning', url: 'https://course.fast.ai/', type: 'course' },
+        { title: 'PyTorch 2.0 Overview', url: 'https://pytorch.org/get-started/pytorch-2.0/', type: 'article' },
+      ]
+    },
+    {
+      title: '🧠 TensorFlow Resources',
+      resources: [
+        { title: 'TensorFlow Official Tutorials', url: 'https://www.tensorflow.org/tutorials', type: 'official' },
+        { title: 'Keras Documentation', url: 'https://keras.io/', type: 'official' },
+        { title: 'TFX — TensorFlow Extended', url: 'https://www.tensorflow.org/tfx', type: 'official' },
+        { title: 'TensorFlow Data (tf.data) Guide', url: 'https://www.tensorflow.org/guide/data', type: 'official' },
+        { title: 'Machine Learning Crash Course (Google)', url: 'https://developers.google.com/machine-learning/crash-course', type: 'course' },
+      ]
+    },
+    {
+      title: '⛓️ Blockchain (Solana/Substrate) Resources',
+      resources: [
+        { title: 'Solana Developer Docs', url: 'https://docs.solana.com/', type: 'official' },
+        { title: 'Anchor Framework Book', url: 'https://www.anchor-lang.com/', type: 'official' },
+        { title: 'Solana Cookbook', url: 'https://solanacookbook.com/', type: 'article' },
+        { title: 'Substrate Developer Hub', url: 'https://docs.substrate.io/', type: 'official' },
+        { title: 'Polkadot Wiki', url: 'https://wiki.polkadot.network/', type: 'official' },
+        { title: 'buildspace — Solana Course', url: 'https://buildspace.so/', type: 'course' },
+      ]
+    },
+    {
+      title: '⚛️ Quantum Computing Resources',
+      resources: [
+        { title: 'Qiskit Documentation', url: 'https://docs.quantum.ibm.com/', type: 'official' },
+        { title: 'Qiskit Textbook', url: 'https://qiskit.org/learn/', type: 'official' },
+        { title: 'PennyLane Quantum ML', url: 'https://pennylane.ai/', type: 'official' },
+        { title: 'IBM Quantum Learning', url: 'https://learning.quantum.ibm.com/', type: 'course' },
+        { title: 'Quantum Country (Spaced Repetition)', url: 'https://quantum.country/', type: 'article' },
+        { title: 'Quirk — Quantum Circuit Simulator', url: 'https://algassert.com/quirk', type: 'tool' },
+      ]
+    },
+    {
+      title: '🐍 Advanced Python Resources',
+      resources: [
+        { title: 'Python Official Docs', url: 'https://docs.python.org/3/', type: 'official' },
+        { title: 'Real Python — Advanced Topics', url: 'https://realpython.com/', type: 'article' },
+        { title: 'Python Asyncio Docs', url: 'https://docs.python.org/3/library/asyncio.html', type: 'official' },
+        { title: 'mypy Type Checker', url: 'https://mypy.readthedocs.io/', type: 'tool' },
+        { title: 'Fluent Python (Book)', url: 'https://www.oreilly.com/library/view/fluent-python-2nd/9781492056348/', type: 'book' },
+        { title: 'Python Performance Tips', url: 'https://wiki.python.org/moin/PythonSpeed/PerformanceTips', type: 'article' },
+      ]
+    },
+  ];
+
+  container.innerHTML = `
+    <div class="phase-header">
+      <h1 class="phase-title" style="background:var(--grad-hero);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
+        📚 Resource Library
+      </h1>
+      <p class="phase-description">All live links, books, tools, and references for the full 60-day curriculum. Click any link to open in a new tab.</p>
+    </div>
+    ${categories.map(cat => `
+      <div class="resource-category">
+        <h2 class="resource-category-title">${cat.title}</h2>
+        <div class="resource-grid">
+          ${cat.resources.map(r => `
+            <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="resource-link">
+              <span class="resource-type ${r.type}">${r.type}</span>
+              <span>${r.title}</span>
+              <span style="margin-left:auto;color:var(--txt-muted);font-size:0.7rem">↗</span>
+            </a>`).join('')}
+        </div>
+      </div>`).join('')}
+  `;
+}
+
+// NOTES VIEW
+function navigateToNotes() {
+  currentView = 'notes';
+  showView('notes');
+  setActiveNav('navNotes');
+  setBreadcrumb('My Notes');
+  renderNotes();
+}
+
+function renderNotes() {
+  const container = document.getElementById('notesContainer');
+  if (!container) return;
+
+  const allNotes = storage.getNotes();
+  const globalNote = storage.getGlobalNote();
+
+  container.innerHTML = `
+    <div class="phase-header">
+      <h1 class="phase-title" style="background:var(--grad-ai);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
+        📝 My Notes
+      </h1>
+      <p class="phase-description">All your notes are saved locally in your browser. They persist across sessions.</p>
+    </div>
+
+    <div class="content-section" style="margin-bottom:2rem">
+      <div class="content-section-header">
+        <span class="content-section-icon">📌</span>
+        <span class="content-section-title">General Notes & Ideas</span>
+      </div>
+      <div class="content-section-body">
+        <textarea class="notes-textarea" placeholder="General notes, ideas, questions..."
+          rows="10"
+          onchange="storage.saveGlobalNote(this.value)">${globalNote}</textarea>
+      </div>
+    </div>
+
+    <h2 class="section-title">Day-by-Day Notes</h2>
+    ${Object.keys(allNotes).filter(k => allNotes[k].trim()).length === 0
+      ? '<p class="empty-state">No day notes yet. Visit a lesson and write notes there!</p>'
+      : Object.entries(allNotes)
+          .filter(([k, v]) => v.trim())
+          .sort(([a], [b]) => parseInt(a) - parseInt(b))
+          .map(([dayNum, note]) => {
+            const day = SYLLABUS.find(d => d.day === parseInt(dayNum));
+            return `
+              <div class="content-section" style="margin-bottom:1rem">
+                <div class="content-section-header" onclick="window.location.hash='/day/${dayNum}'">
+                  <span class="content-section-icon">📖</span>
+                  <span class="content-section-title">Day ${dayNum}${day ? ': ' + day.shortTitle : ''}</span>
+                  <span style="color:var(--clr-cyan-light);font-size:var(--fs-xs)">Open lesson →</span>
+                </div>
+                <div class="content-section-body">
+                  <pre style="background:transparent;border:none;padding:0;font-family:var(--font-sans);white-space:pre-wrap;color:var(--txt-secondary)">${escHtml(note)}</pre>
+                </div>
+              </div>`;
+          }).join('')}
+  `;
+
+  // Wire up global note save
+  window.storage = storage;
+}
+
+// ── Actions ──
+
+function toggleComplete(dayNum) {
+  const btn = document.getElementById('markCompleteBtn');
+  if (storage.isCompleted(dayNum)) {
+    storage.markIncomplete(dayNum);
+    if (btn) { btn.textContent = '○ Mark Complete'; btn.classList.remove('done'); }
+    showToast(`Day ${dayNum} marked incomplete`, 'info');
+  } else {
+    storage.markComplete(dayNum);
+    if (btn) { btn.textContent = '✅ Completed'; btn.classList.add('done'); }
+    celebrateComplete();
+    showToast(`🎉 Day ${dayNum} complete! Great work!`, 'success');
+  }
+  updateProgressUI();
+  updateStreakUI();
+}
+
+// ── Quiz Handler ──
+function handleQuizAnswer(btn, correctAnswer, chosenIdx, questionId) {
+  // Prevent re-answering
+  if (btn.closest('.quiz-question').querySelector('.correct, .incorrect')) return;
+
+  const allOpts = btn.closest('.quiz-options').querySelectorAll('.quiz-option');
+  allOpts.forEach((opt, i) => {
+    opt.disabled = true;
+    if (i === correctAnswer) opt.classList.add('correct');
+    if (parseInt(btn.dataset.oi) === i && i !== correctAnswer) opt.classList.add('incorrect');
+  });
+
+  // Show explanation
+  const [dayNum, qi] = questionId.split('-');
+  const explanation = document.getElementById(`qe-${questionId}`);
+  if (explanation) explanation.classList.add('visible');
+
+  // Track quiz score
+  if (!quizAnswers[questionId]) {
+    quizAnswers[questionId] = { correct: chosenIdx === correctAnswer };
+  }
+
+  if (chosenIdx === correctAnswer) {
+    showToast('✅ Correct!', 'success', 2000);
+  } else {
+    showToast('❌ Not quite. See the explanation below.', 'error', 3000);
+  }
+}
+
+// ── Search ──
+function setupSearch() {
+  const btn = document.getElementById('searchBtn');
+  const overlay = document.getElementById('searchOverlay');
+  const input = document.getElementById('searchInput');
+  const results = document.getElementById('searchResults');
+  const backdrop = document.getElementById('searchBackdrop');
+
+  if (!btn || !overlay) return;
+
+  btn.addEventListener('click', () => {
+    overlay.removeAttribute('hidden');
+    input?.focus();
+  });
+
+  backdrop?.addEventListener('click', () => overlay.setAttribute('hidden', ''));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') overlay.setAttribute('hidden', '');
+    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+      e.preventDefault();
+      overlay.removeAttribute('hidden');
+      input?.focus();
+    }
+  });
+
+  input?.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    if (!q) { results.innerHTML = ''; return; }
+
+    const matches = SYLLABUS.filter(d =>
+      d.title.toLowerCase().includes(q) ||
+      d.topics.some(t => t.toLowerCase().includes(q)) ||
+      d.shortTitle.toLowerCase().includes(q) ||
+      d.description.toLowerCase().includes(q)
+    ).slice(0, 12);
+
+    results.innerHTML = matches.length
+      ? matches.map(d => `
+          <div class="search-result-item" onclick="overlay.setAttribute('hidden','');window.location.hash='/day/${d.day}'">
+            <span class="result-day">Day ${d.day}</span>
+            <span class="result-title">${d.title}
+              ${d.type === 'project' ? '<span style="color:var(--clr-gold-light);font-size:0.7rem;margin-left:0.5rem">PROJECT</span>' : ''}
+            </span>
+          </div>`).join('')
+      : '<p style="color:var(--txt-muted);padding:1rem;text-align:center">No results found</p>';
+  });
+}
+
+// ── Progress UI ──
+function updateProgressUI() {
+  const completed = storage.getCompleted();
+  const total = SYLLABUS.length;
+  const pct = Math.round((completed.length / total) * 100);
+
+  const fill = document.getElementById('progressFill');
+  const pctEl = document.getElementById('progressPct');
+  const countEl = document.getElementById('completedCount');
+  const totalEl = document.getElementById('totalDays');
+
+  if (fill)  fill.style.width = `${pct}%`;
+  if (pctEl) pctEl.textContent = `${pct}%`;
+  if (countEl) countEl.textContent = completed.length;
+  if (totalEl) totalEl.textContent = total;
+}
+
+function updateStreakUI() {
+  const streak = storage.getStreak();
+  const el = document.getElementById('streakCount');
+  if (el) el.textContent = streak.current || 0;
+}
+
+function updateTodayBadge() {
+  const today = getTodayLesson() || getCurrentDay();
+  const titleEl = document.getElementById('todayTitle');
+  if (titleEl && today) {
+    titleEl.textContent = `Day ${today.day}: ${today.shortTitle}`;
+  }
+}
+
+// ── Helpers ──
+function formatTimeAgo(ts) {
+  const diff = Date.now() - ts;
+  const m = Math.floor(diff / 60000);
+  const h = Math.floor(m / 60);
+  const d = Math.floor(h / 24);
+  if (d > 0) return `${d}d ago`;
+  if (h > 0) return `${h}h ago`;
+  if (m > 0) return `${m}m ago`;
+  return 'Just now';
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+// Expose for inline onclick attributes
+window.navigateToCategory = (pill) => {
+  const phaseMap = { rust:'1', python:'1', tf:'1', pytorch:'2', ai:'2', blockchain:'3', quantum:'3' };
+  const phase = phaseMap[pill] || '1';
+  window.location.hash = `/phase/${phase}`;
+};

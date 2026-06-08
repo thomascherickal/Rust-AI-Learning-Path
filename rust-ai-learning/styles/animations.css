@@ -1,0 +1,320 @@
+/* ═══════════════════════════════════════════════════════════════
+   ANIMATIONS CSS — Micro-animations, Transitions, Scroll Effects
+═══════════════════════════════════════════════════════════════ */
+
+/* ── Entrance Animations ── */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInLeft {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fadeInRight {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+/* ── Stagger Animation Helper Classes ── */
+.anim-fade-in    { animation: fadeIn    0.4s var(--ease-smooth) both; }
+.anim-fade-up    { animation: fadeInUp  0.5s var(--ease-smooth) both; }
+.anim-fade-left  { animation: fadeInLeft 0.5s var(--ease-smooth) both; }
+.anim-scale-in   { animation: scaleIn   0.4s var(--ease-spring) both; }
+
+.delay-100 { animation-delay: 0.1s; }
+.delay-150 { animation-delay: 0.15s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+.delay-400 { animation-delay: 0.4s; }
+.delay-500 { animation-delay: 0.5s; }
+.delay-600 { animation-delay: 0.6s; }
+
+/* ── Hover Lift ── */
+.hover-lift { transition: transform var(--t-fast), box-shadow var(--t-fast); }
+.hover-lift:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+
+/* ── Glow Effects ── */
+.glow-rust   { box-shadow: 0 0 20px var(--clr-rust-glow), 0 0 40px var(--clr-rust-glow); }
+.glow-cyan   { box-shadow: 0 0 20px var(--clr-cyan-glow), 0 0 40px var(--clr-cyan-glow); }
+.glow-purple { box-shadow: 0 0 20px var(--clr-purple-glow), 0 0 40px var(--clr-purple-glow); }
+
+/* ── Gradient Border (animated) ── */
+.grad-border {
+  position: relative;
+  border-radius: var(--r-lg);
+}
+
+.grad-border::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--grad-hero);
+  z-index: -1;
+  animation: rotateBorder 4s linear infinite;
+  opacity: 0;
+  transition: opacity var(--t-med);
+}
+
+.grad-border:hover::before { opacity: 1; }
+
+@keyframes rotateBorder {
+  from { filter: hue-rotate(0deg); }
+  to   { filter: hue-rotate(360deg); }
+}
+
+/* ── Particle Float (background decoration) ── */
+.particle-field {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.particle {
+  position: absolute;
+  width: 2px; height: 2px;
+  background: var(--clr-rust);
+  border-radius: 50%;
+  opacity: 0;
+  animation: particleFloat linear infinite;
+}
+
+@keyframes particleFloat {
+  0%   { opacity: 0; transform: translateY(0) scale(0); }
+  10%  { opacity: 0.6; }
+  90%  { opacity: 0.3; }
+  100% { opacity: 0; transform: translateY(-100vh) scale(1.5); }
+}
+
+/* ── Typing Cursor ── */
+.typing-cursor::after {
+  content: '|';
+  animation: blink 1s step-end infinite;
+  color: var(--clr-rust);
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* ── Code Syntax Highlight Colors ── */
+.token-keyword  { color: #c084fc; }
+.token-string   { color: #86efac; }
+.token-comment  { color: #6b7280; font-style: italic; }
+.token-function { color: #60a5fa; }
+.token-number   { color: #fb923c; }
+.token-type     { color: #f0abfc; }
+.token-macro    { color: #34d399; }
+.token-attr     { color: #fbbf24; }
+
+/* ── Scrollbar Styling ── */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.1);
+  border-radius: var(--r-full);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); }
+[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.25); }
+
+/* ── Selection ── */
+::selection {
+  background: rgba(247,76,0,0.3);
+  color: var(--txt-primary);
+}
+
+/* ── Focus Ring ── */
+:focus-visible {
+  outline: 2px solid var(--clr-rust);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── Skeleton Loader ── */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--clr-glass) 25%,
+    rgba(255,255,255,0.08) 50%,
+    var(--clr-glass) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton 1.5s ease-in-out infinite;
+  border-radius: var(--r-sm);
+}
+
+@keyframes skeleton {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-text { height: 1em; margin-bottom: var(--sp-2); }
+.skeleton-title { height: 2em; margin-bottom: var(--sp-3); width: 70%; }
+.skeleton-card { height: 180px; border-radius: var(--r-lg); }
+
+/* ── Transition Groups ── */
+.view-enter { animation: fadeInUp 0.4s var(--ease-smooth) both; }
+.view-leave { animation: fadeIn 0.2s var(--ease-smooth) reverse both; }
+
+/* ── Number Counter Animation ── */
+.count-up {
+  display: inline-block;
+  animation: countUp 0.1s ease-out both;
+}
+
+@keyframes countUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+/* ── Ripple Effect on Buttons ── */
+.ripple-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.ripple-btn::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+  transform: scale(0);
+  animation: none;
+  pointer-events: none;
+}
+
+.ripple-btn.rippling::after {
+  animation: ripple 0.6s linear;
+}
+
+@keyframes ripple {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* ── Progress Ring ── */
+.progress-ring {
+  position: relative;
+  width: 80px; height: 80px;
+}
+
+.progress-ring circle {
+  fill: transparent;
+  stroke-width: 5;
+  stroke-linecap: round;
+  transform-origin: center;
+  transition: stroke-dashoffset 1s var(--ease-spring);
+}
+
+.progress-ring .track { stroke: var(--clr-glass); }
+.progress-ring .fill  { stroke: var(--clr-rust); transform: rotate(-90deg); }
+
+.progress-ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--txt-primary);
+}
+
+/* ── Hover Underline Link ── */
+.link-underline {
+  text-decoration: none;
+  color: var(--clr-cyan-light);
+  background-image: linear-gradient(var(--clr-cyan), var(--clr-cyan));
+  background-size: 0% 2px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size var(--t-fast);
+}
+.link-underline:hover { background-size: 100% 2px; }
+
+/* ── Section Divider ── */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--clr-glass-border), transparent);
+  margin: var(--sp-8) 0;
+}
+
+/* ── Floating Action Indicator ── */
+.float-indicator {
+  position: fixed;
+  bottom: var(--sp-6);
+  left: calc(var(--sidebar-w) + var(--sp-6));
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--clr-bg-elevated);
+  border: 1px solid var(--clr-glass-border);
+  border-radius: var(--r-full);
+  font-size: var(--fs-xs);
+  color: var(--txt-muted);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  animation: fadeInUp 0.3s var(--ease-spring);
+  pointer-events: none;
+  z-index: 100;
+}
+
+@media (max-width: 768px) {
+  .float-indicator { left: var(--sp-4); }
+}
+
+/* ── Neon Glow Text ── */
+.neon-rust {
+  color: var(--clr-rust-light);
+  text-shadow: 0 0 10px var(--clr-rust-glow), 0 0 30px var(--clr-rust-glow);
+}
+
+.neon-cyan {
+  color: var(--clr-cyan-light);
+  text-shadow: 0 0 10px var(--clr-cyan-glow), 0 0 30px var(--clr-cyan-glow);
+}
+
+/* ── Animated Background Grid ── */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="60-Day Rust + AI Engineering Learning Platform — Rust, Python, TensorFlow, PyTorch, Blockchain, Quantum. By Thomas Cherickal." />
+  <meta property="og:title" content="60-Day Rust + AI Engineering Mastery" />
+  <meta property="og:description" content="A comprehensive 60-day learning journey through Rust, AI, Blockchain, and Quantum Computing." />
+  <meta name="theme-color" content="#0d0d1a" />
+  <title>60-Day Rust + AI Engineering Mastery | Thomas Cherickal</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+  <link rel="stylesheet" href="styles/animations.css" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════
+       SIDEBAR NAVIGATION
+  ═══════════════════════════════════════ -->
+  <nav class="sidebar" id="sidebar" role="navigation" aria-label="Course navigation">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">⚙️</span>
+        <div class="logo-text">
+          <span class="logo-title">Rust + AI</span>
+          <span class="logo-sub">60-Day Mastery</span>
+        </div>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <!-- Progress Overview -->
+    <div class="sidebar-progress">
+      <div class="progress-label">
+        <span>Overall Progress</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-stats">
+        <span id="completedCount">0</span> / <span id="totalDays">43</span> days
+      </div>
+    </div>
+
+    <!-- Phase Navigation -->
+    <div class="sidebar-phases">
+      <button class="phase-btn active" data-phase="dashboard" id="navDashboard">
+        <span class="phase-icon">🏠</span> Dashboard
+      </button>
+      <button class="phase-btn" data-phase="1" id="navPhase1">
+        <span class="phase-icon">🦀</span> Phase 1: Foundations
+        <span class="phase-days">Days 1–20</span>
+      </button>
+      <button class="phase-btn" data-phase="2" id="navPhase2">
+        <span class="phase-icon">🤖</span> Phase 2: AI + PyTorch
+        <span class="phase-days">Days 21–40</span>
+      </button>
+      <button class="phase-btn" data-phase="3" id="navPhase3">
+        <span class="phase-icon">⛓️</span> Phase 3: Blockchain + Quantum
+        <span class="phase-days">Days 41–60</span>
+      </button>
+      <button class="phase-btn" data-phase="resources" id="navResources">
+        <span class="phase-icon">📚</span> Resource Library
+      </button>
+      <button class="phase-btn" data-phase="notes" id="navNotes">
+        <span class="phase-icon">📝</span> My Notes
+      </button>
+    </div>
+
+    <!-- Today's Digest Badge -->
+    <div class="today-badge" id="todayBadge">
+      <div class="today-pulse"></div>
+      <div class="today-content">
+        <span class="today-label">Today's Lesson</span>
+        <span class="today-title" id="todayTitle">Loading...</span>
+      </div>
+      <button class="today-btn" id="goTodayBtn">Go →</button>
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <span id="themeIcon">☀️</span> Toggle Theme
+      </button>
+      <div class="author-credit">
+        <span>By <a href="https://www.patreon.com/thomascherickal" target="_blank" rel="noopener">Thomas Cherickal</a></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════
+       MAIN CONTENT AREA
+  ═══════════════════════════════════════ -->
+  <main class="main-content" id="mainContent" role="main">
+
+    <!-- Top Bar -->
+    <header class="topbar" id="topbar">
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">☰</button>
+      <div class="topbar-center">
+        <div class="breadcrumb" id="breadcrumb">
+          <span>Dashboard</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" id="searchBtn" aria-label="Search">🔍 Search</button>
+        <div class="streak-badge" id="streakBadge" title="Current streak">
+          🔥 <span id="streakCount">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── VIEWS ── -->
+
+    <!-- DASHBOARD VIEW -->
+    <section class="view active" id="view-dashboard" aria-label="Dashboard">
+      <div class="hero-section">
+        <div class="hero-content">
+          <div class="hero-badge">🚀 60-Day Intensive Program</div>
+          <h1 class="hero-title">
+            Rust + AI Engineering<br/>
+            <span class="gradient-text">Mastery Program</span>
+          </h1>
+          <p class="hero-subtitle">
+            From Rust fundamentals to production AI systems, blockchain smart contracts, and quantum computing.
+            Weekday lessons with hands-on projects every Monday & Thursday.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="startTodayBtn">▶ Start Today's Lesson</button>
+            <button class="btn btn-secondary" id="viewSyllabusBtn">📋 View Full Syllabus</button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-card" id="statCard1">
+            <div class="stat-number">60</div>
+            <div class="stat-label">Total Days</div>
+          </div>
+          <div class="stat-card" id="statCard2">
+            <div class="stat-number">43</div>
+            <div class="stat-label">Lessons</div>
+          </div>
+          <div class="stat-card" id="statCard3">
+            <div class="stat-number">24</div>
+            <div class="stat-label">Projects</div>
+          </div>
+          <div class="stat-card" id="statCard4">
+            <div class="stat-number">7</div>
+            <div class="stat-label">Topics</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tech Stack Highlights -->
+      <section class="tech-grid-section">
+        <h2 class="section-title">What You'll Master</h2>
+        <div class="tech-grid" id="techGrid">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- Week Calendar -->
+      <section class="week-section">
+        <h2 class="section-title">This Week's Schedule</h2>
+        <div class="week-calendar" id="weekCalendar">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- Recent Activity -->
+      <section class="activity-section">
+        <h2 class="section-title">Recent Activity</h2>
+        <div class="activity-feed" id="activityFeed">
+          <p class="empty-state">No activity yet. Start learning today! 🚀</p>
+        </div>
+      </section>
+    </section>
+
+    <!-- PHASE VIEW (1, 2, or 3) -->
+    <section class="view" id="view-phase" aria-label="Phase curriculum" hidden>
+      <div class="phase-header" id="phaseHeader"></div>
+      <div class="day-grid" id="dayGrid"></div>
+    </section>
+
+    <!-- DAY VIEW -->
+    <section class="view" id="view-day" aria-label="Day lesson" hidden>
+      <div class="day-view-container" id="dayViewContainer">
+        <div class="loading-spinner" id="dayLoader">
+          <div class="spinner"></div>
+          <p>Loading lesson content...</p>
+        </div>
+        <div class="day-content-area" id="dayContentArea" hidden></div>
+      </div>
+    </section>
+
+    <!-- RESOURCES VIEW -->
+    <section class="view" id="view-resources" aria-label="Resource library" hidden>
+      <div class="resources-container" id="resourcesContainer"></div>
+    </section>
+
+    <!-- NOTES VIEW -->
+    <section class="view" id="view-notes" aria-label="My notes" hidden>
+      <div class="notes-container" id="notesContainer"></div>
+    </section>
+
+    <!-- SEARCH OVERLAY -->
+    <div class="search-overlay" id="searchOverlay" hidden role="dialog" aria-label="Search">
+      <div class="search-modal">
+        <input type="search" class="search-input" id="searchInput" placeholder="Search lessons, topics, resources..." aria-label="Search lessons" />
+        <div class="search-results" id="searchResults"></div>
+      </div>
+      <div class="search-backdrop" id="searchBackdrop"></div>
+    </div>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════
+       TOAST NOTIFICATIONS
+  ═══════════════════════════════════════ -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ═══════════════════════════════════════
+       SYLLABUS DATA (embedded for offline use)
+  ═══════════════════════════════════════ -->
+  <script type="application/json" id="syllabusData">
+  </script>
+
+  <!-- ═══════════════════════════════════════
+       APPLICATION SCRIPTS (module order matters)
+  ═══════════════════════════════════════ -->
+  <script type="module" src="scripts/app.js"></script>
+
+</body>
+</html>

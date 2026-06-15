@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="60-Day Rust + AI Engineering Learning Platform — Rust, Python, TensorFlow, PyTorch, Blockchain, Quantum. By Thomas Cherickal." />
-  <meta property="og:title" content="60-Day Rust + AI Engineering Mastery" />
-  <meta property="og:description" content="A comprehensive 60-day learning journey through Rust, AI, Blockchain, and Quantum Computing." />
+  <meta name="description" content="40-Day Rust + AI Engineering Learning Platform — Rust, Python, PyTorch, AI Agents, GCP. By Thomas Cherickal." />
+  <meta property="og:title" content="40-Day Rust + AI Engineering Mastery" />
+  <meta property="og:description" content="A comprehensive 40-day learning journey through Rust, AI, and GCP Deep Dive." />
   <meta name="theme-color" content="#0d0d1a" />
-  <title>60-Day Rust + AI Engineering Mastery | Thomas Cherickal</title>
+  <title>40-Day Rust + AI Engineering Mastery | Thomas Cherickal</title>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -33,7 +33,7 @@
         <span class="logo-icon">⚙️</span>
         <div class="logo-text">
           <span class="logo-title">Rust + AI</span>
-          <span class="logo-sub">60-Day Mastery</span>
+          <span class="logo-sub">40-Day Mastery</span>
         </div>
       </div>
       <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
@@ -51,7 +51,7 @@
         <div class="progress-fill" id="progressFill"></div>
       </div>
       <div class="progress-stats">
-        <span id="completedCount">0</span> / <span id="totalDays">60</span> days
+        <span id="completedCount">0</span> / <span id="totalDays">40</span> days
       </div>
     </div>
 
@@ -62,15 +62,15 @@
       </button>
       <button class="phase-btn" data-phase="1" id="navPhase1">
         <span class="phase-icon">🦀</span> Phase 1: Foundations
-        <span class="phase-days">Days 1–20</span>
+        <span class="phase-days">Days 1–15</span>
       </button>
       <button class="phase-btn" data-phase="2" id="navPhase2">
         <span class="phase-icon">🤖</span> Phase 2: AI + PyTorch
-        <span class="phase-days">Days 21–40</span>
+        <span class="phase-days">Days 16–28</span>
       </button>
       <button class="phase-btn" data-phase="3" id="navPhase3">
-        <span class="phase-icon">⛓️</span> Phase 3: Blockchain + Quantum
-        <span class="phase-days">Days 41–60</span>
+        <span class="phase-icon">☁️</span> Phase 3: GCP Deep Dive
+        <span class="phase-days">Days 29–40</span>
       </button>
       <button class="phase-btn" data-phase="resources" id="navResources">
         <span class="phase-icon">📚</span> Resource Library
@@ -128,13 +128,13 @@
     <section class="view active" id="view-dashboard" aria-label="Dashboard">
       <div class="hero-section">
         <div class="hero-content">
-          <div class="hero-badge">🚀 60-Day Intensive Program</div>
+          <div class="hero-badge">🚀 40-Day Intensive Program</div>
           <h1 class="hero-title">
             Rust + AI Engineering<br/>
             <span class="gradient-text">Mastery Program</span>
           </h1>
           <p class="hero-subtitle">
-            From Rust fundamentals to production AI systems, blockchain smart contracts, and quantum computing.
+            From Rust fundamentals to PyTorch, AI Agents, Hugging Face, and a GCP Deep Dive.
             Weekday lessons with hands-on projects every Monday & Thursday.
           </p>
           <div class="hero-actions">
@@ -144,15 +144,15 @@
         </div>
         <div class="hero-stats">
           <div class="stat-card" id="statCard1">
-            <div class="stat-number">60</div>
+            <div class="stat-number">40</div>
             <div class="stat-label">Total Days</div>
           </div>
           <div class="stat-card" id="statCard2">
-            <div class="stat-number">60</div>
+            <div class="stat-number">40</div>
             <div class="stat-label">Lessons</div>
           </div>
           <div class="stat-card" id="statCard3">
-            <div class="stat-number">24</div>
+            <div class="stat-number">16</div>
             <div class="stat-label">Projects</div>
           </div>
           <div class="stat-card" id="statCard4">
@@ -237,8 +237,41 @@
   </script>
 
   <!-- ═══════════════════════════════════════
-       APPLICATION SCRIPTS (module order matters)
+       AUTO-LAUNCH: works without launch.sh
+       Detects file:// and shows server start
+       instructions + auto-redirects if server
+       is already running on :8765.
   ═══════════════════════════════════════ -->
+  <script>
+  (function(){
+    if(location.protocol!=='file:') return; // already on HTTP, skip
+    var PORT=8765, DIR=location.pathname.replace(/\/[^/]*$/,'')||'.';
+    var url='http://localhost:'+PORT+'/';
+    // Try to reach the local server silently
+    fetch(url,{method:'HEAD',mode:'no-cors',cache:'no-store'})
+      .then(function(){location.replace(url);})
+      .catch(function(){
+        // Server not running — show overlay with one-click command
+        document.body.insertAdjacentHTML('afterbegin',
+          '<div id="_srv" style="position:fixed;inset:0;z-index:99999;background:#0d0d1a;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Inter,sans-serif;color:#e2e8f0;padding:2rem;text-align:center">'
+          +'<div style="font-size:3rem;margin-bottom:1rem">🦀</div>'
+          +'<h2 style="font-size:1.5rem;margin-bottom:.5rem;color:#f97316">One-time setup needed</h2>'
+          +'<p style="color:#94a3b8;margin-bottom:1.5rem;max-width:480px">ES modules require a local HTTP server.<br>Run this command in a terminal, then click <strong>Open App</strong>:</p>'
+          +'<div style="background:#1e1e2e;border:1px solid #f97316;border-radius:8px;padding:1rem 1.5rem;display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;max-width:600px;width:100%">'
+          +'<code id="_cmd" style="font-family:JetBrains Mono,monospace;color:#a6e3a1;flex:1;word-break:break-all;font-size:.9rem">python3 -m http.server '+PORT+' --directory "'+decodeURIComponent(location.pathname.replace(/\/[^/]*$/,''))+'"</code>'
+          +'<button onclick="navigator.clipboard.writeText(document.getElementById(\'_cmd\').textContent).then(function(){this.textContent=\'✓ Copied\';}.bind(this))" style="background:#f97316;color:#fff;border:none;border-radius:6px;padding:.5rem 1rem;cursor:pointer;white-space:nowrap;font-size:.85rem">Copy</button>'
+          +'</div>'
+          +'<div style="display:flex;gap:1rem">'
+          +'<button onclick="location.replace(\''+url+'\')" style="background:#22c55e;color:#fff;border:none;border-radius:8px;padding:.75rem 2rem;cursor:pointer;font-size:1rem;font-weight:600">Open App ↗</button>'
+          +'<button onclick="location.reload()" style="background:#334155;color:#e2e8f0;border:none;border-radius:8px;padding:.75rem 2rem;cursor:pointer;font-size:1rem">Retry ↺</button>'
+          +'</div>'
+          +'</div>'
+        );
+      });
+  })();
+  </script>
+
+  <!-- APPLICATION SCRIPTS (module order matters) -->
   <script type="module" src="scripts/app.js"></script>
 
 </body>

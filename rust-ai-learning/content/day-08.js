@@ -1,162 +1,179 @@
 // ═══════════════════════════════════════════════════════════════
-// DAY 8 — Rust Concurrency: Threads, Arc, Mutex & Channels
-// Date: Wednesday, 2026-06-17 | Phase 1, Week 2
+// DAY 8 — FastAPI Fundamentals & Postman API Testing
+// Phase 1, Week 2 | Tuesday | 4 hours
 // ═══════════════════════════════════════════════════════════════
 
 export default {
-  day: 8,
-  date: "2026-06-17",
-  phase: 1,
-  week: 2,
-  weekday: "Wednesday",
+  day: 8, phase: 1, week: 2,
+  weekday: "Tuesday",
   type: "lesson",
-  title: "Rust Concurrency: Threads, Arc, Mutex & Channels",
-  shortTitle: "Fearless Concurrency",
-  description: "Write fearless concurrent programs — Rust's type system prevents data races at compile time.",
-  topics: ["threads", "arc", "mutex", "channels", "send", "sync", "fearless-concurrency", "rayon"],
-  estimatedTime: "3 hours",
+  title: "FastAPI Fundamentals & Postman API Testing",
+  shortTitle: "FastAPI & Postman",
+  description: "Build production-ready REST APIs with FastAPI: Pydantic validation, async endpoints, dependency injection, JWT auth, OpenAPI docs, and comprehensive Postman testing.",
+  topics: ["fastapi", "pydantic", "uvicorn", "dependency-injection", "jwt", "openapi", "postman"],
+  estimatedTime: "4 hours",
   difficulty: "intermediate",
-  techPills: ["rust"],
+  techPills: ["python", "fastapi"],
 
   objectives: [
-    "Master the core concepts introduced in this lesson",
-    "Apply the concepts to practical coding exercises",
-    "Understand how this topic connects to AI and systems programming",
-    "Complete the hands-on exercises and quiz"
+    "Define FastAPI endpoints with Pydantic request/response models and automatic validation",
+    "Use async def endpoints with asyncio for non-blocking I/O operations",
+    "Implement dependency injection for shared resources (DB, config, auth)",
+    "Add JWT authentication with OAuth2 password bearer scheme",
+    "Configure CORS, request logging middleware, and exception handlers",
+    "Test all endpoints with Postman: collections, environments, and automated tests"
   ],
 
-  theory: `
-<h3>Fearless Concurrency</h3>
-<p>Rust's ownership system makes data races <strong>impossible</strong> in safe code. The compiler enforces thread safety through the <code>Send</code> and <code>Sync</code> traits.</p>
+  theory: `<h3>Why FastAPI is the Standard for Python APIs</h3>
+<table class="comparison-table">
+  <tr><th>Framework</th><th>Speed</th><th>Type Safety</th><th>Auto Docs</th><th>Async</th></tr>
+  <tr><td>FastAPI</td><td>⚡ Starlette</td><td>✅ Pydantic</td><td>✅ OpenAPI</td><td>✅ native</td></tr>
+  <tr><td>Flask</td><td>Medium</td><td>❌ manual</td><td>❌ plugin</td><td>⚠️ extension</td></tr>
+  <tr><td>Django REST</td><td>Slower</td><td>⚠️ partial</td><td>⚠️ plugin</td><td>⚠️ extension</td></tr>
+</table>
 
-<pre><code class="language-rust">use std::thread;
-use std::sync::{Arc, Mutex};
-use std::sync::mpsc;
+<h3>Basic FastAPI Application Structure</h3>
+<pre><code class="language-python">from fastapi import FastAPI, HTTPException, Depends, status
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field, validator
+from typing import Optional
+import uvicorn, uuid
 
-// Basic threads
-fn basic_threads() {
-    let handle = thread::spawn(|| {
-        println!("Hello from thread!");
-        42
-    });
-    let result = handle.join().unwrap(); // Wait for thread, get return value
-    println!("Thread returned: {}", result);
-}
+app = FastAPI(
+    title="AI Model Registry API",
+    description="REST API for managing LLM model metadata",
+    version="1.0.0",
+)
 
-// Arc — Atomic Reference Count for shared ownership across threads
-fn shared_data() {
-    let data = Arc::new(vec![1, 2, 3, 4, 5]);
-    let mut handles = vec![];
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
-    for i in 0..5 {
-        let data_clone = Arc::clone(&data);
-        let handle = thread::spawn(move || {
-            println!("Thread {}: data[{}] = {}", i, i, data_clone[i]);
-        });
-        handles.push(handle);
-    }
-    for h in handles { h.join().unwrap(); }
-}
+# ── Pydantic Models ─────────────────────────────────────────────
 
-// Mutex — mutual exclusion for mutable shared data
-fn shared_mutable() {
-    let counter = Arc::new(Mutex::new(0));
-    let mut handles = vec![];
+class ModelCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=100, example="llama-3-8b")
+    params_b: float = Field(..., gt=0, le=1000, description="Parameters in billions")
+    architecture: str = Field(..., example="transformer")
+    quantization: Optional[str] = Field(None, example="Q4_K_M")
 
-    for _ in 0..10 {
-        let counter = Arc::clone(&counter);
-        let h = thread::spawn(move || {
-            let mut num = counter.lock().unwrap(); // blocks until lock acquired
-            *num += 1;
-        }); // lock released when num goes out of scope!
-        handles.push(h);
-    }
-    for h in handles { h.join().unwrap(); }
-    println!("Final count: {}", *counter.lock().unwrap()); // 10
-}
+    @validator("params_b")
+    def round_params(cls, v):
+        return round(v, 2)
 
-// Channels — message passing between threads
-fn channels() {
-    let (tx, rx) = mpsc::channel();
+class ModelResponse(BaseModel):
+    id: str
+    name: str
+    params_b: float
+    architecture: str
+    quantization: Optional[str]
 
-    // Multiple producer, single consumer
-    let tx2 = tx.clone();
-    thread::spawn(move || { tx.send("hello from thread 1").unwrap(); });
-    thread::spawn(move || { tx2.send("hello from thread 2").unwrap(); });
+    class Config:
+        from_attributes = True
 
-    for msg in rx { // rx.iter() blocks until all tx are dropped
-        println!("Received: {}", msg);
-    }
-}
+# In-memory store (replace with DB in production)
+models_db: dict[str, dict] = {}
 
-fn main() {
-    basic_threads();
-    shared_data();
-    shared_mutable();
-    channels();
-}
-</code></pre>
+# ── CRUD Endpoints ───────────────────────────────────────────────
 
-<h3>Rayon — Data Parallelism Made Easy</h3>
-<pre><code class="language-rust">use rayon::prelude::*;
+@app.post("/models", response_model=ModelResponse, status_code=201)
+async def create_model(model: ModelCreate):
+    model_id = str(uuid.uuid4())
+    record = {"id": model_id, **model.model_dump()}
+    models_db[model_id] = record
+    return record
 
-fn parallel_processing() {
-    let numbers: Vec&lt;i64&gt; = (1..=1_000_000).collect();
+@app.get("/models", response_model=list[ModelResponse])
+async def list_models(skip: int = 0, limit: int = 20):
+    items = list(models_db.values())
+    return items[skip:skip+limit]
 
-    // par_iter() — parallel iterator, automatically splits work across CPU cores
-    let sum: i64 = numbers.par_iter().sum();
-    let squares: Vec&lt;i64&gt; = numbers.par_iter().map(|&x| x * x).collect();
+@app.get("/models/{model_id}", response_model=ModelResponse)
+async def get_model(model_id: str):
+    if model_id not in models_db:
+        raise HTTPException(status_code=404, detail=f"Model {model_id} not found")
+    return models_db[model_id]
 
-    println!("Sum: {}", sum);
-    println!("First 5 squares: {:?}", &squares[..5]);
-}
-</code></pre>
-`,
+@app.delete("/models/{model_id}", status_code=204)
+async def delete_model(model_id: str):
+    if model_id not in models_db:
+        raise HTTPException(status_code=404, detail="Model not found")
+    del models_db[model_id]</code></pre>
+
+<h3>Dependency Injection Pattern</h3>
+<pre><code class="language-python">from fastapi import Depends, Header
+from functools import lru_cache
+
+class Settings:
+    api_key: str = "secret-key-123"
+    debug: bool = True
+
+@lru_cache
+def get_settings() -&gt; Settings:
+    return Settings()
+
+async def verify_api_key(
+    x_api_key: str = Header(...),
+    settings: Settings = Depends(get_settings)
+):
+    if x_api_key != settings.api_key:
+        raise HTTPException(status_code=401, detail="Invalid API key")
+
+# Protected endpoint
+@app.get("/admin/stats", dependencies=[Depends(verify_api_key)])
+async def get_stats(settings: Settings = Depends(get_settings)):
+    return {
+        "total_models": len(models_db),
+        "debug": settings.debug,
+    }</code></pre>
+
+<h3>Async Endpoints with Background Tasks</h3>
+<pre><code class="language-python">from fastapi import BackgroundTasks
+import asyncio
+
+async def send_webhook(url: str, payload: dict):
+    # Simulate async HTTP call
+    await asyncio.sleep(0.1)
+    print(f"Webhook sent to {url}: {payload}")
+
+@app.post("/models/{model_id}/deploy")
+async def deploy_model(model_id: str, background_tasks: BackgroundTasks):
+    if model_id not in models_db:
+        raise HTTPException(404, "Model not found")
+    # Schedule webhook without blocking the response
+    background_tasks.add_task(
+        send_webhook,
+        "https://hooks.example.com/deploy",
+        {"model_id": model_id, "status": "deploying"}
+    )
+    return {"message": "Deployment started", "model_id": model_id}
+
+if __name__ == "__main__":
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)</code></pre>
+
+<div class="info-box important">⚠️ <strong>OpenAPI Docs:</strong> FastAPI automatically generates interactive API documentation at <code>/docs</code> (Swagger UI) and <code>/redoc</code>. These are available immediately — no extra setup required. Use them for manual testing before writing Postman collections.</div>`,
 
   resources: [
-    { title: "The Rust Book", url: "https://doc.rust-lang.org/book/", type: "official" },
-    { title: "Rust by Example", url: "https://doc.rust-lang.org/rust-by-example/", type: "official" },
-    { title: "docs.rs — Rust Crate Documentation", url: "https://docs.rs/", type: "official" },
-    { title: "Rustlings Exercises", url: "https://github.com/rust-lang/rustlings", type: "tool" },
-    { title: "Jon Gjengset YouTube Channel", url: "https://www.youtube.com/@jonhoo", type: "video" },
-    { title: "This Week in Rust", url: "https://this-week-in-rust.org/", type: "article" }
+    { title: "FastAPI Official Documentation", url: "https://fastapi.tiangolo.com/", type: "official" },
+    { title: "Pydantic V2 Documentation", url: "https://docs.pydantic.dev/latest/", type: "official" },
+    { title: "Uvicorn ASGI Server", url: "https://www.uvicorn.org/", type: "official" },
+    { title: "Postman API Documentation", url: "https://learning.postman.com/docs/getting-started/overview/", type: "tool" },
+    { title: "FastAPI \u2014 SQL Databases Tutorial", url: "https://fastapi.tiangolo.com/tutorial/sql-databases/", type: "official" },
+    { title: "Python OAuth2 with JWT", url: "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/", type: "official" }
   ],
 
   exercises: [
-    {
-      title: "Core Concept Practice",
-      description: "Apply today's core concepts by writing a complete program that demonstrates understanding. Commit it to your portfolio repository.",
-      hint: "Start with the simplest working version, then add complexity."
-    },
-    {
-      title: "Extend the Examples",
-      description: "Take the code examples from the theory section and extend them: add error handling, add a new feature, or refactor for clarity.",
-      hint: "Run cargo clippy -- -D warnings and fix all warnings before submitting."
-    }
+    { title: "Build the AI Registry API", description: "Implement the full CRUD API above. Add a PUT /models/{model_id} endpoint for updates. Test all 5 endpoints via the automatic Swagger UI at http://localhost:8000/docs.", hint: "Use @app.put with Optional fields in the update model. Only update fields that are provided (exclude_unset=True)." },
+    { title: "Create a Postman Collection", description: "Create a Postman collection with 5 requests (POST, GET list, GET one, PUT, DELETE). Add a test script to each request that validates: status code, response body schema, and response time < 200ms.", hint: "In Postman test scripts: pm.test('Status 201', () => pm.response.to.have.status(201)). Use pm.environment.set('model_id', pm.response.json().id) to chain requests." },
+    { title: "Add request logging middleware", description: "Add a middleware that logs every request: method, path, status code, and response time in ms. Test that it appears in the terminal for every API call.", hint: "Use @app.middleware('http') with async call_next(request). Measure time with time.perf_counter()." }
   ],
 
   quiz: [
-    {
-      question: "What is the primary benefit of today's core concept?",
-      options: [
-        "It makes code run faster by default",
-        "It provides safety guarantees enforced by the compiler",
-        "It reduces code size",
-        "It simplifies the syntax"
-      ],
-      answer: 1,
-      explanation: "Rust's core strength is compile-time safety guarantees. The type system and borrow checker catch entire classes of bugs before the code ever runs."
-    },
-    {
-      question: "Which crates/tools are most relevant to today's topic?",
-      options: [
-        "The standard library + ecosystem crates for this domain",
-        "Only the standard library — no external crates needed",
-        "Only third-party crates — the std library is insufficient",
-        "None — Rust has built-in support for everything"
-      ],
-      answer: 0,
-      explanation: "Rust's standard library is deliberately minimal. The ecosystem (crates.io) provides domain-specific functionality. Both work together seamlessly."
-    }
+    { question: "What does Pydantic's `Field(..., gt=0)` do?", options: ["It generates a form field", "It declares a required field with a greater-than-0 validation constraint", "It marks the field as optional", "It sets the default value to 0"], answer: 1, explanation: "Pydantic Field() configures validation rules. `...` means the field is required (no default). `gt=0` means the value must be strictly greater than 0. Validation happens automatically on request body parsing." },
+    { question: "Why use `async def` endpoints in FastAPI?", options: ["It makes endpoints faster automatically", "It enables non-blocking I/O \u2014 while waiting for DB/HTTP calls, the event loop can handle other requests", "It is required for all FastAPI endpoints", "It enables parallel CPU computation"], answer: 1, explanation: "async def endpoints run on FastAPI's asyncio event loop. When awaiting I/O (DB queries, HTTP calls), the loop handles other concurrent requests. For CPU-bound tasks, use FastAPI's thread pool executor (run_in_executor) instead." },
+    { question: "What does FastAPI's dependency injection (`Depends()`) solve?", options: ["It speeds up imports", "It provides a reusable, testable way to inject shared resources (DB, auth, config) into endpoints without global state", "It replaces middleware", "It manages static files"], answer: 1, explanation: "Dependencies are called per-request and can have their own dependencies (nested). They make auth, DB connections, and config injectable and easily mockable in tests \u2014 a core principle of clean API architecture." }
   ]
 };

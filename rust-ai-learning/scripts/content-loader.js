@@ -2,6 +2,8 @@
 // CONTENT LOADER — Dynamic import of day content modules
 // ═══════════════════════════════════════════════════════════════
 
+import { SYLLABUS } from '../data/syllabus.js';
+
 // Cache loaded modules to avoid re-fetching
 const cache = new Map();
 
@@ -18,6 +20,14 @@ export async function loadDayContent(dayNum) {
   try {
     const module = await import(`../content/day-${num}.js`);
     const content = module.default;
+
+    // Override date and weekday dynamically to match syllabus schedule
+    const syllabusDay = SYLLABUS.find(d => d.day === dayNum);
+    if (syllabusDay) {
+      content.date = syllabusDay.date;
+      content.weekday = syllabusDay.weekday;
+    }
+
     cache.set(key, content);
     return content;
   } catch (err) {
@@ -215,7 +225,7 @@ export function renderDayContent(content, container, storage) {
           ← Day ${content.prevDay.day}: ${content.prevDay.shortTitle}
         </button>` : '<div></div>'}
       <div style="text-align:center">
-        <div style="font-size:var(--fs-xs);color:var(--txt-muted)">Day ${content.day} of 60</div>
+        <div style="font-size:var(--fs-xs);color:var(--txt-muted)">Day ${content.day} of 40</div>
       </div>
       ${content.nextDay ? `
         <button class="day-nav-btn" onclick="window.__navToDay(${content.nextDay.day})">

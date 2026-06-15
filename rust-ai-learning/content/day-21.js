@@ -1,328 +1,142 @@
+// ═══════════════════════════════════════════════════════════════
+// DAY 21 — PyTorch Training Loops, Optimizers, Schedulers & Checkpointing
+// Phase 2, Week 5 | Friday | 4 hours
+// ═══════════════════════════════════════════════════════════════
+
 export default {
-  day: 21,
-  date: "2026-07-06",
-  phase: 2,
-  week: 5,
-  weekday: "Monday",
-  type: "project",
-  title: "PROJECT 9: PyTorch Fundamentals — Tensors, Autograd & nn.Module",
-  shortTitle: "PyTorch Basics",
-  description: "Master PyTorch from the ground up: tensors, automatic differentiation, nn.Module, and your first training loop.",
-  topics: ["pytorch", "tensors", "autograd", "nn-module", "optim", "backward", "gradient"],
+  day: 21, phase: 2, week: 5,
+  weekday: "Friday",
+  type: "lesson",
+  title: "PyTorch Training Loops, Optimizers, Schedulers & Checkpointing",
+  shortTitle: "Training Loops & Optimizers",
+  description: "Write production-grade PyTorch training loops with learning rate scheduling, gradient accumulation, mixed precision, experiment metrics, and robust checkpoint recovery.",
+  topics: ["training-loop", "lr-scheduler", "mixed-precision", "gradient-accumulation", "early-stopping", "checkpointing"],
   estimatedTime: "4 hours",
-  difficulty: "beginner",
+  difficulty: "intermediate",
   techPills: ["pytorch", "python"],
 
   objectives: [
-    "Create, manipulate, and operate on PyTorch tensors — including GPU transfers",
-    "Understand autograd: how .backward() computes gradients automatically",
-    "Build neural networks using nn.Module and nn.Sequential",
-    "Write a complete training loop from scratch using torch.optim",
-    "Evaluate model performance and save/load checkpoints",
-    "Understand the PyTorch vs TensorFlow design philosophy"
+    "Write a complete train/eval loop with per-epoch metrics tracking",
+    "Apply learning rate schedulers: CosineAnnealingLR, OneCycleLR, ReduceLROnPlateau",
+    "Implement gradient accumulation to simulate large batch sizes on limited GPU memory",
+    "Use torch.cuda.amp for automatic mixed precision (AMP) FP16 training",
+    "Implement early stopping and best-model checkpointing logic",
+    "Log metrics with tqdm progress bars and structured JSON run logs"
   ],
 
-  theory: `
-<h3>PyTorch vs TensorFlow: Philosophy</h3>
-<p>PyTorch uses <strong>dynamic computation graphs</strong> (define-by-run). Every forward pass builds the graph fresh — making debugging with standard Python tools natural. TensorFlow 2.x bridged this gap with eager mode, but PyTorch's design is more Pythonic throughout.</p>
+  theory: `<h3>Production Training Loop Pattern</h3>
+<pre><code class="language-python">import torch, math, json
+from torch.cuda.amp import GradScaler, autocast
+from torch.optim.lr_scheduler import OneCycleLR
+from tqdm import tqdm
 
-<pre><code class="language-python">import torch
-import torch.nn as nn
-import torch.optim as optim
-import numpy as np
-
-# ─── DEVICE SETUP ─────────────────────────────────────────────
-device = torch.device("cuda" if torch.cuda.is_available() else
-                      "mps"  if torch.backends.mps.is_available() else "cpu")
-print(f"Using: {device}")
-
-# ─── TENSORS ──────────────────────────────────────────────────
-# Creation
-scalar = torch.tensor(3.14)
-vector = torch.tensor([1., 2., 3.])
-matrix = torch.randn(3, 4)           # Random normal
-zeros  = torch.zeros(2, 3)
-ones   = torch.ones(2, 3, dtype=torch.float32)
-arange = torch.arange(0, 10, step=2)  # [0, 2, 4, 6, 8]
-
-# Properties
-print(f"Shape: {matrix.shape}")      # torch.Size([3, 4])
-print(f"dtype: {matrix.dtype}")      # torch.float32
-print(f"device: {matrix.device}")    # cpu
-
-# Operations — NumPy-like
-a = torch.randn(3, 4)
-b = torch.randn(4, 5)
-c = a @ b                 # Matrix multiply [3,5]
-d = a + a                 # Element-wise
-e = torch.sum(a, dim=1)   # Sum along dim [3]
-
-# GPU transfer
-if device.type == "cuda":
-    a_gpu = a.to(device)
-    # Or: a_gpu = a.cuda()
-
-# NumPy interop (CPU tensors only)
-arr = np.array([1., 2., 3.])
-t = torch.from_numpy(arr)      # Shares memory!
-back = t.numpy()               # Back to numpy
-</code></pre>
-
-<h3>Autograd — Automatic Differentiation</h3>
-<pre><code class="language-python"># requires_grad=True tells PyTorch to track operations on this tensor
-x = torch.tensor(3.0, requires_grad=True)
-y = x ** 2 + 2 * x + 1  # y = (x+1)^2
-
-y.backward()  # Compute dy/dx
-print(x.grad)  # dy/dx = 2x + 2 = 8.0
-
-# Multi-variable gradients
-x = torch.tensor([1., 2., 3.], requires_grad=True)
-loss = (x ** 2).sum()  # loss = 1 + 4 + 9 = 14
-loss.backward()
-print(x.grad)  # dloss/dx = 2x = [2., 4., 6.]
-
-# Stop gradient tracking for inference
-with torch.no_grad():
-    pred = model(x_test)  # No grad computation — faster!
-
-# Or use tensor.detach() to get a non-grad copy
-y_detached = y.detach()
-</code></pre>
-
-<h3>nn.Module — Building Blocks of Every PyTorch Model</h3>
-<pre><code class="language-python">import torch.nn as nn
-import torch.nn.functional as F
-
-# Simple MLP
-class MLP(nn.Module):
-    def __init__(self, in_features: int, hidden: int, out_features: int, dropout: float = 0.1):
-        super().__init__()
-        # All nn.* objects registered here become "parameters"
-        self.net = nn.Sequential(
-            nn.Linear(in_features, hidden),
-            nn.BatchNorm1d(hidden),
-            nn.GELU(),
-            nn.Dropout(dropout),
-            nn.Linear(hidden, hidden // 2),
-            nn.BatchNorm1d(hidden // 2),
-            nn.GELU(),
-            nn.Dropout(dropout),
-            nn.Linear(hidden // 2, out_features),
-        )
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.net(x)  # nn.Sequential calls each module in order
-
-model = MLP(784, 512, 10, dropout=0.2).to(device)
-print(f"Parameters: {sum(p.numel() for p in model.parameters()):,}")
-
-# model.train() — enables Dropout + BatchNorm training behavior
-# model.eval()  — disables Dropout, uses running BN stats (always set for inference!)
-</code></pre>
-
-<h3>Complete PyTorch Training Loop</h3>
-<pre><code class="language-python">import torch
-import torch.nn as nn
-from torch.utils.data import DataLoader, TensorDataset
-from torchvision import datasets, transforms
-
-# ── Data ──────────────────────────────────────────────────────
-transform = transforms.Compose([
-    transforms.ToTensor(),
-    transforms.Normalize((0.1307,), (0.3081,)),  # MNIST mean/std
-])
-
-train_data = datasets.MNIST("data/", train=True,  download=True, transform=transform)
-test_data  = datasets.MNIST("data/", train=False, download=True, transform=transform)
-
-# Flatten 28x28 -> 784 for MLP
-class FlattenDataset(torch.utils.data.Dataset):
-    def __init__(self, dataset): self.d = dataset
-    def __len__(self): return len(self.d)
-    def __getitem__(self, i):
-        x, y = self.d[i]
-        return x.view(-1), y  # [1, 28, 28] -> [784]
-
-train_loader = DataLoader(FlattenDataset(train_data), batch_size=256, shuffle=True,
-                          num_workers=2, pin_memory=True)
-test_loader  = DataLoader(FlattenDataset(test_data),  batch_size=512, shuffle=False,
-                          num_workers=2)
-
-# ── Model, Loss, Optimizer ─────────────────────────────────────
-model = MLP(784, 512, 10).to(device)
-criterion = nn.CrossEntropyLoss()
-optimizer = optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
-scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=20)
-
-# ── Training ──────────────────────────────────────────────────
-def train_epoch(model, loader, criterion, optimizer):
+def train_epoch(model, loader, optimizer, scheduler, scaler, device):
     model.train()
     total_loss, correct, total = 0.0, 0, 0
-    for x, y in loader:
-        x, y = x.to(device), y.to(device)
-        optimizer.zero_grad()           # Clear old gradients!
-        logits = model(x)               # Forward pass
-        loss = criterion(logits, y)     # Compute loss
-        loss.backward()                 # Backprop: compute gradients
-        nn.utils.clip_grad_norm_(model.parameters(), 1.0)  # Clip gradients
-        optimizer.step()                # Update weights
-        total_loss += loss.item() * x.size(0)
+    for batch in tqdm(loader, desc="Train", leave=False):
+        x, y = batch[0].to(device), batch[1].to(device)
+        with autocast(device_type="cuda"):         # FP16 forward pass
+            logits = model(x)
+            loss   = criterion(logits, y)
+        scaler.scale(loss).backward()
+        scaler.unscale_(optimizer)
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        scaler.step(optimizer)
+        scaler.update()
+        optimizer.zero_grad(set_to_none=True)
+        scheduler.step()                           # OneCycleLR steps per batch
+        total_loss += loss.item() * y.size(0)
         correct    += (logits.argmax(1) == y).sum().item()
-        total      += x.size(0)
-    return total_loss / total, correct / total
+        total      += y.size(0)
+    return total_loss / total, correct / total</code></pre>
 
-@torch.no_grad()
-def evaluate(model, loader):
-    model.eval()
-    correct, total = 0, 0
-    for x, y in loader:
-        x, y = x.to(device), y.to(device)
-        correct += (model(x).argmax(1) == y).sum().item()
-        total += x.size(0)
-    return correct / total
+<h3>Gradient Accumulation — Large Effective Batch Sizes</h3>
+<pre><code class="language-python">ACCUM_STEPS = 4     # Simulate batch_size * 4 without extra GPU memory
 
-# ── Run ───────────────────────────────────────────────────────
-best_acc, best_epoch = 0.0, 0
-for epoch in range(1, 21):
-    train_loss, train_acc = train_epoch(model, train_loader, criterion, optimizer)
-    test_acc = evaluate(model, test_loader)
-    scheduler.step()
+model.train()
+optimizer.zero_grad(set_to_none=True)
+for step, (x, y) in enumerate(loader):
+    x, y = x.to(device), y.to(device)
+    with autocast(device_type="cuda"):
+        loss = criterion(model(x), y) / ACCUM_STEPS   # Scale loss
+    scaler.scale(loss).backward()
 
-    if test_acc > best_acc:
-        best_acc = test_acc
-        torch.save({"epoch": epoch, "state_dict": model.state_dict(),
-                    "optimizer": optimizer.state_dict(), "acc": test_acc},
-                   "best_mnist.pth")
-    print(f"Epoch {epoch:02d} | loss={train_loss:.4f} | train_acc={train_acc:.4f} | test_acc={test_acc:.4f}")
+    if (step + 1) % ACCUM_STEPS == 0:
+        scaler.unscale_(optimizer)
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        scaler.step(optimizer)
+        scaler.update()
+        optimizer.zero_grad(set_to_none=True)</code></pre>
 
-print(f"\\nBest test accuracy: {best_acc:.4f}")  # Target: >98%
+<h3>Learning Rate Schedulers</h3>
+<pre><code class="language-python">from torch.optim.lr_scheduler import CosineAnnealingLR, ReduceLROnPlateau, OneCycleLR
 
-# Load checkpoint
-ckpt = torch.load("best_mnist.pth", map_location=device)
-model.load_state_dict(ckpt["state_dict"])
-print(f"Loaded from epoch {ckpt['epoch']} with acc={ckpt['acc']:.4f}")
-</code></pre>
-  `,
+# OneCycleLR — best for single-run training (fast convergence)
+optimizer = torch.optim.AdamW(model.parameters(), lr=1e-4)
+scheduler = OneCycleLR(optimizer, max_lr=1e-3,
+                       steps_per_epoch=len(train_loader), epochs=20,
+                       pct_start=0.1, anneal_strategy="cos")
 
-  project: {
-    icon: "🔥",
-    num: 9,
-    title: "PyTorch Fundamentals — MNIST Classifier",
-    requirements: [
-      "MLP with nn.Sequential: Linear → BatchNorm → GELU → Dropout × 2 layers",
-      "Full training loop with AdamW + CosineAnnealingLR",
-      "Gradient clipping (nn.utils.clip_grad_norm_)",
-      "Train/val/test split with DataLoader (num_workers > 0)",
-      "Final test accuracy > 98% on MNIST"
-    ],
-    deliverables: [
-      "Working Python script producing >98% test accuracy",
-      "Checkpoint saved as best_mnist.pth",
-      "Training curve plot (loss + accuracy)",
-      "Comparison table: GELU vs ReLU, AdamW vs Adam"
-    ],
-    steps: [
-      "pip install torch torchvision matplotlib",
-      "Load MNIST with torchvision.datasets.MNIST",
-      "Build MLP with nn.Sequential — match the architecture above",
-      "Write train_epoch() and evaluate() functions",
-      "Train for 20 epochs with AdamW + cosine LR",
-      "Save best checkpoint with torch.save()",
-      "Plot training history with matplotlib",
-      "Verify >98% test accuracy"
-    ]
-  },
+# CosineAnnealingLR — smooth decay without plateau detection
+scheduler = CosineAnnealingLR(optimizer, T_max=20, eta_min=1e-6)
+
+# ReduceLROnPlateau — adaptive (good for val_loss plateau)
+scheduler = ReduceLROnPlateau(optimizer, mode="min", factor=0.5, patience=3)
+# Call after each epoch: scheduler.step(val_loss)</code></pre>
+
+<h3>Early Stopping & Best Model Checkpointing</h3>
+<pre><code class="language-python">class EarlyStopper:
+    def __init__(self, patience=5, min_delta=1e-4):
+        self.patience = patience; self.min_delta = min_delta
+        self.counter = 0; self.best_loss = float("inf")
+
+    def should_stop(self, val_loss: float) -> bool:
+        if val_loss < self.best_loss - self.min_delta:
+            self.best_loss = val_loss; self.counter = 0
+        else:
+            self.counter += 1
+        return self.counter >= self.patience
+
+stopper = EarlyStopper(patience=7)
+best_acc = 0.0
+history = []
+
+for epoch in range(100):
+    tr_loss, tr_acc = train_epoch(model, train_loader, optimizer, scheduler, scaler, device)
+    val_loss, val_acc = eval_epoch(model, val_loader, device)
+    scheduler.step(val_loss)  # ReduceLROnPlateau
+
+    history.append({"epoch": epoch, "tr_loss": tr_loss, "val_loss": val_loss,
+                     "tr_acc": tr_acc, "val_acc": val_acc, "lr": optimizer.param_groups[0]["lr"]})
+
+    if val_acc > best_acc:
+        best_acc = val_acc
+        torch.save({"epoch": epoch, "model": model.state_dict(),
+                    "opt": optimizer.state_dict(), "val_acc": val_acc}, "best_ckpt.pt")
+
+    if stopper.should_stop(val_loss):
+        print(f"Early stop at epoch {epoch}. Best val_acc: {best_acc:.4f}")
+        break
+
+json.dump(history, open("run_log.json", "w"), indent=2)</code></pre>
+
+<div class="info-box tip">💡 <strong>AMP Memory Savings:</strong> Automatic Mixed Precision (AMP) stores activations in FP16 (half the memory) while keeping a master copy of weights in FP32. On modern GPUs with Tensor Cores, this doubles throughput and halves VRAM usage with zero accuracy loss.</div>`,
 
   resources: [
-    { title: "PyTorch Official Tutorials", url: "https://pytorch.org/tutorials/", type: "official" },
-    { title: "PyTorch Documentation", url: "https://pytorch.org/docs/stable/", type: "official" },
-    { title: "PyTorch Autograd Tutorial", url: "https://pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html", type: "official" },
-    { title: "Karpathy — Micrograd (understand autograd)", url: "https://github.com/karpathy/micrograd", type: "tool" },
-    { title: "PyTorch nn.Module Deep Dive", url: "https://pytorch.org/docs/stable/generated/torch.nn.Module.html", type: "official" },
-    { title: "Deep Learning with PyTorch (Book)", url: "https://pytorch.org/assets/deep-learning/Deep-Learning-with-PyTorch.pdf", type: "book" }
+    { title: "PyTorch AMP \u2014 Automatic Mixed Precision", url: "https://pytorch.org/docs/stable/amp.html", type: "official" },
+    { title: "PyTorch Optim Documentation", url: "https://pytorch.org/docs/stable/optim.html", type: "official" },
+    { title: "OneCycleLR Paper (Smith & Topin)", url: "https://arxiv.org/abs/1708.07120", type: "paper" },
+    { title: "Gradient Accumulation Explained", url: "https://huggingface.co/docs/accelerate/usage_guides/gradient_accumulation", type: "article" },
+    { title: "tqdm Documentation", url: "https://tqdm.github.io/", type: "tool" }
   ],
 
-  aiCode: `
-<pre><code class="language-python"># AI-generated: Custom nn.Module with residual connections and weight init
-import torch, torch.nn as nn
-
-class ResidualMLP(nn.Module):
-    def __init__(self, dims: list[int], dropout: float = 0.1):
-        super().__init__()
-        self.layers = nn.ModuleList()  # Must use ModuleList, not list!
-        for i in range(len(dims) - 1):
-            self.layers.append(nn.Sequential(
-                nn.Linear(dims[i], dims[i+1]),
-                nn.LayerNorm(dims[i+1]),
-                nn.GELU(),
-                nn.Dropout(dropout),
-            ))
-        # Skip connection projections (if dims change)
-        self.skips = nn.ModuleList([
-            nn.Linear(dims[i], dims[i+1]) if dims[i] != dims[i+1] else nn.Identity()
-            for i in range(len(dims) - 1)
-        ])
-        self._init_weights()
-
-    def _init_weights(self):
-        for m in self.modules():
-            if isinstance(m, nn.Linear):
-                nn.init.kaiming_normal_(m.weight, mode='fan_out', nonlinearity='relu')
-                if m.bias is not None:
-                    nn.init.zeros_(m.bias)
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        for layer, skip in zip(self.layers, self.skips):
-            x = layer(x) + skip(x)  # Residual: output + input
-        return x
-</code></pre>
-<div class="info-box note">
-  <strong>AI Code Analysis:</strong>
-  <ol>
-    <li>Why must ModuleList be used instead of a plain Python list? What does PyTorch track differently?</li>
-    <li>nn.Identity() — what does it do? Why is it the right choice here vs None?</li>
-    <li>The Kaiming initialization is for ReLU — but we're using GELU. Does this matter? What's the alternative?</li>
-    <li>This ResidualMLP can have any depth via the dims list. What dims=[784, 512, 512, 256, 10] creates?</li>
-  </ol>
-</div>
-  `,
-
   exercises: [
-    {
-      title: "Implement Learning Rate Finder",
-      description: "Implement the LR Range Test (Leslie Smith, 2015): train for 100 iterations while exponentially increasing LR from 1e-7 to 10. Plot loss vs LR. The optimal LR is just before the loss diverges. (This is how fast.ai's lr_find works.)",
-      hint: "Use optimizer.param_groups[0]['lr'] = new_lr to change LR each step. Log with a list. Plot with matplotlib."
-    },
-    {
-      title: "Profile with torch.profiler",
-      description: "Add torch.profiler.profile() context manager to your training loop. Record 5 training steps and print the top 10 operations by CUDA time. Identify the bottleneck.",
-      hint: "from torch.profiler import profile, record_function, ProfilerActivity. Use on_trace_ready=torch.profiler.tensorboard_trace_handler('./profiler_logs')."
-    }
+    { title: "Full training run with AMP", description: "Train a ResNet-18 (torchvision.models.resnet18) on CIFAR-10 for 10 epochs using AMP, OneCycleLR, gradient clipping, and early stopping. Log val_acc per epoch and save the best checkpoint.", hint: "Use torchvision.datasets.CIFAR10 with standard augmentation. target num_classes=10 (modify fc layer)." },
+    { title: "Benchmark AMP speedup", description: "Train the same model for 3 epochs with and without AMP. Record time per epoch and peak GPU memory (torch.cuda.max_memory_allocated()). Print the speedup ratio.", hint: "Reset memory stats before each run with torch.cuda.reset_peak_memory_stats()." }
   ],
 
   quiz: [
-    {
-      question: "Why must you call optimizer.zero_grad() before loss.backward() in each training step?",
-      options: [
-        "It's a convention — PyTorch doesn't actually require it",
-        "PyTorch accumulates (adds) gradients by default — without zeroing, gradients from previous batches are included in the current update",
-        "It prevents memory leaks from the computation graph",
-        "zero_grad() also resets the model weights"
-      ],
-      answer: 1,
-      explanation: "PyTorch accumulates gradients into .grad tensors (adds them). This is intentional — it allows gradient accumulation for large batch simulation. But for standard training, you want fresh gradients each step. Call zero_grad() first, then backward(), then step(). Forgetting zero_grad() is one of the most common PyTorch bugs!"
-    },
-    {
-      question: "What is the purpose of model.eval() before inference?",
-      options: [
-        "It switches the model to GPU mode for faster inference",
-        "It disables Dropout (no random neuron dropping) and makes BatchNorm use accumulated running statistics instead of batch statistics",
-        "It makes the model read-only, preventing accidental weight updates",
-        "It reduces memory usage by freeing the computation graph"
-      ],
-      answer: 1,
-      explanation: "model.eval() sets a flag that changes behavior of specific layers: Dropout becomes a pass-through (no random dropping), and BatchNorm uses its running mean/variance (accumulated during training) instead of the current batch stats. Forgetting model.eval() is a classic bug — your model appears to perform worse than it really is."
-    }
+    { question: "What does `autocast(device_type='cuda')` do during training?", options: ["It moves the model to CUDA", "It automatically casts eligible operations to FP16 precision, reducing memory and increasing compute throughput on Tensor Core GPUs", "It disables gradient tracking", "It enables multi-GPU parallelism"], answer: 1, explanation: "autocast identifies operations that can safely run in FP16 (matmuls, convolutions) and casts their inputs automatically. Loss scaling via GradScaler compensates for FP16's reduced dynamic range." },
+    { question: "Why does gradient accumulation enable larger effective batch sizes?", options: ["It copies gradients across GPUs", "It accumulates gradients over multiple mini-batches before applying optimizer.step(), so the weight update reflects a sum of gradients equivalent to a larger batch", "It increases GPU memory", "It averages weights across layers"], answer: 1, explanation: "By accumulating gradients over N steps and dividing loss by N, we simulate training with N*batch_size samples without storing all of them in GPU memory simultaneously." }
   ]
 };

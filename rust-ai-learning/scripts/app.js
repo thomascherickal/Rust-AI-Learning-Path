@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Show welcome toast if first visit
   const lastVisit = storage.getLastVisit();
   if (!lastVisit) {
-    setTimeout(() => showToast('🦀 Welcome to your 60-Day Rust + AI journey! Start with Day 1!', 'success', 6000), 800);
+    setTimeout(() => showToast('🦀 Welcome to your 40-Day Rust + AI journey! Start with Day 1!', 'success', 6000), 800);
   }
 });
 
@@ -436,7 +436,7 @@ function renderResources() {
       <h1 class="phase-title" style="background:var(--grad-hero);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
         📚 Resource Library
       </h1>
-      <p class="phase-description">All live links, books, tools, and references for the full 60-day curriculum. Click any link to open in a new tab.</p>
+      <p class="phase-description">All live links, books, tools, and references for the full 40-day curriculum. Click any link to open in a new tab.</p>
     </div>
     ${categories.map(cat => `
       <div class="resource-category">
@@ -663,7 +663,7 @@ function escHtml(str) {
 
 // Expose for inline onclick attributes
 window.navigateToCategory = (pill) => {
-  const phaseMap = { rust:'1', python:'1', tf:'1', pytorch:'2', ai:'2', blockchain:'3', quantum:'3' };
+  const phaseMap = { rust:'1', python:'1', docker:'1', fastapi:'1', polars:'1', pytorch:'2', huggingface:'2', candle:'2', burn:'2', ai:'3', gcp:'3' };
   const phase = phaseMap[pill] || '1';
   window.location.hash = `/phase/${phase}`;
 };

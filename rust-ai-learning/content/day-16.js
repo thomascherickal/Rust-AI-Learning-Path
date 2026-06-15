@@ -1,242 +1,129 @@
+// ═══════════════════════════════════════════════════════════════
+// DAY 16 — PyTorch Foundations: Tensors, Autograd & Neural Networks
+// Phase 2, Week 4 | Friday | 4 hours
+// ═══════════════════════════════════════════════════════════════
+
 export default {
-  day: 16,
-  date: "2026-06-29",
-  phase: 1,
-  week: 4,
-  weekday: "Monday",
-  type: "project",
-  title: "PROJECT 7: TensorFlow Foundations — Your First Neural Network",
-  shortTitle: "TensorFlow Basics",
-  description: "Get hands-on with TensorFlow 2.x — tensors, eager execution, Keras Sequential API, and your first trained model achieving >97% on MNIST.",
-  topics: ["tensorflow", "tensors", "eager-mode", "keras", "sequential-api", "layers", "callbacks"],
+  day: 16, phase: 2, week: 4,
+  weekday: "Friday",
+  type: "lesson",
+  title: "PyTorch Foundations: Tensors, Autograd & Neural Networks",
+  shortTitle: "PyTorch Foundations",
+  description: "Master PyTorch tensors, automatic differentiation, nn.Module, and build your first neural classifier with AdamW optimization.",
+  topics: ["pytorch", "tensors", "autograd", "nn-module", "loss-functions", "optimizers"],
   estimatedTime: "4 hours",
-  difficulty: "beginner",
-  techPills: ["tf", "python"],
+  difficulty: "intermediate",
+  techPills: ["pytorch", "python"],
 
   objectives: [
-    "Create, manipulate, and operate on TensorFlow tensors",
-    "Understand eager execution vs. graph execution (@tf.function)",
-    "Build models with the Keras Sequential and Functional APIs",
-    "Use callbacks: EarlyStopping, ReduceLROnPlateau, ModelCheckpoint",
-    "Evaluate models: confusion matrix, classification report",
-    "Save and load models in the modern .keras format"
+    "Create, reshape, and perform operations on PyTorch tensors on CPU and GPU",
+    "Explain the dynamic computation graph and how autograd tracks gradients",
+    "Build multi-layer classifiers using nn.Sequential and nn.Module subclassing",
+    "Configure AdamW optimizer with weight decay and learning rate scheduling",
+    "Apply gradient clipping and inspect gradient norms during training",
+    "Save and load model state_dicts for checkpointing"
   ],
 
-  theory: `
-<h3>TensorFlow 2.x — Architecture Overview</h3>
+  theory: `<h3>Why PyTorch Dominates AI Engineering</h3>
+<p>PyTorch's define-by-run (eager) computation graph lets you write pure Python — breakpoints, print statements, and debuggers all work normally. It powers GPT-4, LLaMA, Gemini research, and 70%+ of ML papers.</p>
 
-<pre><code class="language-python">import tensorflow as tf
-import numpy as np
+<h3>Tensors — The Core Abstraction</h3>
+<pre><code class="language-python">import torch
 
-print(f"TF version: {tf.__version__}")
-print(f"GPU available: {bool(tf.config.list_physical_devices('GPU'))}")
+# Creation
+t = torch.tensor([[1.0, 2.0],[3.0, 4.0]])
+z = torch.zeros(3, 4)
+r = torch.randn(2, 3)        # Normal distribution
 
-# ─── TENSORS ──────────────────────────────────────────────────
-scalar = tf.constant(3.14)
-vector = tf.constant([1., 2., 3.])
-matrix = tf.constant([[1., 2.], [3., 4.]])
-tensor3 = tf.zeros([2, 3, 4])  # All zeros, shape (2,3,4)
+# Shape manipulation
+print(t.shape)               # torch.Size([2, 2])
+t2 = t.view(4, 1)            # Reshape (shares memory)
+t3 = t.unsqueeze(0)          # Add dim → [1, 2, 2]
+t4 = t.squeeze(0)            # Remove size-1 dim
 
-print(f"Shape: {matrix.shape}, dtype: {matrix.dtype}")
+# GPU acceleration
+device = "cuda" if torch.cuda.is_available() else "cpu"
+t = t.to(device)
+a = torch.randn(1024, 1024, device=device)
+b = torch.randn(1024, 1024, device=device)
+c = a @ b                    # Matrix multiply on GPU</code></pre>
 
-# Tensor operations — all differentiable!
-a = tf.constant([[1., 2.], [3., 4.]])
-b = tf.constant([[5., 6.], [7., 8.]])
-print(a @ b)       # Matrix multiplication
-print(tf.reduce_sum(a, axis=0))  # Sum along axis
+<h3>Autograd — Automatic Differentiation</h3>
+<pre><code class="language-python">import torch
 
-# Variables — trainable parameters
-W = tf.Variable(tf.random.glorot_uniform([784, 128]))
-b = tf.Variable(tf.zeros([128]))
+x = torch.tensor(2.0, requires_grad=True)
+y = x**2 + 3*x + 1          # y = x^2 + 3x + 1
+y.backward()
+print(x.grad)                # tensor(7.) — dy/dx = 2x+3 at x=2
 
-# Interop with NumPy
-arr = np.array([1., 2., 3.])
-t = tf.constant(arr)
-back_to_numpy = t.numpy()  # In eager mode
+# Multi-variable
+x = torch.randn(4, requires_grad=True)
+loss = (x**2).sum()
+loss.backward()
+print(x.grad)                # 2*x elementwise
 
-# ─── KERAS SEQUENTIAL MODEL ───────────────────────────────────
-from tensorflow import keras
+# Disable tracking for inference
+with torch.no_grad():
+    out = x * 2              # No grad overhead</code></pre>
 
-def build_model(input_dim=784, num_classes=10) -> keras.Model:
-    return keras.Sequential([
-        keras.layers.Input(shape=(input_dim,), name="input"),
-        keras.layers.Dense(512, name="dense_1"),
-        keras.layers.BatchNormalization(name="bn_1"),
-        keras.layers.Activation("relu", name="relu_1"),
-        keras.layers.Dropout(0.3, name="dropout_1"),
-        keras.layers.Dense(256, name="dense_2"),
-        keras.layers.BatchNormalization(name="bn_2"),
-        keras.layers.Activation("relu", name="relu_2"),
-        keras.layers.Dropout(0.2, name="dropout_2"),
-        keras.layers.Dense(num_classes, activation="softmax", name="output"),
-    ], name="mnist_classifier")
+<h3>nn.Module — Building Neural Networks</h3>
+<pre><code class="language-python">import torch.nn as nn
+import torch.optim as optim
 
-model = build_model()
-model.summary()
+class MLPClassifier(nn.Module):
+    def __init__(self, in_dim: int, hidden: int, n_classes: int):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(in_dim, hidden),
+            nn.BatchNorm1d(hidden),
+            nn.ReLU(),
+            nn.Dropout(0.3),
+            nn.Linear(hidden, hidden // 2),
+            nn.ReLU(),
+            nn.Linear(hidden // 2, n_classes)
+        )
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.net(x)
 
-# ─── COMPILE ──────────────────────────────────────────────────
-model.compile(
-    optimizer=keras.optimizers.Adam(learning_rate=1e-3),
-    loss="sparse_categorical_crossentropy",
-    metrics=["accuracy"],
-)
+model = MLPClassifier(784, 256, 10).to(device)
+print(f"Params: {sum(p.numel() for p in model.parameters()):,}")
 
-# ─── DATA ─────────────────────────────────────────────────────
-(x_train, y_train), (x_test, y_test) = keras.datasets.mnist.load_data()
-x_train = x_train.reshape(-1, 784).astype("float32") / 255.0
-x_test  = x_test.reshape(-1, 784).astype("float32") / 255.0
+# Training step
+criterion = nn.CrossEntropyLoss()
+optimizer = optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
 
-# ─── TRAIN ────────────────────────────────────────────────────
-callbacks = [
-    keras.callbacks.EarlyStopping(monitor="val_loss", patience=3, restore_best_weights=True),
-    keras.callbacks.ReduceLROnPlateau(monitor="val_loss", patience=2, factor=0.5, min_lr=1e-6),
-    keras.callbacks.ModelCheckpoint("best_mnist.keras", save_best_only=True, monitor="val_accuracy"),
-    keras.callbacks.TensorBoard(log_dir="./logs"),
-]
+model.train()
+optimizer.zero_grad(set_to_none=True)    # More efficient than zero_grad()
+logits = model(torch.randn(32, 784, device=device))
+labels = torch.randint(0, 10, (32,), device=device)
+loss = criterion(logits, labels)
+loss.backward()
+torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+optimizer.step()
+print(f"Loss: {loss.item():.4f}")
 
-history = model.fit(
-    x_train, y_train,
-    epochs=20,
-    batch_size=256,
-    validation_split=0.1,
-    callbacks=callbacks,
-    verbose=1,
-)
+# Save / load checkpoint
+torch.save({"epoch": 1, "model": model.state_dict(), "opt": optimizer.state_dict()}, "ckpt.pt")
+ckpt = torch.load("ckpt.pt", map_location=device)
+model.load_state_dict(ckpt["model"])</code></pre>
 
-# ─── EVALUATE ─────────────────────────────────────────────────
-loss, acc = model.evaluate(x_test, y_test, verbose=0)
-print(f"\\nTest accuracy: {acc:.4f}")  # Target: > 97%
-
-# Confusion matrix
-y_pred = np.argmax(model.predict(x_test), axis=1)
-from sklearn.metrics import classification_report
-print(classification_report(y_test, y_pred, target_names=[str(i) for i in range(10)]))
-
-# Save model
-model.save("mnist_model.keras")
-loaded = keras.models.load_model("mnist_model.keras")
-</code></pre>
-
-<h3>Visualizing Training History</h3>
-<pre><code class="language-python">import matplotlib.pyplot as plt
-
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4))
-
-ax1.plot(history.history['accuracy'], label='Train')
-ax1.plot(history.history['val_accuracy'], label='Val')
-ax1.set_title('Accuracy'); ax1.legend(); ax1.set_xlabel('Epoch')
-
-ax2.plot(history.history['loss'], label='Train')
-ax2.plot(history.history['val_loss'], label='Val')
-ax2.set_title('Loss'); ax2.legend(); ax2.set_xlabel('Epoch')
-
-plt.tight_layout()
-plt.savefig('training_history.png', dpi=150)
-plt.show()
-</code></pre>
-  `,
-
-  project: {
-    icon: "🧠",
-    num: 7,
-    title: "TensorFlow Foundations — MNIST Classifier",
-    requirements: [
-      "TensorFlow 2.x with Keras Sequential API",
-      "Model with BatchNormalization, Dropout, and multiple Dense layers",
-      "Callbacks: EarlyStopping, ReduceLROnPlateau, ModelCheckpoint",
-      "Final test accuracy > 97% on MNIST",
-      "Training history plot saved as PNG"
-    ],
-    deliverables: [
-      "Working Python script that trains and evaluates the model",
-      "best_mnist.keras model file saved",
-      "training_history.png plot",
-      "Classification report (sklearn) printed to console",
-      "Brief notes: what hyperparameters gave best results"
-    ],
-    steps: [
-      "Install TensorFlow: uv pip install tensorflow tensorflow-datasets scikit-learn matplotlib",
-      "Load and preprocess MNIST (normalize to [0,1], reshape to 784)",
-      "Build the Sequential model with the architecture above",
-      "Compile with Adam optimizer and sparse_categorical_crossentropy loss",
-      "Add all 4 callbacks and train with validation_split=0.1",
-      "Evaluate on test set — verify > 97% accuracy",
-      "Generate classification report and plot training history",
-      "Save model and verify it loads correctly"
-    ]
-  },
+<div class="info-box tip">💡 <strong>set_to_none=True</strong> in zero_grad() sets gradients to None instead of zero — it's more memory-efficient since no gradient tensor is allocated for parameters that didn't participate in the forward pass.</div>`,
 
   resources: [
-    { title: "TensorFlow 2.x Getting Started", url: "https://www.tensorflow.org/tutorials/quickstart/beginner", type: "official" },
-    { title: "Keras Sequential API Guide", url: "https://keras.io/guides/sequential_model/", type: "official" },
-    { title: "Keras Callbacks Documentation", url: "https://keras.io/api/callbacks/", type: "official" },
-    { title: "TensorBoard Tutorial", url: "https://www.tensorflow.org/tensorboard/get_started", type: "official" },
-    { title: "Deep Learning with Python (Book)", url: "https://www.manning.com/books/deep-learning-with-python-second-edition", type: "book" },
-    { title: "3Blue1Brown — Neural Networks", url: "https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi", type: "video" }
+    { title: "PyTorch Docs \u2014 torch.Tensor", url: "https://pytorch.org/docs/stable/tensors.html", type: "official" },
+    { title: "PyTorch Autograd Tutorial", url: "https://pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html", type: "official" },
+    { title: "PyTorch nn.Module Docs", url: "https://pytorch.org/docs/stable/generated/torch.nn.Module.html", type: "official" },
+    { title: "AdamW Paper (Loshchilov & Hutter)", url: "https://arxiv.org/abs/1711.05101", type: "paper" },
+    { title: "PyTorch Performance Tuning Guide", url: "https://pytorch.org/tutorials/recipes/recipes/tuning_guide.html", type: "official" }
   ],
 
-  aiCode: `
-<pre><code class="language-python"># AI-generated: Keras model with custom layer
-import tensorflow as tf
-
-class ScaledDotProductAttention(tf.keras.layers.Layer):
-    """Mini attention layer for MLP networks."""
-    def __init__(self, units, **kwargs):
-        super().__init__(**kwargs)
-        self.units = units
-        self.W_q = tf.keras.layers.Dense(units)
-        self.W_k = tf.keras.layers.Dense(units)
-        self.W_v = tf.keras.layers.Dense(units)
-        self.scale = units ** -0.5
-
-    def call(self, x, training=False):
-        q = self.W_q(x)
-        k = self.W_k(x)
-        v = self.W_v(x)
-        scores = tf.matmul(q, k, transpose_b=True) * self.scale
-        weights = tf.nn.softmax(scores)
-        return tf.matmul(weights, v)
-
-    def get_config(self):  # Required for model saving!
-        config = super().get_config()
-        config["units"] = self.units
-        return config
-</code></pre>
-<div class="info-box note">
-  <strong>AI Code Analysis:</strong>
-  <ol>
-    <li>Why is get_config() required? What happens if you save/load a model without it?</li>
-    <li>This applies attention to a flat vector (1D) rather than a sequence. What shape does the output have?</li>
-    <li>The scale factor is units**-0.5. Where does this come from? (Hint: "Attention Is All You Need" paper)</li>
-    <li>How would you add this layer to the MNIST model above? What shape is the input to this layer?</li>
-  </ol>
-</div>
-  `,
-
   exercises: [
-    {
-      title: "Hyperparameter Tuning",
-      description: "Train 3 versions of the MNIST model with different hyperparameters: (A) smaller model [256, 128], (B) different optimizer SGD+momentum, (C) different activations (LeakyReLU). Compare test accuracy and training time in a table.",
-      hint: "Use keras.optimizers.SGD(lr=0.01, momentum=0.9, nesterov=True). For LeakyReLU: keras.layers.LeakyReLU(alpha=0.2)."
-    },
-    {
-      title: "Visualize Model Predictions",
-      description: "After training, find 10 misclassified test examples. Display each with matplotlib: show the image, the true label, and the model's predicted probabilities as a bar chart.",
-      hint: "y_pred = model.predict(x_test); misclassified = np.where(np.argmax(y_pred, axis=1) != y_test)[0]"
-    }
+    { title: "Build a Binary Classifier", description: "Build an MLPClassifier(2, 64, 2) for XOR classification. Generate 1000 XOR samples (two concentric rings), train for 50 epochs, and print train accuracy.", hint: "Use sklearn.datasets.make_circles(n_samples=1000, noise=0.1) for data. Accuracy = (preds == labels).float().mean()" },
+    { title: "Gradient Flow Inspection", description: "After a backward() pass, print the gradient norm of each named parameter using model.named_parameters(). Identify which layers have the largest gradients.", hint: "Use p.grad.norm().item() for each parameter p if p.grad is not None." }
   ],
 
   quiz: [
-    {
-      question: "What does BatchNormalization do during training vs inference?",
-      options: [
-        "It always normalizes using the current batch statistics",
-        "During training: uses batch mean/variance. During inference: uses running statistics from training. This is why training=True matters!",
-        "It has no effect during inference — it only helps training speed",
-        "It normalizes weights, not activations"
-      ],
-      answer: 1,
-      explanation: "BatchNorm maintains running mean/variance statistics. During training (training=True), it normalizes using the current batch. During inference (training=False), it uses the exponential moving averages accumulated during training. Passing training=False incorrectly causes BN to behave wrongly — a common bug!"
-    }
+    { question: "What does `optimizer.zero_grad(set_to_none=True)` do differently from the default?", options: ["It skips the zero_grad step entirely", "It sets gradient tensors to None instead of zero, saving memory allocation", "It applies L2 regularisation", "It resets the learning rate"], answer: 1, explanation: "Setting gradients to None means no tensor memory is allocated for parameters with no gradient. This is more memory-efficient than filling gradient tensors with zeros." },
+    { question: "Why is gradient clipping (`clip_grad_norm_`) important during training?", options: ["It speeds up convergence", "It prevents exploding gradients that destabilise training, especially in RNNs and deep transformers", "It reduces the loss automatically", "It replaces the need for batch normalisation"], answer: 1, explanation: "Exploding gradients cause parameter updates to become enormous, crashing training. Clipping caps the global gradient norm so updates remain stable without changing the gradient direction." }
   ]
 };

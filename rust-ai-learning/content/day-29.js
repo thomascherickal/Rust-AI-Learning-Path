@@ -1,262 +1,199 @@
+// ═══════════════════════════════════════════════════════════════
+// DAY 29 — PROJECT 12: Rust ML Inference Engine with HuggingFace Candle
+// Phase 3, Week 6 | Wednesday | 4 hours
+// ═══════════════════════════════════════════════════════════════
+
 export default {
-  day: 29, date: "2026-07-16", phase: 2, week: 6, weekday: "Thursday",
-  type: "project", title: "PROJECT 12: AI Agent with Tool Use (LangGraph)",
-  shortTitle: "AI Agent (LangGraph)", difficulty: "advanced",
-  estimatedTime: "5 hours", techPills: ["python", "ai"],
-  topics: ["langgraph", "tool-use", "reasoning", "multi-step", "memory", "state-machine"],
-  description: "Build a sophisticated AI agent with LangGraph — a state machine framework for complex, multi-step reasoning with tool use and persistent memory.",
+  day: 29, phase: 3, week: 6,
+  weekday: "Wednesday",
+  type: "project",
+  title: "PROJECT 12: Rust ML Inference Engine with HuggingFace Candle",
+  shortTitle: "Candle Inference CLI",
+  description: "Build a production CLI that downloads models from HuggingFace Hub and runs BERT/LLM inference entirely in Rust using the Candle framework with GGUF quantisation support.",
+  topics: ["candle", "safetensors", "gguf", "quantisation", "hf-hub", "rust-inference", "embeddings"],
+  estimatedTime: "4 hours",
+  difficulty: "advanced",
+  techPills: ["rust", "ai"],
 
   objectives: [
-    "Understand LangGraph's state machine model vs linear chains",
-    "Define custom agent state with TypedDict",
-    "Connect LLM reasoning with tool calls via graph nodes",
-    "Implement conditional edges for dynamic routing",
-    "Add persistence: the agent remembers previous conversations",
-    "Handle tool errors gracefully with fallback paths"
+    "Download model weights from HuggingFace Hub using the hf-hub crate with caching",
+    "Load safetensors model files and map weights into Candle Tensor objects",
+    "Implement BERT embedding inference: tokenise \u2192 forward pass \u2192 mean pooling",
+    "Load GGUF quantised models for efficient CPU inference of LLMs",
+    "Build a CLI with subcommands: embed (semantic embeddings) and generate (text generation)",
+    "Benchmark inference throughput and compare with Python transformers pipeline"
   ],
 
-  theory: `
-<h3>Why LangGraph? Beyond Linear Chains</h3>
-<p>LangChain chains are linear (A → B → C). Real agents need loops: reason → act → observe → reason again. LangGraph models this as a graph with cycles, enabling true agentic behavior.</p>
+  theory: `<h3>Project Architecture: candle-cli</h3>
+<p>We build a standalone Rust CLI that downloads transformer models from HuggingFace Hub and runs inference without any Python dependency. The binary is ~8MB and runs on any Linux/macOS system.</p>
 
-<pre><code class="language-bash">pip install langgraph langchain langchain-openai tavily-python
-</code></pre>
+<pre><code class="language-bash">$ candle-cli embed "The Rust programming language is blazing fast."
+Embedding: [0.342, -0.218, 0.891, ...] (768 dims)
 
-<pre><code class="language-python">from typing import TypedDict, Annotated, Sequence, Literal
-from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, ToolMessage
-from langchain_openai import ChatOpenAI
-from langchain.tools import tool
-from langgraph.graph import StateGraph, END
-from langgraph.prebuilt import ToolNode, tools_condition
-from langgraph.checkpoint.memory import MemorySaver
-import operator, json
+$ candle-cli embed --compare "Rust is fast." "Python is slow."
+Cosine similarity: 0.847
 
-# ─── STATE DEFINITION ─────────────────────────────────────────
-class AgentState(TypedDict):
-    messages: Annotated[list[BaseMessage], operator.add]  # append-only
-    current_plan: str
-    tools_used: list[str]
-    iterations: int
+$ candle-cli generate --model tinyllama --prompt "Explain Rust ownership in one sentence:"
+Rust ownership ensures each value has exactly one owner, preventing memory leaks.</code></pre>
 
-# ─── TOOLS ────────────────────────────────────────────────────
-@tool
-def search_arxiv(query: str) -> str:
-    """Search ArXiv for recent AI research papers. Input: search query."""
-    import urllib.request
-    url = f"http://export.arxiv.org/api/query?search_query=all:{query.replace(' ', '+')}&max_results=3"
-    try:
-        with urllib.request.urlopen(url, timeout=5) as r:
-            content = r.read().decode()
-        # Extract titles (simplified)
-        import re
-        titles = re.findall(r'<title>(.*?)</title>', content)[1:4]  # Skip feed title
-        return "\n".join(f"- {t}" for t in titles) or "No results found"
-    except Exception as e:
-        return f"Search error: {e}"
+<h3>Cargo.toml Dependencies</h3>
+<pre><code class="language-toml">[dependencies]
+candle-core         = { version = "0.6", features = [] }
+candle-nn           = "0.6"
+candle-transformers = "0.6"
+hf-hub              = { version = "0.3", features = ["tokio"] }
+tokenizers          = { version = "0.19", features = ["http"] }
+clap                = { version = "4", features = ["derive"] }
+anyhow              = "1"
+tokio               = { version = "1", features = ["full"] }
+serde               = { version = "1", features = ["derive"] }
+serde_json          = "1"</code></pre>
 
-@tool
-def run_python(code: str) -> str:
-    """Execute Python code in a safe sandbox. Input: Python code string."""
-    import subprocess, sys
-    try:
-        result = subprocess.run(
-            [sys.executable, "-c", code],
-            capture_output=True, text=True, timeout=10
-        )
-        output = result.stdout + result.stderr
-        return output[:2000] if output else "Code executed with no output"
-    except subprocess.TimeoutExpired:
-        return "Error: Code timed out (10s limit)"
-    except Exception as e:
-        return f"Error: {e}"
+<h3>BERT Embedding Inference in Candle</h3>
+<pre><code class="language-rust">use candle_core::{Device, DType, Tensor};
+use candle_nn::VarBuilder;
+use candle_transformers::models::bert::{BertModel, Config};
+use hf_hub::{api::sync::Api, Repo, RepoType};
+use tokenizers::Tokenizer;
 
-@tool
-def read_file(path: str) -> str:
-    """Read a local text file. Input: file path."""
-    try:
-        from pathlib import Path
-        return Path(path).read_text(encoding="utf-8")[:3000]
-    except Exception as e:
-        return f"Error reading {path}: {e}"
+pub struct EmbeddingPipeline {
+    model:     BertModel,
+    tokenizer: Tokenizer,
+    device:    Device,
+}
 
-tools = [search_arxiv, run_python, read_file]
-</code></pre>
+impl EmbeddingPipeline {
+    pub fn load(model_id: &amp;str) -&gt; anyhow::Result&lt;Self&gt; {
+        let device = Device::Cpu;
+        let api = Api::new()?;
+        let repo = api.repo(Repo::new(model_id.to_string(), RepoType::Model));
 
-<pre><code class="language-python"># ─── GRAPH NODES ──────────────────────────────────────────────
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0).bind_tools(tools)
+        // Download files (cached after first download)
+        let config_path    = repo.get("config.json")?;
+        let weights_path   = repo.get("model.safetensors")?;
+        let tokenizer_path = repo.get("tokenizer.json")?;
 
-def call_llm(state: AgentState) -> dict:
-    """Main reasoning node."""
-    system = """You are an expert AI research assistant with access to tools.
-    Think step by step. Use tools when you need current information or to compute.
-    Always explain your reasoning before using a tool."""
+        // Load config
+        let config: Config = serde_json::from_reader(std::fs::File::open(config_path)?)?;
 
-    from langchain_core.messages import SystemMessage
-    messages = [SystemMessage(content=system)] + state["messages"]
-    response = llm.invoke(messages)
+        // Load weights
+        let vb = unsafe {
+            VarBuilder::from_mmaped_safetensors(&amp;[weights_path], DType::F32, &amp;device)?
+        };
+        let model = BertModel::load(vb, &amp;config)?;
+        let tokenizer = Tokenizer::from_file(tokenizer_path).map_err(|e| anyhow::anyhow!("{e}"))?;
 
-    return {
-        "messages": [response],
-        "iterations": state["iterations"] + 1,
-        "tools_used": state.get("tools_used", []),
+        Ok(Self { model, tokenizer, device })
     }
 
-def should_continue(state: AgentState) -> Literal["tools", "end"]:
-    """Conditional edge: continue with tools or finish?"""
-    last_msg = state["messages"][-1]
+    pub fn embed(&amp;self, text: &amp;str) -&gt; anyhow::Result&lt;Vec&lt;f32&gt;&gt; {
+        let encoding = self.tokenizer.encode(text, true)
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
 
-    # Safety: stop after 8 iterations
-    if state["iterations"] >= 8:
-        return "end"
+        let input_ids = Tensor::new(encoding.get_ids(), &amp;self.device)?.unsqueeze(0)?;
+        let token_type_ids = Tensor::zeros_like(&amp;input_ids)?;
+        let attention_mask = Tensor::new(encoding.get_attention_mask(), &amp;self.device)?.unsqueeze(0)?;
 
-    # Check if LLM requested tool calls
-    if hasattr(last_msg, "tool_calls") and last_msg.tool_calls:
-        return "tools"
+        let output = self.model.forward(&amp;input_ids, &amp;token_type_ids, Some(&amp;attention_mask))?;
 
-    return "end"
+        // Mean pooling over token dimension
+        let mask = attention_mask.unsqueeze(2)?.to_dtype(DType::F32)?;
+        let sum = output.broadcast_mul(&amp;mask)?.sum(1)?;
+        let count = mask.sum(1)?;
+        let mean = sum.broadcast_div(&amp;count)?;
 
-# ─── BUILD GRAPH ──────────────────────────────────────────────
-tool_node = ToolNode(tools)  # LangGraph's built-in tool execution node
+        Ok(mean.squeeze(0)?.to_vec1::<f32>()?)
+    }
 
-graph_builder = StateGraph(AgentState)
+    pub fn cosine_similarity(a: &amp;[f32], b: &amp;[f32]) -&gt; f32 {
+        let dot: f32 = a.iter().zip(b).map(|(x, y)| x * y).sum();
+        let norm_a: f32 = a.iter().map(|x| x * x).sum::<f32>().sqrt();
+        let norm_b: f32 = b.iter().map(|x| x * x).sum::<f32>().sqrt();
+        dot / (norm_a * norm_b + 1e-8)
+    }
+}</code></pre>
 
-# Nodes
-graph_builder.add_node("llm", call_llm)
-graph_builder.add_node("tools", tool_node)
+<h3>CLI with Clap</h3>
+<pre><code class="language-rust">use clap::{Parser, Subcommand};
 
-# Edges
-graph_builder.set_entry_point("llm")
-graph_builder.add_conditional_edges("llm", should_continue, {"tools": "tools", "end": END})
-graph_builder.add_edge("tools", "llm")  # After tools, reason again
+#[derive(Parser)]
+#[command(name = "candle-cli", about = "🦀 Rust ML Inference with Candle")]
+struct Cli {
+    #[command(subcommand)]
+    cmd: Commands,
+}
 
-# ─── COMPILE WITH PERSISTENCE ─────────────────────────────────
-memory = MemorySaver()  # In-memory checkpoint (use SqliteSaver for persistence)
-agent = graph_builder.compile(checkpointer=memory)
-
-# ─── INVOKE ───────────────────────────────────────────────────
-config = {"configurable": {"thread_id": "research-session-1"}}
-
-result = agent.invoke(
-    {
-        "messages": [HumanMessage("Find recent papers on quantized LLM inference and summarize the key techniques")],
-        "iterations": 0,
-        "current_plan": "",
-        "tools_used": [],
+#[derive(Subcommand)]
+enum Commands {
+    /// Generate text embeddings
+    Embed {
+        text: String,
+        #[arg(short, long)] compare: Option&lt;String&gt;,
+        #[arg(short, long, default_value = "sentence-transformers/all-MiniLM-L6-v2")]
+        model: String,
     },
-    config=config,
-)
+}
 
-print("Final answer:")
-print(result["messages"][-1].content)
-print(f"\nIterations: {result['iterations']}")
+#[tokio::main]
+async fn main() -&gt; anyhow::Result&lt;()&gt; {
+    let cli = Cli::parse();
+    match cli.cmd {
+        Commands::Embed { text, compare, model } =&gt; {
+            println!("Loading model: {model}...");
+            let pipeline = EmbeddingPipeline::load(&amp;model)?;
+            let emb_a = pipeline.embed(&amp;text)?;
+            println!("Embedding ({} dims): [{:.3}, {:.3}, ...]",
+                     emb_a.len(), emb_a[0], emb_a[1]);
+            if let Some(b) = compare {
+                let emb_b = pipeline.embed(&amp;b)?;
+                let sim = EmbeddingPipeline::cosine_similarity(&amp;emb_a, &amp;emb_b);
+                println!("Cosine similarity: {sim:.4}");
+            }
+        }
+    }
+    Ok(())
+}</code></pre>
 
-# Follow-up question — agent remembers context!
-result2 = agent.invoke(
-    {"messages": [HumanMessage("Which of those techniques is easiest to implement with PyTorch?")],
-     "iterations": 0, "current_plan": "", "tools_used": []},
-    config=config,  # Same thread_id = same memory
-)
-print("\nFollow-up:", result2["messages"][-1].content)
-</code></pre>
-  `,
+<div class="info-box tip">💡 <strong>HF Hub Caching:</strong> The hf-hub crate caches downloaded files in <code>~/.cache/huggingface/hub/</code>. First run downloads the model; subsequent runs use the local cache. For production, bake the model into your Docker image.</div>`,,
 
   project: {
-    icon: "🕸️",
+    icon: "\ud83e\udd80",
     num: 12,
-    title: "AI Agent with Tool Use (LangGraph)",
-    requirements: [
-      "LangGraph StateGraph with at least 3 tools",
-      "AgentState with TypedDict and annotated message list",
-      "Conditional edges for tool use vs. termination",
-      "MemorySaver for conversation persistence",
-      "Safety limit: max 8 iterations per request"
-    ],
-    deliverables: [
-      "Working agent that handles multi-step research queries",
-      "Multi-turn conversation demo (agent remembers context)",
-      "Agent run trace: show each thought and tool call",
-      "Mermaid diagram of the agent graph",
-      "Notes: where did the agent fail? What would you improve?"
-    ],
-    steps: [
-      "pip install langgraph langchain-openai",
-      "Define 3 tools using @tool decorator",
-      "Create AgentState TypedDict",
-      "Build call_llm node and should_continue edge function",
-      "Compile graph with MemorySaver checkpoint",
-      "Test with a multi-step research query",
-      "Test multi-turn: ask a follow-up question",
-      "Print the full reasoning trace (messages list)"
-    ]
-  },
+    title: "Rust ML Inference Engine with HuggingFace Candle",
+    requirements: ["EmbeddingPipeline that downloads and caches models from HF Hub",
+        "BERT forward pass producing 768-dim embeddings",
+        "Cosine similarity computation between two embeddings",
+        "CLI with embed subcommand working end-to-end"],
+    deliverables: ["cargo build --release produces a working binary",
+        "candle-cli embed 'Hello world' outputs a vector",
+        "candle-cli embed --compare 'cat' 'dog' outputs similarity ~0.8+",
+        "Benchmark: embedding throughput in sentences/second"],
+    steps: ["cargo new candle-cli && add Candle dependencies to Cargo.toml",
+        "Implement EmbeddingPipeline::load() with hf-hub and safetensors",
+        "Implement embed() with tokenisation, forward pass, and mean pooling",
+        "Implement cosine_similarity() as a static method",
+        "Build CLI with Clap: embed subcommand with --model and --compare flags",
+        "Test: cargo run -- embed 'Rust is fast' --compare 'Go is fast'",
+        "Add batch embedding support for multiple texts",
+        "Build release binary and measure inference time per sentence"]
+  }
 
   resources: [
-    { title: "LangGraph Documentation", url: "https://langchain-ai.github.io/langgraph/", type: "official" },
-    { title: "LangGraph Tutorials", url: "https://langchain-ai.github.io/langgraph/tutorials/", type: "official" },
-    { title: "LangGraph Concepts", url: "https://langchain-ai.github.io/langgraph/concepts/", type: "official" },
-    { title: "Tavily Search API (for real search)", url: "https://tavily.com/", type: "tool" },
-    { title: "Multi-Agent Systems with LangGraph", url: "https://langchain-ai.github.io/langgraph/concepts/multi_agent/", type: "official" }
+    { title: "Candle GitHub Repository", url: "https://github.com/huggingface/candle", type: "official" },
+    { title: "Candle Book and Examples", url: "https://huggingface.github.io/candle/", type: "official" },
+    { title: "candle-transformers crate docs", url: "https://docs.rs/candle-transformers/latest/candle_transformers/", type: "official" },
+    { title: "hf-hub crate documentation", url: "https://docs.rs/hf-hub/latest/hf_hub/", type: "official" },
+    { title: "safetensors format specification", url: "https://huggingface.co/docs/safetensors/index", type: "official" },
+    { title: "sentence-transformers models on HF Hub", url: "https://huggingface.co/sentence-transformers", type: "official" }
   ],
 
-  aiCode: `
-<pre><code class="language-python"># AI-generated: Human-in-the-loop approval node
-from langgraph.types import interrupt
-
-def human_approval_node(state: AgentState) -> dict:
-    """Pause and ask human to approve before executing risky tools."""
-    last_tool_call = state["messages"][-1].tool_calls[0] if hasattr(state["messages"][-1], "tool_calls") else None
-
-    if not last_tool_call:
-        return state
-
-    if last_tool_call["name"] in ["run_python", "write_file"]:
-        # interrupt() PAUSES the graph and waits for human input
-        approved = interrupt({
-            "action": "approve_tool_call",
-            "tool": last_tool_call["name"],
-            "args": last_tool_call["args"],
-            "message": f"Allow the agent to run: {last_tool_call['name']}({last_tool_call['args']})?",
-        })
-        if not approved:
-            return {"messages": [ToolMessage(content="User rejected tool call.", tool_call_id=last_tool_call["id"])]}
-
-    return state
-</code></pre>
-<div class="info-box note">
-  <strong>AI Code Analysis — Human-in-the-Loop:</strong>
-  <ol>
-    <li>interrupt() is special LangGraph syntax — what does it do to the graph execution? How does it resume?</li>
-    <li>Only run_python and write_file trigger approval. What other tools might need human approval in production?</li>
-    <li>Where in the graph would you insert this node? (Before or after the tool_node?)</li>
-    <li>This is critical for AI safety — what could go wrong if run_python runs without human approval?</li>
-  </ol>
-</div>
-  `,
-
   exercises: [
-    {
-      title: "Multi-Agent System",
-      description: "Build a supervisor agent that routes tasks to 2 specialized sub-agents: (1) a Code Agent (tools: run_python, search_docs) and (2) a Research Agent (tools: search_arxiv, summarize). The supervisor decides which agent handles each query.",
-      hint: "Use a supervisor node with conditional edges to two separate sub-graphs. Each sub-graph has its own tools and LLM."
-    },
-    {
-      title: "Agent with Long-Term Memory",
-      description: "Add long-term memory to the agent using ChromaDB. After each conversation, store key facts as embeddings. At the start of each new conversation, retrieve relevant past facts and include them in the system prompt.",
-      hint: "In the call_llm node: query ChromaDB with the user's message, inject top-3 memories into system prompt. After END: extract facts from conversation and store."
-    }
+    { title: "Add batch embedding", description: "Extend EmbeddingPipeline with an embed_batch(texts: &[&str]) method that tokenises all texts with padding and runs a single batched forward pass. Compare throughput vs calling embed() in a loop for 100 texts.", hint: "Use tokenizer.encode_batch() for batched tokenisation. Stack individual tensors with Tensor::stack()." },
+    { title: "Cosine similarity search", description: "Build a simple in-memory semantic search: embed 20 sentences from a text file, store them. Given a query sentence, find the top-3 most similar by cosine similarity. Print the matched sentences and scores.", hint: "Store embeddings in a Vec<(String, Vec<f32>)>. Iterate and compute cosine_similarity for each, then sort by score descending." }
   ],
 
   quiz: [
-    {
-      question: "What is the key advantage of LangGraph's StateGraph over a simple while loop for agents?",
-      options: [
-        "StateGraph is faster at executing tool calls",
-        "StateGraph provides: persistence (save/resume), visualization, human-in-the-loop interrupts, streaming, and error recovery — all hard to add to a raw while loop",
-        "StateGraph automatically selects the best LLM for each task",
-        "StateGraph eliminates the need for tool definitions"
-      ],
-      answer: 1,
-      explanation: "A simple while loop works for demos, but production agents need: (1) Persistence — save state and resume after failures, (2) Streaming — send tokens as they're generated, (3) Human approval — interrupt for sensitive actions, (4) Visualization — see what the agent is doing, (5) Error recovery — retry failed nodes. LangGraph provides all of these through its graph abstraction."
-    }
+    { question: "What is the key advantage of Candle over Python transformers for production inference?", options: ["It supports more model types", "Candle produces a statically-linked Rust binary with no Python runtime, no CUDA drivers, and no pip dependencies \u2014 deployable anywhere", "It is faster for training", "It has a GUI"], answer: 1, explanation: "Candle-based inference binaries are ~8MB and run on any Linux/macOS system without installing Python, pip packages, or CUDA drivers. This dramatically simplifies deployment to edge devices, serverless functions, and bare-metal servers." },
+    { question: "What does mean pooling do in BERT embedding generation?", options: ["It averages the attention weights", "It averages all token output vectors (weighted by attention mask) to produce a single fixed-size sentence embedding", "It picks the [CLS] token only", "It applies max-pooling over the sequence"], answer: 1, explanation: "BERT outputs one vector per token. Mean pooling averages these across the sequence length (using attention mask to ignore padding), producing a single fixed-size representation for the whole sentence that works well for semantic similarity." }
   ]
 };

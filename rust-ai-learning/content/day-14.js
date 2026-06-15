@@ -1,218 +1,215 @@
+// ═══════════════════════════════════════════════════════════════
+// DAY 14 — PROJECT 6: Dockerized Microservices (FastAPI + Axum + Docker Compose)
+// Phase 1, Week 3 | Wednesday | 4 hours
+// ═══════════════════════════════════════════════════════════════
+
 export default {
-  day: 14,
-  date: "2026-06-25",
-  phase: 1,
-  week: 3,
-  weekday: "Thursday",
+  day: 14, phase: 1, week: 3,
+  weekday: "Wednesday",
   type: "project",
-  title: "PROJECT 6: Async Data Pipeline with asyncio",
-  shortTitle: "Async Pipeline",
-  description: "Build a production-grade async ingestion, transformation, and storage pipeline for real-world data.",
-  topics: ["asyncio", "aiofiles", "pipeline", "producer-consumer", "queues", "rate-limiting"],
+  title: "PROJECT 6: Dockerized Microservices (FastAPI + Axum + Docker Compose)",
+  shortTitle: "Dockerized Microservices",
+  description: "Build a two-service microservices system: a Python FastAPI orchestrator and a Rust Axum data service. Containerise both, connect them via Docker Compose, and add a Nginx reverse proxy.",
+  topics: ["docker", "docker-compose", "microservices", "nginx", "multi-stage", "networking"],
   estimatedTime: "4 hours",
   difficulty: "intermediate",
-  techPills: ["python"],
+  techPills: ["rust", "python", "docker"],
+
   objectives: [
-    "Design a multi-stage pipeline: Fetch → Validate → Transform → Store",
-    "Use asyncio.Queue for back-pressure between stages",
-    "Implement proper rate limiting with Semaphore",
-    "Handle partial failures gracefully — log errors but continue",
-    "Write pipeline statistics and metrics",
-    "Benchmark the async pipeline vs sequential approach"
+    "Write optimised multi-stage Dockerfiles for both Rust (Axum) and Python (FastAPI) services",
+    "Configure Docker Compose with service dependencies, health checks, and restart policies",
+    "Set up Nginx as a reverse proxy routing /api/rust/* and /api/python/* to respective services",
+    "Implement inter-service HTTP communication with proper error handling",
+    "Use Docker secrets/environment variables for configuration management",
+    "Profile container startup time and image sizes with multi-stage builds"
   ],
-  theory: `
-<h3>Three-Stage Async Pipeline Architecture</h3>
-<pre><code class="language-python">import asyncio, aiohttp, aiofiles, json, time
-from dataclasses import dataclass, asdict, field
-from typing import Optional
-from pathlib import Path
 
-@dataclass
-class Record:
-    id: int
-    url: str
-    raw: dict = field(default_factory=dict)
-    processed: Optional[dict] = None
-    error: Optional[str] = None
-    fetch_ms: float = 0.0
+  theory: `<h3>Architecture Overview</h3>
+<pre><code class="language-bash">Browser / Client
+       |
+   [nginx:80]  ← Reverse proxy
+    /         \
+[fastapi:8000]  [axum:3000]
+Python service  Rust service
+(orchestrator)  (data engine)</code></pre>
 
-class AsyncPipeline:
-    def __init__(self, concurrency=10, output="output.ndjson"):
-        self.sem = asyncio.Semaphore(concurrency)
-        self.raw_q: asyncio.Queue[Optional[Record]] = asyncio.Queue(maxsize=200)
-        self.out_q: asyncio.Queue[Optional[Record]] = asyncio.Queue(maxsize=200)
-        self.output = Path(output)
-        self.stats = {
-            "total": 0, "fetched": 0, "transformed": 0,
-            "saved": 0, "errors": 0, "start_time": 0.0
+<h3>Multi-Stage Dockerfile for Rust/Axum</h3>
+<pre><code class="language-dockerfile"># Stage 1: Build
+FROM rust:1.78-slim AS builder
+WORKDIR /app
+
+# Cache dependencies
+COPY Cargo.toml Cargo.lock ./
+RUN mkdir src && echo "fn main(){}" > src/main.rs
+RUN cargo build --release
+RUN rm src/main.rs
+
+# Build actual app
+COPY src ./src
+RUN touch src/main.rs && cargo build --release
+
+# Stage 2: Runtime (minimal image)
+FROM debian:bookworm-slim AS runtime
+RUN apt-get update && apt-get install -y ca-certificates && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY --from=builder /app/target/release/axum-service /app/axum-service
+EXPOSE 3000
+CMD ["./axum-service"]</code></pre>
+
+<h3>Multi-Stage Dockerfile for Python/FastAPI</h3>
+<pre><code class="language-dockerfile"># Stage 1: Install deps
+FROM python:3.12-slim AS builder
+WORKDIR /app
+RUN pip install uv
+COPY requirements.txt .
+RUN uv pip install --system -r requirements.txt
+
+# Stage 2: Runtime
+FROM python:3.12-slim AS runtime
+WORKDIR /app
+COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
+COPY . .
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]</code></pre>
+
+<h3>Docker Compose Configuration</h3>
+<pre><code class="language-yaml">services:
+  axum-service:
+    build:
+      context: ./axum-service
+      target: runtime
+    expose:
+      - "3000"
+    environment:
+      - RUST_LOG=info
+      - DATABASE_URL=sqlite://data.db
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  fastapi-service:
+    build:
+      context: ./fastapi-service
+      target: runtime
+    expose:
+      - "8000"
+    environment:
+      - AXUM_BASE_URL=http://axum-service:3000
+      - ENVIRONMENT=production
+    depends_on:
+      axum-service:
+        condition: service_healthy
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - axum-service
+      - fastapi-service
+    restart: unless-stopped</code></pre>
+
+<h3>Nginx Reverse Proxy Configuration</h3>
+<pre><code class="language-nginx">events { worker_connections 1024; }
+
+http {
+    upstream axum_backend {
+        server axum-service:3000;
+    }
+    upstream fastapi_backend {
+        server fastapi-service:8000;
+    }
+
+    server {
+        listen 80;
+
+        location /api/rust/ {
+            proxy_pass http://axum_backend/;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
         }
 
-    # ─── Stage 1: Fetch ───────────────────────────────────────
-    async def fetch(self, session: aiohttp.ClientSession, rec: Record):
-        async with self.sem:
-            t = time.monotonic()
-            try:
-                async with session.get(rec.url, timeout=aiohttp.ClientTimeout(total=5)) as r:
-                    rec.raw = await r.json()
-                    rec.fetch_ms = (time.monotonic() - t) * 1000
-                    self.stats["fetched"] += 1
-            except Exception as e:
-                rec.error = f"Fetch error: {e}"
-                self.stats["errors"] += 1
-            finally:
-                await self.raw_q.put(rec)
+        location /api/python/ {
+            proxy_pass http://fastapi_backend/;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+        }
 
-    # ─── Stage 2: Transform ───────────────────────────────────
-    async def transform_stage(self, num_workers=1):
-        sentinel_count = 0
-        while True:
-            rec = await self.raw_q.get()
-            if rec is None:
-                sentinel_count += 1
-                if sentinel_count >= num_workers:
-                    await self.out_q.put(None)
-                    break
-                continue
-            if not rec.error:
-                rec.processed = {
-                    "id": rec.id,
-                    "fields": len(rec.raw),
-                    "title": rec.raw.get("title", "")[:50],
-                    "body_words": len(rec.raw.get("body", "").split()),
-                    "fetch_ms": round(rec.fetch_ms, 1),
-                }
-                self.stats["transformed"] += 1
-            self.raw_q.task_done()
-            await self.out_q.put(rec)
+        location /health {
+            return 200 'OK';
+        }
+    }
+}</code></pre>
 
-    # ─── Stage 3: Save ────────────────────────────────────────
-    async def save_stage(self):
-        async with aiofiles.open(self.output, "w") as f:
-            while True:
-                rec = await self.out_q.get()
-                if rec is None:
-                    break
-                await f.write(json.dumps(asdict(rec)) + "\n")
-                self.stats["saved"] += 1
-                self.out_q.task_done()
+<h3>Inter-Service Communication (FastAPI calling Axum)</h3>
+<pre><code class="language-python">import httpx, os
+from fastapi import FastAPI, HTTPException
 
-    async def run(self, urls: list[str]) -> dict:
-        self.stats["total"] = len(urls)
-        self.stats["start_time"] = time.monotonic()
+app = FastAPI()
+AXUM_URL = os.getenv("AXUM_BASE_URL", "http://localhost:3000")
 
-        records = [Record(i, url) for i, url in enumerate(urls)]
+@app.get("/orchestrate/{model_id}")
+async def orchestrate(model_id: str):
+    async with httpx.AsyncClient(timeout=5.0) as client:
+        resp = await client.get(f"{AXUM_URL}/models/{model_id}")
+        if resp.status_code == 404:
+            raise HTTPException(404, "Model not found in data service")
+        data = resp.json()
+    # Enrich with Python-side logic
+    return {"model": data, "service": "python-orchestrator", "enriched": True}</code></pre>
 
-        async with aiohttp.ClientSession(
-            connector=aiohttp.TCPConnector(limit=10, limit_per_host=5),
-            headers={"User-Agent": "asyncio-pipeline/1.0"}
-        ) as session:
-            fetch_tasks = [self.fetch(session, r) for r in records]
+<div class="info-box important">⚠️ <strong>Multi-Stage Build Size:</strong> A naive Rust Docker image with the full build toolchain is ~2GB. Multi-stage builds produce a ~10MB runtime image with just the compiled binary. Always use multi-stage builds for production Rust containers.</div>`,,
 
-            await asyncio.gather(
-                asyncio.gather(*fetch_tasks),  # All fetches run concurrently
-                self.transform_stage(),
-                self.save_stage(),
-            )
-
-        elapsed = time.monotonic() - self.stats["start_time"]
-        self.stats["elapsed_s"] = round(elapsed, 2)
-        self.stats["throughput"] = round(len(urls) / elapsed, 1)
-        return self.stats
-
-if __name__ == "__main__":
-    URLS = [f"https://jsonplaceholder.typicode.com/posts/{i}" for i in range(1, 101)]
-    pipeline = AsyncPipeline(concurrency=20, output="output.ndjson")
-    stats = asyncio.run(pipeline.run(URLS))
-    print(f"Pipeline stats: {stats}")
-    # Expected: 100 records in ~1-2s at ~50-100 req/s
-</code></pre>
-  `,
   project: {
-    icon: "⚡",
+    icon: "\ud83d\udc33",
     num: 6,
-    title: "Async Data Pipeline with asyncio",
-    requirements: [
-      "Three distinct stages: Fetch, Transform, Store",
-      "asyncio.Queue for back-pressure between stages",
-      "Semaphore-based rate limiting (configurable)",
-      "Graceful error handling — log errors, continue pipeline",
-      "Pipeline statistics: total, fetched, errors, elapsed, throughput"
-    ],
-    deliverables: [
-      "Working pipeline that processes 100 URLs to an NDJSON output file",
-      "Benchmark comparison: async vs sequential (measure with time)",
-      "README.md with architecture diagram (text art is fine)",
-      "Unit tests for the transform stage (pure Python, no network)"
-    ],
-    steps: [
-      "Define the Record dataclass with all needed fields",
-      "Implement the AsyncPipeline class with 3 async methods",
-      "Wire all stages with asyncio.gather()",
-      "Add Semaphore rate limiting to the fetch stage",
-      "Add statistics collection (fetched, errors, elapsed, throughput)",
-      "Run with 100 JSONPlaceholder URLs and verify output.ndjson",
-      "Compare runtime to a sequential for loop implementation"
-    ]
-  },
+    title: "Dockerized Microservices (FastAPI + Axum + Docker Compose)",
+    requirements: ["Multi-stage Dockerfile for Rust/Axum service (final image < 50MB)",
+        "Multi-stage Dockerfile for Python/FastAPI service",
+        "Docker Compose config with health checks and depends_on",
+        "Nginx reverse proxy routing /api/rust/* and /api/python/*",
+        "Inter-service HTTP communication working end-to-end"],
+    deliverables: ["`docker compose up --build` starts all 3 services without errors",
+        "curl http://localhost/api/rust/health returns { status: 'ok' }",
+        "curl http://localhost/api/python/health returns { status: 'ok' }",
+        "docker image ls shows Rust image < 50MB and Python image < 200MB",
+        "Inter-service call: GET /orchestrate/{model_id} returns enriched data"],
+    steps: ["Create two subdirectories: axum-service/ and fastapi-service/",
+        "Implement /health and basic CRUD endpoints in both services",
+        "Write multi-stage Dockerfile for axum-service (builder + runtime)",
+        "Write multi-stage Dockerfile for fastapi-service (builder + runtime)",
+        "Write docker-compose.yml with all 3 services and health checks",
+        "Write nginx/nginx.conf with upstream blocks and location rules",
+        "Run `docker compose up --build` and test all routes via curl",
+        "Measure image sizes and startup time",
+        "Add inter-service HTTP call in FastAPI orchestrator using httpx",
+        "Document the architecture in README.md with a diagram"]
+  }
+
   resources: [
-    { title: "asyncio.Queue Docs", url: "https://docs.python.org/3/library/asyncio-queue.html", type: "official" },
-    { title: "aiofiles — Async File I/O", url: "https://github.com/Tinche/aiofiles", type: "tool" },
-    { title: "aiohttp Documentation", url: "https://docs.aiohttp.org/en/stable/", type: "official" },
-    { title: "Python Performance Tips for async", url: "https://docs.python.org/3/library/asyncio-dev.html", type: "official" }
+    { title: "Docker Multi-Stage Build Docs", url: "https://docs.docker.com/build/building/multi-stage/", type: "official" },
+    { title: "Docker Compose Reference", url: "https://docs.docker.com/compose/compose-file/", type: "official" },
+    { title: "Nginx Reverse Proxy Guide", url: "https://nginx.org/en/docs/beginners_guide.html", type: "official" },
+    { title: "httpx Async HTTP Client", url: "https://www.python-httpx.org/", type: "official" },
+    { title: "Docker Health Checks", url: "https://docs.docker.com/engine/reference/builder/#healthcheck", type: "official" },
+    { title: "cargo-chef \u2014 Docker Layer Caching for Rust", url: "https://github.com/LukeMathWalker/cargo-chef", type: "tool" }
   ],
+
   exercises: [
-    {
-      title: "Add Retry Logic",
-      description: "Add exponential backoff retry to the fetch stage. If a request fails, retry up to 3 times with delays of 0.5s, 1s, 2s. Only mark as error after all retries fail.",
-      hint: "Use a for loop inside the fetch method. Track attempts and implement await asyncio.sleep(0.5 * 2**attempt)."
-    },
-    {
-      title: "Parallel Transform Workers",
-      description: "Run 4 transform workers in parallel (all reading from the same raw_q). Track which worker processed each record. Hint: you'll need to handle the sentinel properly for multiple workers.",
-      hint: "Send N sentinels to the queue (one per worker). Each worker stops when it receives one. The save stage gets ONE sentinel after all workers finish."
-    }
+    { title: "Add health endpoints", description: "Add /health endpoints to both services that return { status: 'ok', version: '1.0', service: '...' }. Verify that Docker Compose's healthcheck correctly restarts a service that returns 500.", hint: "In Axum: simple async fn that returns Json(json!({status:'ok'})). In FastAPI: @app.get('/health') returning a dict." },
+    { title: "Add shared volume for SQLite", description: "Modify the Axum service to use an SQLite database at /data/models.db. Add a volumes: section in docker-compose.yml mapping ./data:/data. Verify data persists across container restarts.", hint: "Use rusqlite or sqlx with SQLite feature. Add volumes: - ./data:/data to the axum-service in Compose." },
+    { title: "Measure image sizes", description: "Build both service images. Compare the single-stage (FROM rust:latest, no multi-stage) vs multi-stage image sizes using `docker image ls`. Document the size difference.", hint: "Use `docker build -t single-stage -f Dockerfile.single .` and `docker image ls | grep stage` to compare." }
   ],
-  aiCode: `
-<pre><code class="language-python"># AI-generated: Back-pressure implementation
-import asyncio
 
-class BackpressureQueue:
-    def __init__(self, maxsize=100, high_watermark=0.8):
-        self.queue = asyncio.Queue(maxsize=maxsize)
-        self.high = int(maxsize * high_watermark)
-        self.paused = False
-
-    async def put(self, item):
-        await self.queue.put(item)
-        if self.queue.qsize() >= self.high:
-            self.paused = True  # Signal producer to slow down
-
-    async def get(self):
-        item = await self.queue.get()
-        if self.queue.qsize() < self.high // 2:
-            self.paused = False
-        return item
-</code></pre>
-<div class="info-box note">
-  <strong>AI Code Analysis — Back-pressure:</strong>
-  <ol>
-    <li>This sets self.paused = True, but nothing checks it in the producer. How would you wire this up?</li>
-    <li>Is this implementation thread-safe? What about asyncio tasks?</li>
-    <li>The high watermark is 80% full. Why not 100%? What's the risk at 100%?</li>
-  </ol>
-</div>
-  `,
   quiz: [
-    {
-      question: "What is 'back-pressure' in a pipeline?",
-      options: [
-        "CPU pressure from compute-intensive transforms",
-        "A mechanism where fast producers slow down when downstream stages are overwhelmed",
-        "Network back-pressure from server-side rate limiting",
-        "Memory pressure from buffering too many records"
-      ],
-      answer: 1,
-      explanation: "Back-pressure prevents fast producers from overwhelming slow consumers. asyncio.Queue(maxsize=N) implements this automatically: put() blocks when the queue is full, naturally throttling the producer until the consumer catches up."
-    }
+    { question: "What is the primary benefit of multi-stage Docker builds for Rust?", options: ["They enable hot reload", "They reduce the final image from ~2GB (with build toolchain) to ~10MB (binary only)", "They speed up compilation", "They enable Windows containers"], answer: 1, explanation: "The Rust compiler and all build tools are only needed during compilation. Multi-stage builds discard these in the final image, keeping only the compiled binary and minimal runtime dependencies." },
+    { question: "Why use `depends_on` with `condition: service_healthy` in Docker Compose?", options: ["To speed up service startup", "To ensure a dependent service only starts after its dependency has passed its health check, preventing connection failures during startup", "It's required for all services", "To enable service discovery"], answer: 1, explanation: "Without health-based depends_on, Docker Compose only waits for the container to START, not for the application inside to be READY. A Rust binary might need 100ms to bind its socket \u2014 the health check ensures it's actually accepting connections." }
   ]
 };

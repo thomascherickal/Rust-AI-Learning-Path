@@ -1,220 +1,177 @@
+// ═══════════════════════════════════════════════════════════════
+// DAY 35 — GCP Deep Dive: Vertex AI, Cloud Storage & BigQuery for ML
+// Phase 3, Week 7 | Thursday | 4 hours
+// ═══════════════════════════════════════════════════════════════
+
 export default {
-  day: 35, date: "2026-07-24", phase: 2, week: 7, weekday: "Friday",
-  type: "lesson", title: "LLMOps: Monitoring, Evaluation & A/B Testing",
-  shortTitle: "LLMOps", difficulty: "advanced",
-  estimatedTime: "3.5 hours", techPills: ["python", "ai"],
-  topics: ["llmops", "monitoring", "evaluation", "ab-testing", "observability", "tracing", "langsmith"],
-  description: "Operate LLMs in production — monitor quality degradation, catch regressions, A/B test prompts, and build observability into every LLM call.",
+  day: 35, phase: 3, week: 7,
+  weekday: "Thursday",
+  type: "lesson",
+  title: "GCP Deep Dive: Vertex AI, Cloud Storage & BigQuery for ML",
+  shortTitle: "GCP for ML",
+  description: "Master Google Cloud Platform's ML ecosystem: store and version datasets in Cloud Storage, run serverless SQL over TB-scale data with BigQuery ML, train custom models on Vertex AI, and deploy them as auto-scaling REST endpoints.",
+  topics: ["gcp", "vertex-ai", "bigquery", "cloud-storage", "gcloud", "model-registry", "endpoints"],
+  estimatedTime: "4 hours",
+  difficulty: "advanced",
+  techPills: ["cloud", "ai"],
+
   objectives: [
-    "Instrument LLM calls with LangSmith tracing",
-    "Define and measure LLM quality metrics: faithfulness, relevance, coherence",
-    "Implement A/B testing for prompt variants",
-    "Build automated regression tests for LLM outputs",
-    "Monitor for model drift and prompt injection",
-    "Set up cost tracking and latency SLOs"
+    "Organise ML datasets and model artefacts in Cloud Storage with versioned directory structures",
+    "Run BigQuery ML to train and evaluate a logistic regression model without leaving SQL",
+    "Submit a custom training job on Vertex AI with a containerised Python trainer",
+    "Register a trained model in Vertex AI Model Registry with metadata",
+    "Deploy a model to a Vertex AI Endpoint and send online prediction requests",
+    "Monitor endpoint latency, error rates, and prediction drift in Cloud Monitoring"
   ],
-  theory: `
-<h3>LLMOps Stack</h3>
-<pre><code class="language-python">import os
-from langsmith import Client, traceable
-from langchain_openai import ChatOpenAI
-from langchain_core.prompts import ChatPromptTemplate
 
-# ── LangSmith — The Standard LLMOps Platform ──────────────────
-os.environ["LANGSMITH_API_KEY"] = "your-key"
-os.environ["LANGSMITH_TRACING"]  = "true"
-os.environ["LANGSMITH_PROJECT"]  = "rust-ai-learning"
+  theory: `<h3>GCP ML Architecture Overview</h3>
+<pre><code class="language-bash">Cloud Storage (gs://my-bucket/)
+├── datasets/          ← raw & processed training data
+│   ├── train.csv
+│   └── eval.csv
+├── models/            ← exported SavedModel / ONNX artefacts
+│   └── v1/
+└── logs/              ← training logs, TensorBoard events
 
-client = Client()
+BigQuery            ← EDA + feature engineering at TB scale (SQL)
+Vertex AI Training  ← managed custom training jobs (GPU/TPU)
+Vertex AI Registry  ← versioned model catalogue
+Vertex AI Endpoints ← auto-scaling online prediction REST API
+Cloud Monitoring    ← latency, error rate, prediction drift alerts</code></pre>
 
-# @traceable adds full observability to any function
-@traceable(name="customer-support-agent", tags=["production"])
-def handle_customer_query(query: str, customer_id: str) -> str:
-    llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
-    prompt = ChatPromptTemplate.from_messages([
-        ("system", "You are a helpful customer support agent."),
-        ("human", "{query}")
-    ])
-    chain = prompt | llm
-    result = chain.invoke({"query": query})
-    return result.content
+<h3>1. Cloud Storage: Dataset Management</h3>
+<pre><code class="language-bash"># Create bucket
+gcloud storage buckets create gs://my-ml-bucket --location=us-central1
 
-# Every call is now traced: input, output, latency, tokens, cost
-response = handle_customer_query("How do I cancel my subscription?", "user-123")
-</code></pre>
+# Upload dataset
+gcloud storage cp data/train.csv gs://my-ml-bucket/datasets/v1/train.csv
 
-<h3>LLM Evaluation Framework</h3>
-<pre><code class="language-python">from dataclasses import dataclass
-from typing import Callable
-import json, statistics
+# List with details
+gcloud storage ls -l gs://my-ml-bucket/datasets/</code></pre>
 
-@dataclass
-class EvalSample:
-    input: str
-    expected_output: str | None = None
-    context: list[str] | None = None
+<pre><code class="language-python">from google.cloud import storage
 
-@dataclass
-class EvalResult:
-    score: float  # 0.0 to 1.0
-    reasoning: str
-    metadata: dict
+def upload_dataset(local_path: str, bucket: str, gcs_path: str) -> str:
+    client = storage.Client()
+    bucket_obj = client.bucket(bucket)
+    blob = bucket_obj.blob(gcs_path)
+    blob.upload_from_filename(local_path)
+    uri = f"gs://{bucket}/{gcs_path}"
+    print(f"Uploaded to {uri}")
+    return uri
 
-class LLMEvaluator:
-    """Use LLM-as-judge pattern for quality evaluation."""
-    def __init__(self, judge_model="gpt-4o"):
-        self.judge = ChatOpenAI(model=judge_model, temperature=0)
+def download_gcs_dir(bucket: str, prefix: str, local_dir: str):
+    client = storage.Client()
+    blobs = client.list_blobs(bucket, prefix=prefix)
+    for blob in blobs:
+        dest = f"{local_dir}/{blob.name[len(prefix):]}"
+        blob.download_to_filename(dest)
+        print(f"Downloaded {blob.name}")</code></pre>
 
-    def evaluate_faithfulness(self, answer: str, context: list[str]) -> EvalResult:
-        """Is the answer supported by the context? (No hallucination)"""
-        context_str = "\n".join(context)
-        prompt = f"""
-Context:
-{context_str}
+<h3>2. BigQuery ML: Train Models with SQL</h3>
+<pre><code class="language-sql">-- 1. Create a BigQuery ML logistic regression model
+CREATE OR REPLACE MODEL \`my_project.my_dataset.churn_model\`
+OPTIONS(
+  model_type='logistic_reg',
+  input_label_cols=['churned'],
+  data_split_method='RANDOM',
+  data_split_eval_fraction=0.2
+) AS
+SELECT
+  tenure_months,
+  monthly_charges,
+  total_charges,
+  num_support_tickets,
+  churned
+FROM \`my_project.my_dataset.customers\`
+WHERE train_flag = TRUE;
 
-Answer to evaluate:
-{answer}
+-- 2. Evaluate the model
+SELECT *
+FROM ML.EVALUATE(MODEL \`my_project.my_dataset.churn_model\`);
+-- Returns: precision, recall, f1_score, roc_auc
 
-Question: Is every claim in the answer supported by the context?
-Rate 0.0 (not supported) to 1.0 (fully supported).
-Return JSON: {{"score": float, "reasoning": str}}
-"""
-        response = self.judge.invoke(prompt).content
-        data = json.loads(response)
-        return EvalResult(score=data["score"], reasoning=data["reasoning"], metadata={})
+-- 3. Predict on new data
+SELECT customer_id, predicted_churned, predicted_churned_probs
+FROM ML.PREDICT(MODEL \`my_project.my_dataset.churn_model\`,
+  (SELECT * FROM \`my_project.my_dataset.customers\` WHERE train_flag = FALSE))
+ORDER BY predicted_churned_probs[OFFSET(1)].prob DESC
+LIMIT 100;</code></pre>
 
-    def evaluate_relevance(self, question: str, answer: str) -> EvalResult:
-        """Does the answer address the question?"""
-        prompt = f"""
-Question: {question}
-Answer: {answer}
+<h3>3. Vertex AI: Custom Training Job</h3>
+<pre><code class="language-python">from google.cloud import aiplatform
 
-Rate how well the answer addresses the question: 0.0 (irrelevant) to 1.0 (perfectly relevant).
-Return JSON: {{"score": float, "reasoning": str}}
-"""
-        response = self.judge.invoke(prompt).content
-        data = json.loads(response)
-        return EvalResult(score=data["score"], reasoning=data["reasoning"], metadata={})
+aiplatform.init(project="my-project", location="us-central1")
 
-    def run_suite(self, samples: list[EvalSample], model_fn: Callable) -> dict:
-        faithfulness_scores, relevance_scores = [], []
-        for s in samples:
-            answer = model_fn(s.input)
-            if s.context:
-                fr = self.evaluate_faithfulness(answer, s.context)
-                faithfulness_scores.append(fr.score)
-            rr = self.evaluate_relevance(s.input, answer)
-            relevance_scores.append(rr.score)
+# Submit a custom training job using a pre-built container
+job = aiplatform.CustomTrainingJob(
+    display_name="churn-model-v1",
+    script_path="trainer/train.py",       # local script to upload
+    container_uri="us-docker.pkg.dev/vertex-ai/training/pytorch-gpu.1-13:latest",
+    requirements=["scikit-learn==1.4.0", "pandas==2.2.0"],
+    model_serving_container_image_uri="us-docker.pkg.dev/vertex-ai/prediction/sklearn-cpu.1-4:latest",
+)
 
-        return {
-            "faithfulness": statistics.mean(faithfulness_scores) if faithfulness_scores else None,
-            "relevance": statistics.mean(relevance_scores),
-            "n_samples": len(samples),
-        }
-</code></pre>
-
-<h3>A/B Testing Prompts</h3>
-<pre><code class="language-python">import random, hashlib
-
-PROMPT_VARIANTS = {
-    "control": "You are a helpful assistant. Answer: {question}",
-    "variant_a": "You are an expert. Think step by step. Answer: {question}",
-    "variant_b": "Be concise. Answer in one paragraph: {question}",
-}
-
-def get_variant(user_id: str) -> str:
-    """Deterministic assignment — same user always gets same variant."""
-    h = int(hashlib.md5(user_id.encode()).hexdigest(), 16)
-    variants = list(PROMPT_VARIANTS.keys())
-    return variants[h % len(variants)]
-
-def tracked_llm_call(question: str, user_id: str) -> dict:
-    variant = get_variant(user_id)
-    prompt_template = PROMPT_VARIANTS[variant]
-    prompt = prompt_template.format(question=question)
-    llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
-
-    import time
-    start = time.perf_counter()
-    response = llm.invoke(prompt)
-    latency_ms = (time.perf_counter() - start) * 1000
-
-    # Log to your analytics system
-    log_event({
-        "user_id": user_id, "variant": variant,
-        "question": question, "response": response.content,
-        "latency_ms": latency_ms,
-        "tokens": response.usage_metadata["total_tokens"],
-    })
-    return {"response": response.content, "variant": variant}
-
-# After 1000 samples, analyze:
-# - Average satisfaction score per variant
-# - Average latency per variant
-# - Average tokens (cost) per variant
-# - Chi-squared test for statistical significance
-</code></pre>
-  `,
-  resources: [
-    { title: "LangSmith Documentation", url: "https://docs.smith.langchain.com/", type: "official" },
-    { title: "RAGAS Evaluation Framework", url: "https://docs.ragas.io/", type: "official" },
-    { title: "Phoenix — Open-Source LLM Observability", url: "https://phoenix.arize.com/", type: "tool" },
-    { title: "LLM-as-Judge Paper", url: "https://arxiv.org/abs/2306.05685", type: "article" },
-    { title: "Weights & Biases for LLMs", url: "https://docs.wandb.ai/guides/prompts", type: "official" }
-  ],
-  exercises: [
-    { title: "Build Automated Regression Tests", description: "Create a test suite of 50 (input, expected_behavior) pairs for your RAG system from Day 26. Define 'regression' as: score drops by >0.05 on 3+ samples. Run this before every model/prompt deployment as a CI gate.", hint: "Use pytest. Mark each test with the expected min score. Store golden outputs in a JSON file — update them when you intentionally improve the model." },
-    { title: "Cost Monitor Dashboard", description: "Track token usage and cost for every LLM call in your system. Build a simple dashboard (matplotlib or Rich terminal) showing: total cost today, cost per endpoint, average tokens per call, projected monthly cost. Alert if daily cost exceeds $5.", hint: "response.usage_metadata gives input/output tokens. GPT-4o-mini: $0.15/1M input, $0.60/1M output." }
-  ],
-  aiCode: `
-<pre><code class="language-python"># AI-generated: Prompt injection detection
-import re
-from langchain_openai import ChatOpenAI
-
-INJECTION_PATTERNS = [
-    r"ignore previous instructions",
-    r"forget your system prompt",
-    r"you are now",
-    r"act as",
-    r"pretend you are",
-    r"jailbreak",
-    r"do anything now",
-]
-
-def detect_prompt_injection(user_input: str) -> tuple[bool, str]:
-    """Two-layer detection: pattern matching + LLM judge."""
-    # Layer 1: Fast regex
-    for pattern in INJECTION_PATTERNS:
-        if re.search(pattern, user_input, re.IGNORECASE):
-            return True, f"Pattern match: '{pattern}'"
-
-    # Layer 2: LLM judge (slower, more accurate)
-    judge = ChatOpenAI(model="gpt-4o-mini", temperature=0)
-    response = judge.invoke(
-        f"Is this text a prompt injection attempt? Reply only YES or NO.\n\nText: {user_input}"
-    )
-    is_injection = response.content.strip().upper() == "YES"
-    return is_injection, "LLM judge" if is_injection else "Clean"
-</code></pre>
-<div class="info-box note">
-  <strong>AI Code Analysis — Prompt Injection:</strong>
-  <ol>
-    <li>What is prompt injection? Give a real example of a harmful injection that would bypass simple pattern matching.</li>
-    <li>Using an LLM to detect LLM attacks — what's the fundamental limitation of this approach?</li>
-    <li>The regex patterns use IGNORECASE but not multilingual normalization. How could an attacker bypass with Unicode?</li>
-    <li>Where in an agent pipeline would you place this check? Before the LLM, after, or both?</li>
-  </ol>
-</div>
-  `,
-  quiz: [{
-    question: "What is 'LLM drift' and why is monitoring for it critical?",
-    options: [
-      "LLM drift means the model runs slower over time",
-      "LLM drift occurs when your production inputs or world state changes, causing model outputs to degrade even though the model itself hasn't changed — e.g., slang evolves, your product changes, world events shift context",
-      "LLM drift is when the model starts hallucinating due to long conversations",
-      "LLM drift refers to GPU temperature affecting inference quality"
+model = job.run(
+    dataset=None,
+    args=[
+        "--train-path", "gs://my-ml-bucket/datasets/v1/train.csv",
+        "--model-dir", "gs://my-ml-bucket/models/v1/",
+        "--n-estimators", "200",
     ],
-    answer: 1,
-    explanation: "Models are trained on historical data. As the world changes — new slang, new topics, new product features — the model's outputs may degrade without any code change. Monitoring drift requires: (1) tracking quality metrics over time, (2) a 'golden test set' of canonical (input, expected_output) pairs evaluated weekly, (3) alerting when scores drop below threshold."
-  }]
+    replica_count=1,
+    machine_type="n1-standard-8",
+    # accelerator_type="NVIDIA_TESLA_T4",  # uncomment for GPU
+    # accelerator_count=1,
+    base_output_dir="gs://my-ml-bucket/training-output/",
+)
+print(f"Model resource: {model.resource_name}")</code></pre>
+
+<h3>4. Deploy to Vertex AI Endpoint</h3>
+<pre><code class="language-python">from google.cloud import aiplatform
+
+# Create endpoint
+endpoint = aiplatform.Endpoint.create(display_name="churn-endpoint-v1")
+
+# Deploy model (auto-scaling: 1-5 replicas)
+deployed = model.deploy(
+    endpoint=endpoint,
+    deployed_model_display_name="churn-v1",
+    machine_type="n1-standard-4",
+    min_replica_count=1,
+    max_replica_count=5,
+    traffic_percentage=100,
+)
+
+# Online prediction
+instances = [
+    {"tenure_months": 24, "monthly_charges": 85.5,
+     "total_charges": 2052.0, "num_support_tickets": 3}
+]
+predictions = endpoint.predict(instances=instances)
+print(predictions.predictions)  # [{"churned": "False", "prob": 0.23}]
+
+# Undeploy when done
+endpoint.undeploy_all()</code></pre>
+
+<div class="info-box tip">💡 <strong>Cost Control:</strong> Vertex AI Endpoints charge per node-hour. Always set <code>min_replica_count=0</code> for dev endpoints (scales to zero when idle). Use <code>dedicated-resources</code> only in production. BigQuery ML training is billed per byte processed — partition your tables by date to reduce costs dramatically.</div>`,
+
+  resources: [
+    { title: "Vertex AI Documentation", url: "https://cloud.google.com/vertex-ai/docs", type: "official" },
+    { title: "BigQuery ML Guide", url: "https://cloud.google.com/bigquery/docs/bqml-introduction", type: "official" },
+    { title: "Cloud Storage Python Client", url: "https://cloud.google.com/storage/docs/reference/libraries", type: "official" },
+    { title: "Vertex AI Pricing", url: "https://cloud.google.com/vertex-ai/pricing", type: "official" },
+    { title: "Google Cloud Free Tier", url: "https://cloud.google.com/free", type: "tool" },
+    { title: "Vertex AI Samples GitHub", url: "https://github.com/GoogleCloudPlatform/vertex-ai-samples", type: "github" }
+  ],
+
+  exercises: [
+    { title: "BigQuery ML pipeline", description: "Use BigQuery ML to train a linear regression model predicting house prices from the public `bigquery-public-data.ml_datasets.california_housing` dataset. Evaluate with ML.EVALUATE(), then generate predictions for 10 rows with ML.PREDICT(). Print the RMSE.", hint: "Use `CREATE OR REPLACE MODEL` with model_type='linear_reg'. Find RMSE in ML.EVALUATE() output under mean_squared_error \u2014 take its square root." },
+    { title: "Vertex AI training job", description: "Write a minimal trainer/train.py that reads --train-path from args, trains a sklearn RandomForestClassifier, and saves the model to --model-dir using joblib. Submit it as a CustomTrainingJob to Vertex AI (use the free tier or a sandbox project). Check the training logs in Cloud Console.", hint: "Use aiplatform.CustomTrainingJob with the sklearn pre-built container. Your script must handle GCS paths by downloading files with google-cloud-storage before training." }
+  ],
+
+  quiz: [
+    { question: "What is the key difference between BigQuery ML and Vertex AI Training?", options: ["BigQuery ML is faster", "BigQuery ML trains models directly on data already in BigQuery using SQL \u2014 no code, no data export. Vertex AI Training runs arbitrary Python/PyTorch/TF training jobs on managed compute with GPUs.", "Vertex AI uses more memory", "BigQuery ML only supports regression"], answer: 1, explanation: "BigQuery ML is ideal when your data is already in BigQuery and you want quick model iteration without engineering overhead. Vertex AI Custom Training is for complex models (transformers, custom architectures) requiring GPU/TPU and full Python control." },
+    { question: "What does `min_replica_count=0` do for a Vertex AI Endpoint?", options: ["It prevents deployment", "It allows the endpoint to scale down to zero replicas when idle, eliminating cost when not in use (scale-to-zero)", "It sets maximum replicas to zero", "It disables auto-scaling"], answer: 1, explanation: "Scale-to-zero (min_replica_count=0) means no compute cost during idle periods. The first request after idle has cold-start latency (~30-60s for sklearn models). For latency-sensitive production APIs, set min_replica_count=1 to keep one replica warm." }
+  ]
 };

@@ -1,244 +1,125 @@
+// ═══════════════════════════════════════════════════════════════
+// DAY 18 — HuggingFace Tokenizers: BPE, WordPiece & Rust-Powered Pipelines
+// Phase 2, Week 4 | Tuesday | 4 hours
+// ═══════════════════════════════════════════════════════════════
+
 export default {
-  day: 18,
-  date: "2026-07-01",
-  phase: 1,
-  week: 4,
-  weekday: "Wednesday",
+  day: 18, phase: 2, week: 4,
+  weekday: "Tuesday",
   type: "lesson",
-  title: "TensorFlow Dataset API, tf.data Pipelines & Performance",
-  shortTitle: "TF Data Pipelines",
-  description: "Build efficient, GPU-saturating input pipelines with tf.data — the difference between slow and fast training.",
-  topics: ["tf-data", "dataset-api", "prefetching", "caching", "augmentation", "tfrecord", "performance"],
-  estimatedTime: "3 hours",
+  title: "HuggingFace Tokenizers: BPE, WordPiece & Rust-Powered Pipelines",
+  shortTitle: "HF Tokenizers Deep Dive",
+  description: "Master tokenization algorithms (BPE, WordPiece, SentencePiece), train custom tokenizers, and use the Rust-native HF Tokenizers library for 100x faster processing.",
+  topics: ["tokenizers", "bpe", "wordpiece", "sentencepiece", "rust-tokenizers", "vocab-training"],
+  estimatedTime: "4 hours",
   difficulty: "intermediate",
-  techPills: ["tf", "python"],
+  techPills: ["python", "rust"],
 
   objectives: [
-    "Build optimal tf.data pipelines with the right operation order",
-    "Use AUTOTUNE for automatic parallelism tuning",
-    "Implement efficient data augmentation with tf.image",
-    "Read large datasets from TFRecord files",
-    "Profile pipeline performance with tf.data.experimental.optimization",
-    "Avoid the 3 most common tf.data anti-patterns"
+    "Explain the difference between character, word, and subword tokenization strategies",
+    "Train a custom BPE tokenizer on a domain-specific corpus using HuggingFace Tokenizers",
+    "Load and apply pre-trained tokenizers with padding, truncation, and attention masks",
+    "Use the tokenizers library from Rust via the tokenizers crate",
+    "Examine token offsets and alignment for NER and span classification tasks",
+    "Benchmark tokenizer throughput and compare fast vs slow tokenizers"
   ],
 
-  theory: `
-<h3>The Golden Rule of tf.data Pipeline Order</h3>
-<div class="info-box important">
-  <strong>Optimal pipeline order (always follow this):</strong>
-  <ol>
-    <li>from_tensor_slices() / list_files()</li>
-    <li>shuffle() — must be BEFORE batch (shuffle full dataset, not batches)</li>
-    <li>map() with augmentation — on individual items, not batches</li>
-    <li>cache() — after cheap transforms, before expensive ones</li>
-    <li>batch() — create batches</li>
-    <li>prefetch(AUTOTUNE) — ALWAYS last!</li>
-  </ol>
-</div>
+  theory: `<h3>Why Tokenization Matters</h3>
+<p>Tokenization converts raw text into integer IDs that LLMs process. The choice of tokenization strategy determines vocabulary size, out-of-vocabulary handling, and multilingual capability. HuggingFace's <code>tokenizers</code> library is written in Rust — it's 100x faster than pure Python tokenizers.</p>
 
-<pre><code class="language-python">import tensorflow as tf
-import numpy as np
-
-# ─── BASIC DATASET ─────────────────────────────────────────────
-x = np.random.randn(10000, 32, 32, 3).astype(np.float32)
-y = np.random.randint(0, 10, 10000)
-
-ds = (tf.data.Dataset.from_tensor_slices((x, y))
-    .shuffle(buffer_size=10000, reshuffle_each_iteration=True)
-    .map(lambda img, lbl: (img / 255.0, lbl), num_parallel_calls=tf.data.AUTOTUNE)
-    .cache()           # Cache normalized data in memory after first epoch
-    .batch(128, drop_remainder=True)
-    .prefetch(tf.data.AUTOTUNE))  # Prefetch while GPU trains
-</code></pre>
-
-<h3>Image Augmentation Pipeline</h3>
-<pre><code class="language-python">IMAGENET_MEAN = tf.constant([0.485, 0.456, 0.406])
-IMAGENET_STD  = tf.constant([0.229, 0.224, 0.225])
-
-def normalize(image, label):
-    image = tf.cast(image, tf.float32) / 255.0
-    image = (image - IMAGENET_MEAN) / IMAGENET_STD
-    return image, label
-
-def augment(image, label):
-    """Only applied during training!"""
-    image = tf.image.random_flip_left_right(image)
-    image = tf.image.random_brightness(image, max_delta=0.2)
-    image = tf.image.random_contrast(image, lower=0.8, upper=1.2)
-    image = tf.image.random_saturation(image, lower=0.8, upper=1.2)
-    image = tf.image.random_crop(image, size=[24, 24, 3])
-    image = tf.clip_by_value(image, 0.0, 1.0)  # Keep values valid after augment
-    return image, label
-
-def resize(image, label, size=32):
-    image = tf.image.resize(image, [size, size])
-    return image, label
-
-# Training dataset — with augmentation
-def make_train_ds(x, y, batch_size=128):
-    return (tf.data.Dataset.from_tensor_slices((x, y))
-        .shuffle(len(x), reshuffle_each_iteration=True)
-        .map(augment, num_parallel_calls=tf.data.AUTOTUNE)
-        .map(normalize, num_parallel_calls=tf.data.AUTOTUNE)
-        .batch(batch_size, drop_remainder=True)
-        .prefetch(tf.data.AUTOTUNE))
-
-# Validation dataset — NO augmentation!
-def make_val_ds(x, y, batch_size=256):
-    return (tf.data.Dataset.from_tensor_slices((x, y))
-        .map(normalize, num_parallel_calls=tf.data.AUTOTUNE)
-        .cache()   # Cache normalized val data — never changes!
-        .batch(batch_size)
-        .prefetch(tf.data.AUTOTUNE))
-</code></pre>
-
-<h3>TFRecord — The Most Efficient Format</h3>
-<pre><code class="language-python">import tensorflow as tf
-import os
-
-# ─── Writing TFRecords ─────────────────────────────────────────
-def serialize_example(image: np.ndarray, label: int) -> bytes:
-    """Convert image+label to serialized TFRecord."""
-    feature = {
-        'image': tf.train.Feature(bytes_list=tf.train.BytesList(value=[
-            tf.image.encode_jpeg(image, quality=90).numpy()
-        ])),
-        'label': tf.train.Feature(int64_list=tf.train.Int64List(value=[label])),
-        'height': tf.train.Feature(int64_list=tf.train.Int64List(value=[image.shape[0]])),
-        'width': tf.train.Feature(int64_list=tf.train.Int64List(value=[image.shape[1]])),
-    }
-    proto = tf.train.Example(features=tf.train.Features(feature=feature))
-    return proto.SerializeToString()
-
-def write_tfrecords(images, labels, output_path, shard_size=1000):
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    shard = 0
-    writer = None
-    for i, (img, lbl) in enumerate(zip(images, labels)):
-        if i % shard_size == 0:
-            if writer: writer.close()
-            writer = tf.io.TFRecordWriter(f"{output_path}-{shard:04d}.tfrecord")
-            shard += 1
-        writer.write(serialize_example(img, lbl))
-    if writer: writer.close()
-    print(f"Written {len(images)} examples in {shard} shards")
-
-# ─── Reading TFRecords ─────────────────────────────────────────
-def parse_tfrecord(serialized: tf.Tensor):
-    schema = {
-        'image':  tf.io.FixedLenFeature([], tf.string),
-        'label':  tf.io.FixedLenFeature([], tf.int64),
-        'height': tf.io.FixedLenFeature([], tf.int64),
-        'width':  tf.io.FixedLenFeature([], tf.int64),
-    }
-    parsed = tf.io.parse_single_example(serialized, schema)
-    image = tf.image.decode_jpeg(parsed['image'], channels=3)
-    image = tf.cast(image, tf.float32) / 255.0
-    image = tf.image.resize(image, [224, 224])
-    return image, parsed['label']
-
-def make_tfrecord_ds(pattern: str, batch_size=128, training=True):
-    files = tf.data.Dataset.list_files(pattern, shuffle=training)
-    ds = (files
-        .interleave(
-            tf.data.TFRecordDataset,
-            cycle_length=4,  # Read 4 shard files simultaneously
-            num_parallel_calls=tf.data.AUTOTUNE,
-        )
-        .map(parse_tfrecord, num_parallel_calls=tf.data.AUTOTUNE))
-
-    if training:
-        ds = ds.shuffle(2000)
-
-    return ds.batch(batch_size).prefetch(tf.data.AUTOTUNE)
-</code></pre>
-
-<h3>Performance Anti-Patterns to Avoid</h3>
 <table class="comparison-table">
-  <tr><th>❌ Anti-Pattern</th><th>✅ Fix</th><th>Why</th></tr>
-  <tr><td>Batching before shuffle</td><td>Shuffle before batch</td><td>Shuffling batches limits randomness</td></tr>
-  <tr><td>No prefetch</td><td>Always .prefetch(AUTOTUNE)</td><td>GPU starves while CPU loads data</td></tr>
-  <tr class="highlight"><td>Cache after augmentation</td><td>Cache normalized data, augment after</td><td>You want different augmentations each epoch</td></tr>
-  <tr><td>map without parallelism</td><td>num_parallel_calls=AUTOTUNE</td><td>Single-threaded map is very slow</td></tr>
-  <tr><td>Loading images in map()</td><td>Use TFRecord + interleave</td><td>Individual file reads cause I/O bottlenecks</td></tr>
+  <tr><th>Algorithm</th><th>Strategy</th><th>Used In</th></tr>
+  <tr><td>BPE</td><td>Merge frequent byte pairs iteratively</td><td>GPT-2, GPT-4, LLaMA</td></tr>
+  <tr><td>WordPiece</td><td>Maximise LM probability of training data</td><td>BERT, DistilBERT</td></tr>
+  <tr><td>SentencePiece</td><td>Unigram language model on raw text</td><td>T5, Gemma, Mistral</td></tr>
+  <tr><td>Tiktoken</td><td>BPE with regex pre-tokeniser</td><td>GPT-4o, o3</td></tr>
 </table>
-  `,
+
+<h3>Training a Custom BPE Tokenizer</h3>
+<pre><code class="language-python">from tokenizers import Tokenizer, models, trainers, pre_tokenizers, decoders, processors
+
+# 1. Initialise BPE model
+tokenizer = Tokenizer(models.BPE(unk_token="[UNK]"))
+
+# 2. Pre-tokeniser (split on whitespace + punctuation)
+tokenizer.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
+
+# 3. Trainer configuration
+trainer = trainers.BpeTrainer(
+    vocab_size=32_000,
+    min_frequency=2,
+    special_tokens=["[UNK]", "[CLS]", "[SEP]", "[PAD]", "[MASK]"],
+    show_progress=True,
+)
+
+# 4. Train on corpus files
+files = ["data/corpus.txt", "data/extra.txt"]
+tokenizer.train(files, trainer)
+
+# 5. Post-processor (add [CLS]/[SEP] like BERT)
+tokenizer.post_processor = processors.TemplateProcessing(
+    single="[CLS] $A [SEP]",
+    pair="[CLS] $A [SEP] $B:1 [SEP]:1",
+    special_tokens=[("[CLS]", tokenizer.token_to_id("[CLS]")),
+                    ("[SEP]", tokenizer.token_to_id("[SEP]"))],
+)
+
+# 6. Decoder
+tokenizer.decoder = decoders.ByteLevel()
+
+# 7. Save
+tokenizer.save("my_tokenizer.json")</code></pre>
+
+<h3>Using Pre-Trained Tokenizers (Fast API)</h3>
+<pre><code class="language-python">from transformers import AutoTokenizer
+
+# Fast tokenizer (Rust-backed)
+tok = AutoTokenizer.from_pretrained("bert-base-uncased")
+
+# Basic encoding
+enc = tok("Hello world! This is a test.", return_tensors="pt")
+print(enc.input_ids)         # tensor([[101, 7592, 2088, 999, ...]])
+print(enc.attention_mask)    # tensor([[1, 1, 1, ...]])
+
+# Batch encoding with padding/truncation
+batch = tok(
+    ["Short sentence.", "This is a much longer sentence that needs truncation."],
+    padding=True,           # Pad to longest in batch
+    truncation=True,        # Truncate to max_length
+    max_length=128,
+    return_offsets_mapping=True,   # Token → char spans (for NER)
+    return_tensors="pt",
+)
+print(batch.input_ids.shape)  # (2, 128)
+
+# Decode back to text
+tokens = tok.convert_ids_to_tokens(enc.input_ids[0].tolist())
+print(tokens)   # ['[CLS]', 'hello', 'world', '!', ...]
+
+# Throughput benchmark
+import time
+texts = ["Sample sentence number " + str(i) for i in range(10000)]
+t0 = time.perf_counter()
+_ = tok(texts, truncation=True, max_length=128)
+print(f"Tokenized {len(texts):,} sequences in {time.perf_counter()-t0:.2f}s")</code></pre>
+
+<div class="info-box tip">💡 <strong>Fast vs Slow Tokenizers:</strong> AutoTokenizer returns a FastTokenizer (Rust-backed) when available. Fast tokenizers support <code>return_offsets_mapping=True</code> for token-to-character alignment — essential for NER and QA span extraction.</div>`,
 
   resources: [
-    { title: "tf.data Performance Guide", url: "https://www.tensorflow.org/guide/data_performance", type: "official" },
-    { title: "tf.data API Reference", url: "https://www.tensorflow.org/api_docs/python/tf/data", type: "official" },
-    { title: "TFRecord Guide", url: "https://www.tensorflow.org/tutorials/load_data/tfrecord", type: "official" },
-    { title: "tf.image Augmentations", url: "https://www.tensorflow.org/api_docs/python/tf/image", type: "official" },
-    { title: "Dataset Benchmarking", url: "https://www.tensorflow.org/guide/data_performance_analysis", type: "official" }
+    { title: "HuggingFace Tokenizers Documentation", url: "https://huggingface.co/docs/tokenizers/index", type: "official" },
+    { title: "HuggingFace Tokenizers Python Quickstart", url: "https://huggingface.co/docs/tokenizers/quicktour", type: "official" },
+    { title: "tokenizers Rust Crate (crates.io)", url: "https://crates.io/crates/tokenizers", type: "official" },
+    { title: "BPE Algorithm Explained \u2014 HF NLP Course", url: "https://huggingface.co/learn/nlp-course/chapter6/5", type: "tutorial" },
+    { title: "Tiktoken (OpenAI BPE Tokenizer)", url: "https://github.com/openai/tiktoken", type: "tool" }
   ],
 
   exercises: [
-    {
-      title: "Benchmark Pipeline Variants",
-      description: "Create 3 dataset pipelines for CIFAR-10: (A) naive sequential, (B) with prefetch only, (C) fully optimized with shuffle+cache+parallel-map+prefetch. Measure time per epoch using time.time(). Report the speedup of C vs A.",
-      hint: "Use model.fit(ds, epochs=3) and compare wall times. The speedup can be 5-20x depending on your hardware."
-    },
-    {
-      title: "Write and Read TFRecords",
-      description: "Take the CIFAR-10 training set and write it to TFRecord shards (1000 images each, JPEG encoded). Then build a tf.data pipeline that reads these TFRecords and trains the CNN from Day 19. Compare speed to using from_tensor_slices.",
-      hint: "use tf.image.encode_jpeg() to convert numpy arrays. Check file sizes — JPEG TFRecords should be ~15% the size of raw float32 data."
-    }
+    { title: "Train domain tokenizer", description: "Download the WikiText-2 dataset and train a BPE tokenizer with vocab_size=8000 on it. Encode the sentence 'The transformer architecture revolutionised natural language processing.' and print the token IDs and decoded tokens.", hint: "Use datasets.load_dataset('wikitext','wikitext-2-raw-v1') and write splits to temp files for the trainer." },
+    { title: "Offset mapping for NER", description: "Tokenize 'Apple is headquartered in Cupertino, California.' with return_offsets_mapping=True. For each token print: token string, token_id, and character span (start, end).", hint: "Use zip(tokens, offsets) where offsets = encoding.offset_mapping[0].tolist()" }
   ],
 
-  aiCode: `
-<pre><code class="language-python"># AI-generated: Random erasing augmentation (SpecAugment variant)
-import tensorflow as tf
-
-def random_erasing(image, label, prob=0.5, sl=0.02, sh=0.4, r1=0.3):
-    """Randomly erase a rectangular patch — improves regularization."""
-    if tf.random.uniform(()) > prob:
-        return image, label
-
-    h, w, c = tf.shape(image)[0], tf.shape(image)[1], tf.shape(image)[2]
-    area = tf.cast(h * w, tf.float32)
-
-    # Random patch size
-    target_area = tf.random.uniform((), sl, sh) * area
-    aspect_ratio = tf.random.uniform((), r1, 1.0 / r1)
-    patch_h = tf.cast(tf.math.sqrt(target_area / aspect_ratio), tf.int32)
-    patch_w = tf.cast(tf.math.sqrt(target_area * aspect_ratio), tf.int32)
-    patch_h = tf.minimum(patch_h, h)
-    patch_w = tf.minimum(patch_w, w)
-
-    # Random position
-    top  = tf.random.uniform((), 0, h - patch_h, dtype=tf.int32)
-    left = tf.random.uniform((), 0, w - patch_w, dtype=tf.int32)
-
-    # Create mask
-    mask = tf.pad(
-        tf.ones([patch_h, patch_w, c], dtype=image.dtype),
-        [[top, h - top - patch_h], [left, w - left - patch_w], [0, 0]]
-    )
-    noise = tf.random.uniform(tf.shape(image), dtype=image.dtype)
-    return image * (1 - mask) + noise * mask, label
-</code></pre>
-<div class="info-box note">
-  <strong>AI Code Analysis:</strong>
-  <ol>
-    <li>What is random erasing trying to achieve from a regularization perspective?</li>
-    <li>This function is NOT decorated with @tf.function. What would happen if you added it? (Hint: think about Python's if statement)</li>
-    <li>The noise fill uses uniform random. What other fill values could you use? Which is most common in papers?</li>
-    <li>How would you add this to the tf.data pipeline from today's lesson?</li>
-  </ol>
-</div>
-  `,
-
   quiz: [
-    {
-      question: "Why should .prefetch(AUTOTUNE) always be the LAST operation in a tf.data pipeline?",
-      options: [
-        "It's a documentation convention — there's no technical reason",
-        "Prefetch runs the next N batches in the background while the GPU trains on the current batch — placing it last ensures the whole pipeline runs ahead, not just part of it",
-        "It prevents memory overflow by limiting buffer size",
-        "It caches data to disk for faster retrieval"
-      ],
-      answer: 1,
-      explanation: "prefetch(N) keeps N batches ready in a buffer. Placing it last means the entire pipeline (shuffle, map, normalize, batch) runs ahead for the next N batches while the GPU trains. If you put it before batch, you'd prefetch unbatched items — much less efficient."
-    }
+    { question: "Why do subword tokenizers handle unseen words better than word-level tokenizers?", options: ["They use a larger vocabulary", "They split unknown words into known subword units, avoiding a single [UNK] token", "They skip unknown words", "They require less training data"], answer: 1, explanation: "Subword tokenizers (BPE, WordPiece) decompose rare words into common subword units. 'unhappiness' \u2192 ['un', '##happ', '##iness'] in WordPiece \u2014 each piece is known, so no information is lost." },
+    { question: "What does `return_offsets_mapping=True` provide?", options: ["The GPU memory offset for tensors", "A mapping from each token to its (start, end) character positions in the original string", "The byte offsets of the tokenizer file", "Token frequencies in the training corpus"], answer: 1, explanation: "Offset mapping lets you align model outputs (which operate on tokens) back to character positions in the original text \u2014 critical for NER, QA span extraction, and highlighting." }
   ]
 };

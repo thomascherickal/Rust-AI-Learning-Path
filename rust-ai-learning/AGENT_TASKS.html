@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🦀 Agent Task Board — Rust AI Learning Path</title>
+  <style>
+    :root {
+      --bg: #0d1117; --surface: #161b22; --border: #30363d;
+      --text: #e6edf3; --muted: #8b949e; --accent: #f78166;
+      --green: #3fb950; --yellow: #d29922; --blue: #58a6ff;
+      --red: #f85149; --purple: #bc8cff; --orange: #ffa657;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, 'Segoe UI', sans-serif; line-height: 1.6; padding: 2rem; }
+    h1 { font-size: 2rem; color: var(--accent); margin-bottom: 0.5rem; }
+    h2 { font-size: 1.3rem; color: var(--blue); margin: 2rem 0 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
+    h3 { font-size: 1rem; color: var(--purple); margin: 1rem 0 0.5rem; }
+    p { color: var(--muted); margin-bottom: 0.75rem; }
+    .hero { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; }
+    .hero .stats { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1rem; }
+    .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1.25rem; text-align: center; }
+    .stat .num { font-size: 2rem; font-weight: 700; color: var(--blue); }
+    .stat .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    code { background: #21262d; padding: 0.1em 0.4em; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 0.85em; color: var(--orange); }
+    pre { background: #161b22; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; overflow-x: auto; margin: 0.75rem 0; }
+    pre code { background: none; padding: 0; color: #e6edf3; }
+    .task-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem; }
+    .task-card.urgent { border-color: var(--red); }
+    .task-card.next { border-color: var(--yellow); }
+    .task-card.future { border-color: var(--border); }
+    .task-card.done { border-color: var(--green); opacity: 0.7; }
+    .badge { display: inline-block; padding: 0.2em 0.6em; border-radius: 20px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-right: 0.5rem; }
+    .badge.urgent { background: #5c1313; color: var(--red); }
+    .badge.next { background: #3d2a00; color: var(--yellow); }
+    .badge.future { background: #1c2536; color: var(--blue); }
+    .badge.done { background: #0d2318; color: var(--green); }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.87rem; }
+    th { background: #21262d; color: var(--muted); text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); }
+    td { padding: 0.4rem 0.75rem; border-bottom: 1px solid #21262d; }
+    tr:last-child td { border-bottom: none; }
+    .rich { color: var(--green); font-weight: 600; }
+    .stub { color: var(--red); font-weight: 600; }
+    .cmd { background: #000; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin: 0.75rem 0; font-family: monospace; color: var(--green); font-size: 0.9rem; }
+    .cmd::before { content: "$ "; color: var(--muted); }
+    .section { max-width: 960px; margin: 0 auto; }
+    .info { background: #0d2318; border-left: 3px solid var(--green); padding: 0.75rem 1rem; border-radius: 0 8px 8px 0; margin: 0.75rem 0; }
+    .warn { background: #3d2a00; border-left: 3px solid var(--yellow); padding: 0.75rem 1rem; border-radius: 0 8px 8px 0; margin: 0.75rem 0; }
+    .danger { background: #3d0d0d; border-left: 3px solid var(--red); padding: 0.75rem 1rem; border-radius: 0 8px 8px 0; margin: 0.75rem 0; }
+    ul { padding-left: 1.5rem; color: var(--muted); }
+    ul li { margin-bottom: 0.3rem; }
+    ul li strong { color: var(--text); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="section">
+
+  <div class="hero">
+    <h1>🦀 Agent Task Board</h1>
+    <p>Rust + AI Learning Path — 40-Day Intensive Curriculum Generator</p>
+    <p>This file gives a new context window everything needed to continue work without re-researching.</p>
+    <div class="stats">
+      <div class="stat"><div class="num">40</div><div class="label">Total Days</div></div>
+      <div class="stat"><div class="num" style="color:var(--green)">19</div><div class="label">Rich Content</div></div>
+      <div class="stat"><div class="num" style="color:var(--red)">21</div><div class="label">Stubs to Fix</div></div>
+      <div class="stat"><div class="num" style="color:var(--yellow)">4</div><div class="label">Hours/Day</div></div>
+      <div class="stat"><div class="num">8</div><div class="label">Weeks</div></div>
+    </div>
+  </div>
+
+  <!-- ═══ CRITICAL CONTEXT ═══ -->
+  <h2>⚡ Critical Context for New Agent</h2>
+
+  <div class="info">
+    <strong>Repository:</strong> <code>/home/thomas/Learning/rust-ai-learning</code><br>
+    <strong>GitHub:</strong> <code>thomascherickal/Rust-AI-Learning-Path</code><br>
+    <strong>Dev Server:</strong> <code>python3 -m http.server 8765 --directory /home/thomas/Learning/rust-ai-learning</code><br>
+    <strong>Generator Scripts:</strong> <code>/home/thomas/.gemini/antigravity-ide/scratch/gen_phase*.py</code>
+  </div>
+
+  <div class="warn">
+    <strong>⚠️ DO NOT run <code>generate_curriculum.py</code></strong> — it only creates skeleton stubs (~45 lines).
+    Only run <code>gen_phase1.py</code>, <code>gen_phase2.py</code>, or new <code>gen_phase3.py</code> for rich content.
+  </div>
+
+  <!-- ═══ IMMEDIATE ACTIONS ═══ -->
+  <h2>🔴 Immediate Next Actions (in order)</h2>
+
+  <div class="task-card urgent">
+    <span class="badge urgent">Do First</span>
+    <strong>TASK 1: Run gen_phase2.py</strong>
+    <p>All 3 part scripts are written and ready. Run the merger to generate rich content for Days 18, 19, 23, 24, 26, 28:</p>
+    <div class="cmd">python3 /home/thomas/.gemini/antigravity-ide/scratch/gen_phase2.py</div>
+    <p><strong>What it generates:</strong> Days 16–28 with full HTML theory, code examples, exercises, quiz, and project specs. Currently days 18, 19, 23, 24, 26, 28 are stubs.</p>
+  </div>
+
+  <div class="task-card urgent">
+    <span class="badge urgent">Do Second</span>
+    <strong>TASK 2: Fix 4 Phase 1 Stub Days</strong>
+    <p>Days 4, 8, 11, 14 were generated as skeletons by the old script. Write a <code>gen_phase1_stubs.py</code> following gen_phase1.py pattern:</p>
+    <ul>
+      <li><strong>Day 04:</strong> PROJECT 2: CLI Data Analysis Tool with Rust + Polars</li>
+      <li><strong>Day 08:</strong> FastAPI Fundamentals &amp; Postman API Testing</li>
+      <li><strong>Day 11:</strong> PROJECT 5: High-Performance Async REST API (Axum + Polars)</li>
+      <li><strong>Day 14:</strong> PROJECT 6: Dockerized Microservices (FastAPI + Axum + Docker Compose)</li>
+    </ul>
+    <div class="cmd">python3 /home/thomas/.gemini/antigravity-ide/scratch/gen_phase1_stubs.py</div>
+  </div>
+
+  <div class="task-card next">
+    <span class="badge next">Do Third</span>
+    <strong>TASK 3: Write &amp; Run gen_phase3.py (Days 29–40)</strong>
+    <p>All Phase 3 days except Day 34 are stubs. Split into 2 parts to stay under 900 lines each:</p>
+    <ul>
+      <li><strong>gen_phase3_part1.py</strong> → Days 29, 30, 31, 32, 33 (Candle CLI, LangChain, RAG, VectorDB, Agents)</li>
+      <li><strong>gen_phase3_part2.py</strong> → Days 35, 36, 37, 38, 39, 40 (GCP, LLMOps, LoRA, Capstone, Review)</li>
+      <li><strong>gen_phase3.py</strong> → Merger that calls both parts</li>
+    </ul>
+    <p><strong>Note:</strong> Day 34 is already RICH (267 lines) — do NOT overwrite it.</p>
+  </div>
+
+  <div class="task-card future">
+    <span class="badge future">Do Fourth</span>
+    <strong>TASK 4: Add Cutting-Edge Research Section</strong>
+    <p>The user requested a deep-dive into latest AI research. Add to Day 40 or a supplementary file. Topics:</p>
+    <ul>
+      <li>Diffusion Language Models (MDLM, Plaid — non-autoregressive)</li>
+      <li>DeepSeek V3/V4 (Multi-head Latent Attention, MoE optimisations)</li>
+      <li>MiMo AI (math reasoning, chain-of-thought distillation)</li>
+      <li>MiniMax M3 (Hybrid SSM-Transformer, long context)</li>
+      <li>Claude Code (agentic tool use architecture)</li>
+      <li>Flash Attention 3, Ring Attention, Grouped Query Attention (GQA)</li>
+    </ul>
+  </div>
+
+  <div class="task-card future">
+    <span class="badge future">Do Last</span>
+    <strong>TASK 5: Browser Validation</strong>
+    <p>After all content is generated, visually verify all 40 days load correctly in the browser:</p>
+    <div class="cmd">python3 -m http.server 8765 --directory /home/thomas/Learning/rust-ai-learning</div>
+    <p>Open <code>http://localhost:8765</code> and click through each day. Check console for JS errors.</p>
+  </div>
+
+  <!-- ═══ DAY STATUS TABLE ═══ -->
+  <h2>📅 Complete Day-by-Day Status</h2>
+
+  <table>
+    <tr><th>Day</th><th>Phase</th><th>Title</th><th>Type</th><th>Status</th><th>Lines</th></tr>
+    <tr><td>01</td><td>1</td><td>Dev Environment + Docker Setup</td><td>project</td><td class="rich">✅ RICH</td><td>221</td></tr>
+    <tr><td>02</td><td>1</td><td>Rust Ownership, Borrowing &amp; Borrow Checker</td><td>lesson</td><td class="rich">✅ RICH</td><td>314</td></tr>
+    <tr><td>03</td><td>1</td><td>Rust Structs, Enums, Pattern Matching &amp; Errors</td><td>lesson</td><td class="rich">✅ RICH</td><td>418</td></tr>
+    <tr><td>04</td><td>1</td><td>PROJECT 2: CLI Data Analysis with Rust + Polars</td><td>project</td><td class="stub">⚠️ STUB</td><td>70</td></tr>
+    <tr><td>05</td><td>1</td><td>Rust Traits, Generics, Async/Await &amp; Tokio</td><td>lesson</td><td class="rich">✅ RICH</td><td>370</td></tr>
+    <tr><td>06</td><td>1</td><td>Advanced Rust: Lifetimes, Iterators &amp; Closures</td><td>lesson</td><td class="rich">✅ RICH</td><td>256</td></tr>
+    <tr><td>07</td><td>1</td><td>Rust Concurrency: Rayon, Crossbeam &amp; Arc/Mutex</td><td>lesson</td><td class="rich">✅ RICH</td><td>157</td></tr>
+    <tr><td>08</td><td>1</td><td>FastAPI Fundamentals &amp; Postman API Testing</td><td>lesson</td><td class="stub">⚠️ STUB</td><td>46</td></tr>
+    <tr><td>09</td><td>1</td><td>Advanced Python: Async, Type Hints &amp; Dataclasses</td><td>lesson</td><td class="rich">✅ RICH</td><td>155</td></tr>
+    <tr><td>10</td><td>1</td><td>Python Packaging, uv, ruff &amp; CI Pipelines</td><td>lesson</td><td class="rich">✅ RICH</td><td>144</td></tr>
+    <tr><td>11</td><td>1</td><td>PROJECT 5: High-Performance Async REST API</td><td>project</td><td class="stub">⚠️ STUB</td><td>67</td></tr>
+    <tr><td>12</td><td>1</td><td>Rust Macros: Declarative &amp; Procedural</td><td>lesson</td><td class="rich">✅ RICH</td><td>243</td></tr>
+    <tr><td>13</td><td>1</td><td>Rust Testing, Benchmarking &amp; Profiling</td><td>lesson</td><td class="rich">✅ RICH</td><td>198</td></tr>
+    <tr><td>14</td><td>1</td><td>PROJECT 6: Dockerized Microservices</td><td>project</td><td class="stub">⚠️ STUB</td><td>67</td></tr>
+    <tr><td>15</td><td>1</td><td>Advanced Python: Type System, Protocols &amp; Generics</td><td>lesson</td><td class="rich">✅ RICH</td><td>244</td></tr>
+    <tr><td>16</td><td>2</td><td>PyTorch Foundations: Tensors, Autograd &amp; nn.Module</td><td>lesson</td><td class="rich">✅ RICH</td><td>333</td></tr>
+    <tr><td>17</td><td>2</td><td>PyTorch Custom Datasets &amp; DataLoaders</td><td>lesson</td><td class="rich">✅ RICH</td><td>284</td></tr>
+    <tr><td>18</td><td>2</td><td>HF Tokenizers: BPE, WordPiece &amp; Rust Pipelines</td><td>lesson</td><td class="stub">⚠️ STUB</td><td>45</td></tr>
+    <tr><td>19</td><td>2</td><td>PROJECT 8: Deep Dive into HuggingFace Ecosystem</td><td>project</td><td class="stub">⚠️ STUB</td><td>65</td></tr>
+    <tr><td>20</td><td>2</td><td>TensorFlow &amp; Keras: Model API &amp; Production</td><td>lesson</td><td class="rich">✅ RICH</td><td>286</td></tr>
+    <tr><td>21</td><td>2</td><td>PyTorch Training Loops, Optimizers &amp; Schedulers</td><td>lesson</td><td class="rich">✅ RICH</td><td>246</td></tr>
+    <tr><td>22</td><td>2</td><td>PyTorch Lightning &amp; MLflow Experiment Tracking</td><td>lesson</td><td class="rich">✅ RICH</td><td>179</td></tr>
+    <tr><td>23</td><td>2</td><td>Rust ML: ndarray &amp; linfa</td><td>lesson</td><td class="stub">⚠️ STUB</td><td>46</td></tr>
+    <tr><td>24</td><td>2</td><td>PROJECT 10: Deep Learning with Burn</td><td>project</td><td class="stub">⚠️ STUB</td><td>66</td></tr>
+    <tr><td>25</td><td>2</td><td>PyO3 &amp; Maturin: Rust/Python Interop</td><td>lesson</td><td class="rich">✅ RICH</td><td>210</td></tr>
+    <tr><td>26</td><td>2</td><td>PROJECT 11: PyO3 + Polars Rust Extension</td><td>project</td><td class="stub">⚠️ STUB</td><td>67</td></tr>
+    <tr><td>27</td><td>2</td><td>Rust WebAssembly with wasm-pack</td><td>lesson</td><td class="rich">✅ RICH</td><td>177</td></tr>
+    <tr><td>28</td><td>2</td><td>HuggingFace Candle: Rust Inference Framework</td><td>lesson</td><td class="stub">⚠️ STUB</td><td>45</td></tr>
+    <tr><td>29</td><td>3</td><td>PROJECT 12: Candle Inference CLI Tool</td><td>project</td><td class="stub">⚠️ STUB</td><td>67</td></tr>
+    <tr><td>30</td><td>3</td><td>LangChain, LlamaIndex &amp; LiteLLM Integration</td><td>lesson</td><td class="stub">⚠️ STUB</td><td>46</td></tr>
+    <tr><td>31</td><td>3</td><td>PROJECT 13: Multi-Document RAG System</td><td>project</td><td class="stub">⚠️ STUB</td><td>66</td></tr>
+    <tr><td>32</td><td>3</td><td>Vector Databases: FAISS, Chroma &amp; Pinecone</td><td>lesson</td><td class="stub">⚠️ STUB</td><td>46</td></tr>
+    <tr><td>33</td><td>3</td><td>AI Agents with LangGraph &amp; Tool Use</td><td>lesson</td><td class="stub">⚠️ STUB</td><td>45</td></tr>
+    <tr><td>34</td><td>3</td><td>PROJECT 14: LangGraph Agent with Tools</td><td>project</td><td class="rich">✅ RICH</td><td>267</td></tr>
+    <tr><td>35</td><td>3</td><td>GCP Deep Dive: Vertex AI, Cloud Storage &amp; BigQuery</td><td>lesson</td><td class="stub">⚠️ STUB</td><td>46</td></tr>
+    <tr><td>36</td><td>3</td><td>PROJECT 15: Deploying Dockerized AI on GCP</td><td>project</td><td class="stub">⚠️ STUB</td><td>66</td></tr>
+    <tr><td>37</td><td>3</td><td>LLMOps: Monitoring, RAGAS &amp; A/B Testing</td><td>lesson</td><td class="stub">⚠️ STUB</td><td>45</td></tr>
+    <tr><td>38</td><td>3</td><td>Fine-Tuning LLMs: LoRA, QLoRA &amp; PEFT</td><td>lesson</td><td class="stub">⚠️ STUB</td><td>45</td></tr>
+    <tr><td>39</td><td>3</td><td>PROJECT 16: Capstone — AI Service on GCP/Docker</td><td>project</td><td class="stub">⚠️ STUB</td><td>66</td></tr>
+    <tr><td>40</td><td>3</td><td>AI Architecture Review &amp; Career Roadmap</td><td>lesson</td><td class="stub">⚠️ STUB</td><td>45</td></tr>
+  </table>
+
+  <!-- ═══ GENERATOR PATTERN ═══ -->
+  <h2>🔧 Content Generator Pattern (Critical)</h2>
+
+  <p>All generator scripts must follow the pattern in <code>gen_phase1.py</code>. Copy-paste this header for any new generator:</p>
+
+  <pre><code>#!/usr/bin/env python3
+import os, json
+
+CONTENT_DIR = "/home/thomas/Learning/rust-ai-learning/content"
+WEEKDAYS = {
+    1:"Friday",2:"Monday",3:"Tuesday",4:"Wednesday",5:"Thursday",6:"Friday",
+    7:"Monday",8:"Tuesday",9:"Wednesday",10:"Thursday",11:"Friday",
+    12:"Monday",13:"Tuesday",14:"Wednesday",15:"Thursday",16:"Friday",
+    17:"Monday",18:"Tuesday",19:"Wednesday",20:"Thursday",21:"Friday",
+    22:"Monday",23:"Tuesday",24:"Wednesday",25:"Thursday",26:"Friday",
+    27:"Monday",28:"Tuesday",29:"Wednesday",30:"Thursday",31:"Friday",
+    32:"Monday",33:"Tuesday",34:"Wednesday",35:"Thursday",36:"Friday",
+    37:"Monday",38:"Tuesday",39:"Wednesday",40:"Thursday"
+}
+def get_phase_week(day):
+    if day&lt;=15: return 1,((day-1)//5)+1
+    elif day&lt;=28: return 2,((day-16)//5)+4
+    else: return 3,(6 if day&lt;=30 else (7 if day&lt;=35 else 8))
+
+# ... (copy build_resources, build_objectives, build_exercises,
+#       build_quiz, build_project, write_day from gen_phase1.py)
+
+def day_XX():
+    write_day(XX, "Title", "Short", "Desc",
+        ["topic1","topic2"], ["pill1"], "difficulty", "lesson"|"project",
+        ["objective 1", "objective 2"],
+        """&lt;h3&gt;Theory&lt;/h3&gt;&lt;pre&gt;&lt;code class="language-rust"&gt;...&lt;/code&gt;&lt;/pre&gt;""",
+        [("Resource Title", "https://real-url.com", "official")],
+        [("Exercise Title", "Description text", "Hint text")],
+        [("Quiz question?", ["A","B","C","D"], 0, "Explanation")],
+        # Optional project dict for project days
+    )</code></pre>
+
+  <div class="danger">
+    <strong>Critical rules:</strong>
+    <ul>
+      <li>estimatedTime is always <code>"4 hours"</code></li>
+      <li>Use <code>&amp;lt;</code> <code>&amp;gt;</code> for &lt; &gt; inside code blocks in theory HTML</li>
+      <li>The <code>write_day()</code> function auto-escapes backticks — don't manually escape</li>
+      <li>All resource URLs must be real, live links (no paywalled books)</li>
+      <li>Always use <code>Overwrite=True</code> (files already exist as stubs)</li>
+      <li>Keep each .py file under 900 lines to avoid context window truncation</li>
+    </ul>
+  </div>
+
+  <!-- ═══ FILES ═══ -->
+  <h2>📁 Key File Locations</h2>
+  <div class="two-col">
+    <div>
+      <h3>Repository</h3>
+      <ul>
+        <li><code>/home/thomas/Learning/rust-ai-learning/</code> — Project root</li>
+        <li><code>content/day-XX.js</code> — Day content files</li>
+        <li><code>data/syllabus.js</code> — Source of truth</li>
+        <li><code>index.html</code> — SPA entry</li>
+        <li><code>scripts/app.js</code> — Router</li>
+        <li><code>scripts/content-loader.js</code> — Renderer</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Generator Scripts</h3>
+      <ul>
+        <li><code>/home/thomas/.gemini/antigravity-ide/scratch/gen_phase1.py</code> ✅ Done</li>
+        <li><code>.../gen_phase2_part1.py</code> ✅ Written</li>
+        <li><code>.../gen_phase2_part2.py</code> ✅ Written</li>
+        <li><code>.../gen_phase2_part3.py</code> ✅ Written</li>
+        <li><code>.../gen_phase2.py</code> ✅ Written (merger)</li>
+        <li><code>.../gen_phase3.py</code> ❌ NOT WRITTEN YET</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>📚 Content Requirements Summary</h2>
+  <p>The user requested (and must be honoured in all generated content):</p>
+  <ul>
+    <li><strong>Technologies:</strong> Docker, FastAPI, Postman, LangChain, LlamaIndex, LiteLLM, Candle, Burn, linfa, ndarray, Polars, Tokenizers, HuggingFace Deep Dive, GCP, TensorFlow, PyTorch, MLflow, Advanced Python, SLMs, ML Engineering</li>
+    <li><strong>No:</strong> Quantum, Blockchain, Web3, DeFi (removed by user)</li>
+    <li><strong>4 hours per day</strong> (changed from 6 hours)</li>
+    <li><strong>Mon–Fri only</strong> (Sat/Sun off)</li>
+    <li><strong>Live links only</strong> (no books, no paywalled papers)</li>
+    <li><strong>Rich theory</strong> with working code examples, not just descriptions</li>
+    <li><strong>Research section</strong> on: DeepSeek V4, MiMo AI, MiniMax M3, Diffusion LMs, Claude Code, Flash Attention 3</li>
+  </ul>
+
+  <footer style="margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.8rem;">
+    Last updated: 2026-06-15 | Antigravity Agent — Rust AI Learning Path Project
+  </footer>
+
+</div>
+</body>
+</html>

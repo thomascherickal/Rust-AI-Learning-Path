@@ -1,298 +1,149 @@
+// ═══════════════════════════════════════════════════════════════
+// DAY 40 — Course Wrap-Up: Production ML Systems, Research Frontiers & Career Paths
+// Phase 3, Week 8 | Thursday | 4 hours
+// ═══════════════════════════════════════════════════════════════
+
 export default {
-  day: 40, date: "2026-07-31", phase: 2, week: 8, weekday: "Friday",
-  type: "lesson", title: "AI Code Reading Lab 2: Dissect a Production RAG Pipeline",
-  shortTitle: "AI Code Reading #2", difficulty: "advanced",
-  estimatedTime: "3 hours", techPills: ["python", "ai"],
-  topics: ["rag-architecture", "production-code", "code-review", "ai-patterns", "architecture-decisions"],
-  description: "Deeply analyze a production-grade RAG pipeline — understand every design decision, identify potential failure modes, and propose improvements.",
+  day: 40, phase: 3, week: 8,
+  weekday: "Thursday",
+  type: "research",
+  title: "Course Wrap-Up: Production ML Systems, Research Frontiers & Career Paths",
+  shortTitle: "Research Review & Next Steps",
+  description: "Consolidate 40 days of learning: read production ML system architectures from top engineering blogs, survey the research frontier (multimodal LLMs, sparse MoE, inference optimisation), map Rust+AI career paths, and build your personal learning roadmap.",
+  topics: ["research", "architecture", "production", "career", "roadmap", "frontier", "moe", "speculative-decoding"],
+  estimatedTime: "4 hours",
+  difficulty: "advanced",
+  techPills: ["rust", "python", "ai", "cloud"],
 
   objectives: [
-    "Apply the 5-step code reading framework to a production RAG system",
-    "Identify the 8 main failure modes of RAG systems",
-    "Understand advanced RAG techniques: re-ranking, query expansion, HyDE",
-    "Trace data flow from user query to final answer",
-    "Write a code review with specific, actionable improvements",
-    "Benchmark and profile a RAG pipeline end-to-end"
+    "Read and analyse three real-world production ML system architecture posts from top engineering blogs",
+    "Understand Mixture-of-Experts (MoE) models: why GPT-4 and Mixtral use sparse expert routing",
+    "Learn speculative decoding and continuous batching \u2014 how vLLM achieves 10-20x inference throughput",
+    "Survey multimodal LLM architectures: how vision tokens are fused into language models (LLaVA, Gemini)",
+    "Map the Rust+AI engineering career landscape: roles, companies, and salary ranges",
+    "Build your personal 90-day post-course learning roadmap"
   ],
 
-  theory: `
-<h3>Advanced RAG: Production-Grade Implementation</h3>
-<p>This is a real production RAG pipeline. Apply the 5-step reading framework and identify every design decision.</p>
-
-<pre><code class="language-python">"""
-Production RAG Pipeline — Read this code critically!
-Source: Adapted from real production systems
-"""
-import asyncio, logging, hashlib
-from functools import lru_cache
-from typing import Optional
-from dataclasses import dataclass, field
-from langchain_community.vectorstores import Qdrant
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import StrOutputParser
-from langchain.retrievers import ContextualCompressionRetriever
-from langchain.retrievers.document_compressors import CrossEncoderReranker
-from langchain_community.cross_encoders import HuggingFaceCrossEncoder
-
-logger = logging.getLogger(__name__)
-
-@dataclass
-class RAGConfig:
-    # Retrieval
-    embedding_model: str = "text-embedding-3-small"
-    reranker_model:  str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
-    top_k_retrieve:  int = 20     # Initial retrieval — over-retrieve
-    top_k_rerank:    int = 5      # After re-ranking — return these to LLM
-    mmr_lambda:      float = 0.7  # MMR diversity weight
-
-    # Generation
-    llm_model:       str = "gpt-4o-mini"
-    temperature:     float = 0.0  # Always 0 for factual RAG!
-    max_tokens:      int = 1024
-    context_budget:  int = 3000   # Max chars of context
-
-    # Cache
-    cache_ttl_secs:  int = 3600   # 1 hour response cache
-
-class ProductionRAG:
-    def __init__(self, vectorstore: Qdrant, config: RAGConfig = RAGConfig()):
-        self.cfg = config
-        self._response_cache: dict[str, str] = {}
-
-        # Embeddings — shared between retrieval and HyDE
-        self.embeddings = OpenAIEmbeddings(model=config.embedding_model)
-
-        # Base retriever with MMR
-        base_retriever = vectorstore.as_retriever(
-            search_type="mmr",
-            search_kwargs={"k": config.top_k_retrieve, "lambda_mult": config.mmr_lambda}
-        )
-
-        # Re-ranker: cross-encoder is slower but much more accurate than bi-encoder
-        reranker = CrossEncoderReranker(
-            model=HuggingFaceCrossEncoder(model_name=config.reranker_model),
-            top_n=config.top_k_rerank,
-        )
-        self.retriever = ContextualCompressionRetriever(
-            base_compressor=reranker,
-            base_retriever=base_retriever,
-        )
-
-        # Generation LLM
-        self.llm = ChatOpenAI(
-            model=config.llm_model,
-            temperature=config.temperature,
-            max_tokens=config.max_tokens,
-        )
-
-        # Prompts
-        self.rag_prompt = ChatPromptTemplate.from_messages([
-            ("system", """You are a precise, factual assistant.
-RULES:
-1. Answer ONLY using the provided context. Never use prior knowledge.
-2. If the context doesn't contain the answer, say: "The provided context doesn't contain information about this."
-3. Always cite your source: [Source: {source}]
-4. Be concise. Use bullet points for lists.
-
-Context:
-{context}"""),
-            ("human", "{question}"),
-        ])
-
-        self.query_expansion_prompt = ChatPromptTemplate.from_messages([
-            ("system", "Generate 3 alternative phrasings of the user's question. Return as a newline-separated list."),
-            ("human", "{question}"),
-        ])
-
-    def _cache_key(self, question: str) -> str:
-        return hashlib.md5(question.encode()).hexdigest()
-
-    async def _expand_query(self, question: str) -> list[str]:
-        """Multi-query retrieval: expand question to catch more relevant docs."""
-        chain = self.query_expansion_prompt | self.llm | StrOutputParser()
-        result = await chain.ainvoke({"question": question})
-        alternatives = [q.strip() for q in result.split("\n") if q.strip()]
-        return [question] + alternatives[:2]  # Original + 2 alternatives
-
-    def _format_context(self, docs: list) -> str:
-        """Budget context tokens to avoid LLM context overflow."""
-        context_parts = []
-        total_chars = 0
-
-        for doc in docs:
-            content = doc.page_content.strip()
-            source = doc.metadata.get("source", "unknown")
-            entry = f"[Source: {source}]\n{content}"
-
-            if total_chars + len(entry) > self.cfg.context_budget:
-                logger.warning(f"Context budget reached at {total_chars} chars")
-                break
-
-            context_parts.append(entry)
-            total_chars += len(entry)
-
-        return "\n\n---\n\n".join(context_parts)
-
-    async def query(self, question: str, use_cache: bool = True) -> dict:
-        """Full async RAG pipeline with caching and query expansion."""
-        # Check cache
-        cache_key = self._cache_key(question)
-        if use_cache and cache_key in self._response_cache:
-            logger.info(f"Cache hit for: {question[:50]}")
-            return {"answer": self._response_cache[cache_key], "cached": True}
-
-        try:
-            # 1. Query expansion
-            queries = await self._expand_query(question)
-            logger.debug(f"Expanded to {len(queries)} queries")
-
-            # 2. Retrieve with all queries, deduplicate by content hash
-            all_docs = []
-            seen_hashes = set()
-            for q in queries:
-                docs = await asyncio.get_event_loop().run_in_executor(
-                    None, self.retriever.invoke, q
-                )
-                for doc in docs:
-                    h = hashlib.md5(doc.page_content.encode()).hexdigest()
-                    if h not in seen_hashes:
-                        seen_hashes.add(h)
-                        all_docs.append(doc)
-
-            if not all_docs:
-                return {"answer": "No relevant information found in the knowledge base.", "cached": False}
-
-            # 3. Format context
-            context = self._format_context(all_docs)
-
-            # 4. Generate
-            chain = self.rag_prompt | self.llm | StrOutputParser()
-            answer = await chain.ainvoke({"question": question, "context": context, "source": "knowledge base"})
-
-            # 5. Cache and return
-            self._response_cache[cache_key] = answer
-            return {
-                "answer": answer,
-                "sources": [d.metadata.get("source") for d in all_docs[:5]],
-                "num_docs": len(all_docs),
-                "cached": False,
-            }
-
-        except Exception as e:
-            logger.error(f"RAG pipeline error: {e}", exc_info=True)
-            raise
-</code></pre>
-
-<h3>RAG Failure Mode Analysis</h3>
+  theory: `<h3>What You Have Built Over 40 Days</h3>
 <table class="comparison-table">
-  <tr><th>Failure Mode</th><th>Symptom</th><th>Fix</th></tr>
-  <tr><td>Retrieval miss</td><td>Relevant docs not returned</td><td>Query expansion, hybrid search</td></tr>
-  <tr><td>Hallucination</td><td>Facts not in context</td><td>Faithfulness check, strict prompt</td></tr>
-  <tr><td>Context stuffing</td><td>LLM ignores middle context</td><td>Context budget, re-ranking</td></tr>
-  <tr class="highlight"><td>Semantic loss</td><td>Bad chunking cuts concepts</td><td>Larger chunks, structure-aware split</td></tr>
-  <tr><td>Query-doc mismatch</td><td>Question vs fact format differ</td><td>HyDE: embed answer, not question</td></tr>
-  <tr><td>Stale knowledge</td><td>Outdated information returned</td><td>Metadata date filtering</td></tr>
-  <tr><td>No attribution</td><td>User can't verify sources</td><td>Explicit citation in prompt</td></tr>
-  <tr><td>Cache staleness</td><td>Cached wrong answer served</td><td>TTL + invalidation strategy</td></tr>
+  <tr><th>Phase</th><th>Focus</th><th>Key Projects</th></tr>
+  <tr><td>Phase 1 (Days 1-15)</td><td>Rust Mastery</td><td>CLI tools, Actix-Web API, async Tokio, WASM</td></tr>
+  <tr><td>Phase 2 (Days 16-28)</td><td>AI Engineering</td><td>Training loops, Candle inference, RAG pipelines</td></tr>
+  <tr><td>Phase 3 (Days 29-40)</td><td>Production &amp; Scale</td><td>GCP deployment, LLMOps, LoRA fine-tuning, Capstone</td></tr>
 </table>
-  `,
+
+<h3>Research Frontier: Scaling Laws and Model Efficiency</h3>
+<p>The Chinchilla scaling laws (Hoffmann et al., 2022) showed that for a given compute budget, training a smaller model on more tokens is more efficient than training a large model on few tokens. This shifted the industry from parameter maximisation (GPT-3: 175B params, 300B tokens) to compute-optimal training (LLaMA-3-8B: 8B params, 15T tokens).</p>
+
+<h3>Mixture of Experts (MoE): How GPT-4 and Mixtral Scale</h3>
+<pre><code class="language-python"># Simplified MoE forward pass concept
+import torch, torch.nn as nn
+
+class MoELayer(nn.Module):
+    def __init__(self, d_model=512, num_experts=8, top_k=2, expert_dim=2048):
+        super().__init__()
+        self.router = nn.Linear(d_model, num_experts)   # Routes tokens to experts
+        self.experts = nn.ModuleList([
+            nn.Sequential(nn.Linear(d_model, expert_dim),
+                          nn.GELU(),
+                          nn.Linear(expert_dim, d_model))
+            for _ in range(num_experts)
+        ])
+        self.top_k = top_k
+
+    def forward(self, x):  # x: (batch, seq, d_model)
+        # Gate: score each expert for each token
+        scores = self.router(x)                      # (batch, seq, num_experts)
+        weights, indices = scores.topk(self.top_k, dim=-1)
+        weights = weights.softmax(dim=-1)            # Normalise top-k weights
+
+        # Route each token to its top-k experts
+        out = torch.zeros_like(x)
+        for k in range(self.top_k):
+            expert_idx = indices[..., k]             # (batch, seq)
+            for i, expert in enumerate(self.experts):
+                mask = (expert_idx == i)
+                if mask.any():
+                    out[mask] += weights[..., k][mask].unsqueeze(-1) * expert(x[mask])
+        return out
+
+# Key insight: With 8 experts and top_k=2, each token uses 2 experts
+# BUT total parameters = 8x, compute = only 2x (sparse activation)
+# Mixtral 8x7B: 47B total params, ~13B active per token (2/8 experts used)</code></pre>
+
+<h3>Speculative Decoding & vLLM: 10-20x Inference Speedup</h3>
+<p>Standard LLM inference is memory-bandwidth bound — each new token requires reading all model weights. Two key innovations dramatically improve throughput:</p>
+<ul>
+  <li><strong>PagedAttention (vLLM):</strong> Manages KV cache like OS virtual memory, eliminating memory fragmentation. Enables 2-4x more concurrent users on the same hardware.</li>
+  <li><strong>Speculative Decoding:</strong> A small "draft" model (e.g., LLaMA-68M) generates 4-8 candidate tokens. The large model verifies them all in one forward pass. If accepted, 4-8 tokens are generated at the cost of ~1.2 forward passes — 3-5x speedup.</li>
+  <li><strong>Continuous Batching:</strong> Unlike static batching (wait for a full batch), continuous batching inserts new requests as slots become free — reducing average latency by 50-80% under load.</li>
+</ul>
+
+<pre><code class="language-bash"># Run a model with vLLM (PagedAttention + continuous batching)
+pip install vllm
+
+# Start OpenAI-compatible API server
+python -m vllm.entrypoints.openai.api_server     --model mistralai/Mistral-7B-Instruct-v0.2     --max-model-len 4096     --tensor-parallel-size 1 \  # Increase for multi-GPU
+    --max-num-seqs 256           # Max concurrent requests
+
+# Query exactly like OpenAI API
+curl http://localhost:8000/v1/chat/completions   -H "Content-Type: application/json"   -d '{"model":"mistralai/Mistral-7B-Instruct-v0.2","messages":[{"role":"user","content":"Explain LoRA"}]}'</code></pre>
+
+<h3>Rust + AI Engineering: Career Landscape</h3>
+<table class="comparison-table">
+  <tr><th>Role</th><th>Stack</th><th>Companies Hiring</th><th>Focus</th></tr>
+  <tr><td>ML Infrastructure Engineer</td><td>Rust + CUDA + Python</td><td>HuggingFace, Modal, Replicate</td><td>Inference engines, model serving</td></tr>
+  <tr><td>AI Platform Engineer</td><td>Rust + K8s + GCP/AWS</td><td>Anthropic, Cohere, AI startups</td><td>Training infrastructure, MLOps</td></tr>
+  <tr><td>LLM Systems Engineer</td><td>Rust + Python + WASM</td><td>Mozilla, Cloudflare, edge AI</td><td>Edge inference, WASM ML</td></tr>
+  <tr><td>AI Product Engineer</td><td>Python + Rust APIs</td><td>Any AI startup</td><td>RAG products, agent frameworks</td></tr>
+</table>
+
+<h3>Your 90-Day Post-Course Roadmap</h3>
+<pre><code class="language-bash"># Month 1: Deepen Rust + ML Systems
+- Contribute to Candle or Burn (Rust ML frameworks) on GitHub
+- Implement a toy transformer in Rust from scratch
+- Read: "Crafting Interpreters" — build a simple bytecode VM in Rust
+
+# Month 2: Production AI Engineering
+- Deploy a production RAG system serving real users
+- Run RAGAS evaluations weekly; iterate on chunking and prompts
+- Read: vLLM paper (Kwon et al., 2023) + FlashAttention-2 paper
+
+# Month 3: Research + Contribution
+- Fine-tune an open model on a domain-specific dataset
+- Publish a HuggingFace model card with evaluation metrics
+- Submit a PR to an open-source AI project (LangChain, Candle, etc.)
+- Apply to ML engineering roles with your 16-project portfolio</code></pre>
+
+<h3>Essential Papers to Read Next</h3>
+<ul>
+  <li><strong>Attention Is All You Need</strong> (Vaswani et al., 2017) — The transformer architecture</li>
+  <li><strong>LoRA</strong> (Hu et al., 2021) — Parameter-efficient fine-tuning</li>
+  <li><strong>QLoRA</strong> (Dettmers et al., 2023) — 4-bit fine-tuning on consumer GPUs</li>
+  <li><strong>Chinchilla</strong> (Hoffmann et al., 2022) — Compute-optimal scaling laws</li>
+  <li><strong>Mixtral of Experts</strong> (Jiang et al., 2024) — Sparse MoE at scale</li>
+  <li><strong>FlashAttention-2</strong> (Dao, 2023) — IO-aware exact attention</li>
+  <li><strong>PagedAttention / vLLM</strong> (Kwon et al., 2023) — Efficient LLM serving</li>
+</ul>
+
+<div class="info-box tip">💡 <strong>Congratulations!</strong> You have completed 40 days covering Rust systems programming, neural network training, RAG pipelines, vector databases, AI agents, GCP deployment, Docker containerisation, LLMOps monitoring, and parameter-efficient fine-tuning. You now have 16 production projects to show employers. The field moves fast — stay curious, keep shipping, and contribute back to the open-source community that made this journey possible.</div>`,
 
   resources: [
-    { title: "Advanced RAG Survey (2024)", url: "https://arxiv.org/abs/2312.10997", type: "article" },
-    { title: "HyDE — Hypothetical Document Embeddings", url: "https://arxiv.org/abs/2212.10496", type: "article" },
-    { title: "Cross-Encoder Re-ranking (MS-MARCO)", url: "https://huggingface.co/cross-encoder/ms-marco-MiniLM-L-6-v2", type: "tool" },
-    { title: "Qdrant Documentation", url: "https://qdrant.tech/documentation/", type: "official" },
-    { title: "LangChain ContextualCompressionRetriever", url: "https://python.langchain.com/docs/how_to/contextual_compression/", type: "official" }
+    { title: "vLLM: PagedAttention Paper", url: "https://arxiv.org/abs/2309.06180", type: "paper" },
+    { title: "Mixtral of Experts Paper", url: "https://arxiv.org/abs/2401.04088", type: "paper" },
+    { title: "FlashAttention-2 Paper", url: "https://arxiv.org/abs/2307.08691", type: "paper" },
+    { title: "Chinchilla Scaling Laws Paper", url: "https://arxiv.org/abs/2203.15556", type: "paper" },
+    { title: "Burn: Rust Deep Learning Framework", url: "https://burn.dev/", type: "github" },
+    { title: "ML Engineering at HuggingFace Blog", url: "https://huggingface.co/blog", type: "article" }
   ],
 
   exercises: [
-    {
-      title: "Implement HyDE",
-      description: "Hypothetical Document Embeddings: instead of embedding the query, use an LLM to generate a hypothetical answer, then embed THAT for retrieval. Implement hyde_retrieve(question) and compare retrieval quality vs direct query embedding on 20 test questions.",
-      hint: "hyde_prompt = 'Write a brief paragraph that would answer: {question}'. Embed the generated paragraph, not the original question."
-    },
-    {
-      title: "End-to-End Latency Profiling",
-      description: "Add timing instrumentation to every step in ProductionRAG.query(): query expansion, retrieval, re-ranking, context formatting, LLM generation. Run 50 queries and report: P50/P95/P99 latency, and which step contributes most to total latency.",
-      hint: "Use time.perf_counter() before and after each step. Store timings in a dict returned with the response."
-    }
+    { title: "Architecture analysis", description: "Read the engineering blog post 'Scaling to 100K users' from any major AI company (e.g., Notion AI, Perplexity, or Character.ai blog). Identify: (1) how they handle LLM latency, (2) their caching strategy, (3) how they scale horizontally. Write a 500-word analysis comparing their approach to what you built in the capstone project.", hint: "Search for engineering blog posts at eng.notion.so, blog.perplexity.ai, or the Anthropic research blog. Focus on architectural decisions rather than product features." },
+    { title: "Build a speculative decoding demo", description: "Implement a simplified speculative decoding experiment using HuggingFace: use a small model (GPT-2) as the draft model and a large model (GPT-2-XL) as the verifier. Generate 100 samples of 50 tokens each with both standard decoding and speculative decoding (draft 4 tokens, verify in one pass). Measure tokens-per-second for each approach.", hint: "Use model.generate() for standard decoding. For speculative, manually generate 4 tokens with GPT-2, then run GPT-2-XL forward pass on all 4 tokens simultaneously to check which ones match the large model distribution using rejection sampling." }
   ],
 
-  aiCode: `
-<pre><code class="language-python"># AI-generated: Self-RAG — model decides when to retrieve
-from langchain_openai import ChatOpenAI
-from langchain_core.prompts import ChatPromptTemplate
-import re
-
-class SelfRAG:
-    """Model first decides IF retrieval is needed, then retrieves."""
-    def __init__(self, retriever, llm_model="gpt-4o-mini"):
-        self.retriever = retriever
-        self.llm = ChatOpenAI(model=llm_model, temperature=0)
-
-    def _needs_retrieval(self, question: str) -> bool:
-        """Ask the LLM: does this question require factual lookup?"""
-        prompt = f"""Does answering this question require looking up specific facts, data, or documents?
-Question: {question}
-Reply with YES or NO only."""
-        response = self.llm.invoke(prompt).content.strip().upper()
-        return response == "YES"
-
-    def _is_answer_supported(self, answer: str, docs: list) -> bool:
-        """Validate answer is grounded in retrieved docs."""
-        context = "\n".join(d.page_content[:200] for d in docs)
-        prompt = f"Is this answer supported by the context? YES or NO.\nContext: {context}\nAnswer: {answer}"
-        return self.llm.invoke(prompt).content.strip().upper() == "YES"
-
-    def answer(self, question: str) -> dict:
-        if not self._needs_retrieval(question):
-            # Answer from parametric knowledge
-            answer = self.llm.invoke(question).content
-            return {"answer": answer, "retrieved": False}
-
-        docs = self.retriever.invoke(question)
-        context = "\n".join(d.page_content for d in docs)
-        prompt = f"Answer using context:\n{context}\n\nQuestion: {question}"
-        answer = self.llm.invoke(prompt).content
-        supported = self._is_answer_supported(answer, docs)
-        return {"answer": answer, "retrieved": True, "grounded": supported}
-</code></pre>
-<div class="info-box note">
-  <strong>AI Code Reading Lab — Analyze This Code:</strong>
-  <ol>
-    <li><strong>Architecture Map:</strong> Draw the data flow. How many LLM calls happen for a simple factual question? For a complex one?</li>
-    <li><strong>Shape Tracing:</strong> What type does docs contain? What is the format of each doc?</li>
-    <li><strong>Hyperparameter Analysis:</strong> The retrieval decision is binary (YES/NO) — what happens for borderline questions?</li>
-    <li><strong>Training Assumptions:</strong> Self-RAG assumes the model can accurately judge "retrieval needed" — is this reliable?</li>
-    <li><strong>Failure Mode Hunt:</strong> What happens if _is_answer_supported gives a wrong answer? What's the failure mode?</li>
-    <li><strong>Proposed Improvement:</strong> How would you make the retrieval decision more nuanced (e.g., confidence levels)?</li>
-  </ol>
-</div>
-  `,
-
   quiz: [
-    {
-      question: "Why does the production RAG use a cross-encoder re-ranker AFTER bi-encoder retrieval, rather than using the cross-encoder for initial retrieval?",
-      options: [
-        "Cross-encoders require GPU, bi-encoders don't",
-        "Cross-encoders compare query+document jointly (more accurate) but are O(n) — too slow for 100K+ documents. Bi-encoders pre-compute document embeddings (O(1) retrieval) then cross-encoder scores just the top-20 candidates.",
-        "Cross-encoders can't produce embeddings",
-        "Bi-encoders have better recall, cross-encoders have better precision"
-      ],
-      answer: 1,
-      explanation: "Bi-encoders (BERT-based embedding models) encode query and document independently. At query time, you just compute query embedding and do approximate nearest neighbor search — O(log n). Cross-encoders take (query, document) as joint input — much more accurate but must process each document at query time — O(n). The hybrid: retrieve 20 candidates fast with bi-encoder, re-rank 20 accurately with cross-encoder. Best of both worlds."
-    },
-    {
-      question: "What is the 'lost in the middle' problem with LLM context windows?",
-      options: [
-        "LLMs can't process contexts longer than 2048 tokens",
-        "Attention models give more weight to information at the beginning and end of context — documents in the middle are often ignored, even if most relevant",
-        "Longer contexts always produce longer answers",
-        "LLMs lose formatting information in the middle of responses"
-      ],
-      answer: 1,
-      explanation: "Research shows LLMs have a U-shaped attention pattern: they strongly attend to text at the start and end of context, but underweight the middle. For RAG: if your most relevant document is chunk 7 of 10, the model may effectively ignore it. Mitigations: put most relevant chunks at start/end, use models with better long-context attention, or limit context size."
-    }
+    { question: "In Mixture-of-Experts (MoE), what does 'sparse activation' mean and why does it help?", options: ["Only some layers are trained", "Only top-k of N expert networks process each token, so total compute scales with top-k not N \u2014 a model with 8x more parameters uses only 2x more compute per token", "Sparse matrices are used", "Some attention heads are dropped"], answer: 1, explanation: "A dense model uses every parameter for every token. An 8-expert MoE with top-2 routing uses only 2/8 = 25% of expert parameters per token. Mixtral 8x7B has 47B total parameters but only ~13B active per token \u2014 giving GPT-4 quality at GPT-3.5 inference cost." },
+    { question: "What problem does PagedAttention (vLLM) solve in LLM serving?", options: ["It speeds up model training", "It eliminates KV cache memory fragmentation by managing cache pages like OS virtual memory, enabling 2-4x more concurrent requests on the same GPU without OOM errors", "It compresses model weights", "It reduces prompt size"], answer: 1, explanation: "Standard LLM servers pre-allocate a fixed KV cache block per sequence. If the sequence is shorter than the block, memory is wasted. PagedAttention allocates cache in small non-contiguous pages (like OS pages), eliminating waste and enabling many more concurrent sequences before running out of GPU memory." }
   ]
 };

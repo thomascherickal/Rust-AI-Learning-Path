@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════
-// DAY 9 — PROJECT 4: Multithreaded Web Scraper
-// Date: Thursday, 2026-06-18 | Phase 1, Week 2
+// DAY 9 — Restructured Lesson
+// Phase 1, Week 2
 // ═══════════════════════════════════════════════════════════════
 
 export default {
@@ -8,7 +8,7 @@ export default {
   date: "2026-06-18",
   phase: 1,
   week: 2,
-  weekday: "Thursday",
+  weekday: "Wednesday",
   type: "project",
   title: "PROJECT 4: Multithreaded Web Scraper",
   shortTitle: "Web Scraper",

@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════
-// DAY 6 — PROJECT 3: Robust Error Handling System
-// Date: Monday, June 15, 2026 | Phase 1, Week 2
+// DAY 6 — Restructured Lesson
+// Phase 1, Week 2
 // ═══════════════════════════════════════════════════════════════
 
 export default {
@@ -8,7 +8,7 @@ export default {
   date: "2026-06-15",
   phase: 1,
   week: 2,
-  weekday: "Monday",
+  weekday: "Friday",
   type: "project",
   title: "PROJECT 3: Robust Error Handling System",
   shortTitle: "Error Handling",

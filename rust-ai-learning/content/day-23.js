@@ -1,241 +1,149 @@
+// ═══════════════════════════════════════════════════════════════
+// DAY 23 — Rust for AI: ndarray, linfa & Classical Machine Learning
+// Phase 2, Week 5 | Tuesday | 4 hours
+// ═══════════════════════════════════════════════════════════════
+
 export default {
-  day: 23,
-  date: "2026-07-08",
-  phase: 2,
-  week: 5,
-  weekday: "Wednesday",
+  day: 23, phase: 2, week: 5,
+  weekday: "Tuesday",
   type: "lesson",
-  title: "PyTorch Training Loop Mastery & Metrics",
-  shortTitle: "PyTorch Training",
-  description: "Write bulletproof training loops with proper validation, torchmetrics, learning rate scheduling, and early stopping.",
-  topics: ["training-loop", "validation", "torchmetrics", "lr-scheduling", "early-stopping", "gradient-clipping"],
-  estimatedTime: "3.5 hours",
-  difficulty: "intermediate",
-  techPills: ["pytorch", "python"],
+  title: "Rust for AI: ndarray, linfa & Classical Machine Learning",
+  shortTitle: "Rust ML \u2014 ndarray & linfa",
+  description: "Perform high-performance numerical computing with ndarray (Rust's NumPy), train classical ML algorithms with linfa, and benchmark Rust vs Python for data-intensive pipelines.",
+  topics: ["ndarray", "linfa", "rust-ml", "linear-regression", "k-means", "svm", "numerical-computing"],
+  estimatedTime: "4 hours",
+  difficulty: "advanced",
+  techPills: ["rust"],
+
   objectives: [
-    "Structure training code using a clean Trainer class",
-    "Compute metrics with torchmetrics (Accuracy, F1, AUROC, etc.)",
-    "Implement multiple LR schedulers: Cosine, OneCycle, ReduceLROnPlateau",
-    "Add early stopping with configurable patience",
-    "Profile and optimize training speed with torch.profiler",
-    "Log experiments to Weights & Biases (W&B)"
+    "Create and manipulate N-dimensional arrays with ndarray::Array and Array2",
+    "Perform matrix operations: dot product, transpose, broadcasting, and slicing",
+    "Train linear regression, logistic regression, and k-means with linfa",
+    "Load CSV data into ndarray using csv and ndarray-csv crates",
+    "Benchmark Rust ndarray operations against Python numpy for the same workload",
+    "Use rayon for data-parallel operations on large arrays"
   ],
-  theory: `
-<h3>Clean Trainer Architecture</h3>
-<pre><code class="language-python">import torch
-import torch.nn as nn
-from torch.utils.data import DataLoader
-from torchmetrics import MetricCollection, Accuracy, F1Score, AUROC
-from dataclasses import dataclass, field
-from typing import Optional
-import time
 
-@dataclass
-class TrainConfig:
-    epochs: int = 50
-    lr: float = 1e-3
-    weight_decay: float = 1e-4
-    grad_clip: float = 1.0
-    patience: int = 10          # Early stopping
-    warmup_epochs: int = 3
-    device: str = "cuda" if torch.cuda.is_available() else "cpu"
+  theory: `<h3>ndarray — Rust's NumPy Equivalent</h3>
+<p>The <code>ndarray</code> crate provides an n-dimensional array type backed by contiguous memory. Like NumPy, it supports broadcasting, slicing, and BLAS-accelerated matrix operations through optional <code>ndarray-linalg</code>.</p>
 
-class Trainer:
-    def __init__(self, model: nn.Module, config: TrainConfig, num_classes: int = 10):
-        self.model = model.to(config.device)
-        self.cfg = config
-        self.device = config.device
+<h3>Array Creation & Operations</h3>
+<pre><code class="language-rust">use ndarray::{array, Array1, Array2, Axis, s};
+use ndarray::linalg::Dot;
 
-        self.optimizer = torch.optim.AdamW(
-            model.parameters(), lr=config.lr, weight_decay=config.weight_decay
-        )
-        self.criterion = nn.CrossEntropyLoss(label_smoothing=0.1)
+fn main() {
+    // 1D and 2D arrays
+    let v: Array1&lt;f64&gt; = Array1::from(vec![1.0, 2.0, 3.0, 4.0]);
+    let zeros: Array2&lt;f64&gt; = Array2::zeros((3, 4));
+    let ones:  Array2&lt;f64&gt; = Array2::ones((3, 4));
 
-        # Metrics — computed on device, automatically reset
-        task = "multiclass"
-        self.train_metrics = MetricCollection({
-            "acc": Accuracy(task=task, num_classes=num_classes),
-            "f1": F1Score(task=task, num_classes=num_classes, average="macro"),
-        }).to(config.device)
-        self.val_metrics = self.train_metrics.clone(prefix="val_").to(config.device)
+    // From nested vec
+    let a: Array2&lt;f64&gt; = array![[1.0, 2.0], [3.0, 4.0]];
+    let b = a.t();           // Transpose (view, no copy)
 
-        self.best_val_acc = 0.0
-        self.patience_counter = 0
-        self.history = []
+    // Matrix multiply (requires ndarray-linalg or manual dot)
+    let c = a.dot(&amp;a.t());  // 2×2 result
 
-    def _scheduler(self, train_loader):
-        return torch.optim.lr_scheduler.OneCycleLR(
-            self.optimizer,
-            max_lr=self.cfg.lr,
-            epochs=self.cfg.epochs,
-            steps_per_epoch=len(train_loader),
-            pct_start=self.cfg.warmup_epochs / self.cfg.epochs,
-            anneal_strategy="cos",
-        )
+    // Slicing (like NumPy)
+    let row0 = a.slice(s![0, ..]);   // First row
+    let col1 = a.slice(s![.., 1]);   // Second column
 
-    def train_epoch(self, loader: DataLoader, scheduler) -> dict:
-        self.model.train()
-        self.train_metrics.reset()
-        total_loss = 0.0
+    // Broadcasting operations
+    let scaled = &amp;a * 2.0_f64;      // Element-wise multiply
+    let sum_rows = a.sum_axis(Axis(1)); // Sum along axis 1
 
-        for x, y in loader:
-            x, y = x.to(self.device, non_blocking=True), y.to(self.device, non_blocking=True)
-            self.optimizer.zero_grad(set_to_none=True)  # Faster than zero_grad()
-            logits = self.model(x)
-            loss = self.criterion(logits, y)
-            loss.backward()
-            nn.utils.clip_grad_norm_(self.model.parameters(), self.cfg.grad_clip)
-            self.optimizer.step()
-            scheduler.step()
-            total_loss += loss.item()
-            self.train_metrics.update(logits, y)
+    println!("Matrix:
+{}", a);
+    println!("Dot product:
+{}", c);
+    println!("Row sums: {}", sum_rows);
+}</code></pre>
 
-        metrics = self.train_metrics.compute()
-        metrics["loss"] = total_loss / len(loader)
-        metrics["lr"] = scheduler.get_last_lr()[0]
-        return {k: float(v) for k, v in metrics.items()}
+<h3>linfa — Classical ML in Rust</h3>
+<pre><code class="language-rust">use linfa::prelude::*;
+use linfa_linear::LinearRegression;
+use linfa_clustering::KMeans;
+use ndarray::{Array2, Array1};
 
-    @torch.no_grad()
-    def val_epoch(self, loader: DataLoader) -> dict:
-        self.model.eval()
-        self.val_metrics.reset()
-        total_loss = 0.0
+fn linear_regression_demo() -&gt; anyhow::Result&lt;()&gt; {
+    // Build synthetic dataset: y = 2x + 1 + noise
+    let x: Array2&lt;f64&gt; = Array2::from_shape_fn((100, 1), |(i, _)| i as f64 / 10.0);
+    let y: Array1&lt;f64&gt; = x.column(0).mapv(|v| 2.0 * v + 1.0 + rand::random::&lt;f64&gt;() * 0.1);
 
-        for x, y in loader:
-            x, y = x.to(self.device, non_blocking=True), y.to(self.device, non_blocking=True)
-            logits = self.model(x)
-            total_loss += self.criterion(logits, y).item()
-            self.val_metrics.update(logits, y)
+    let dataset = Dataset::new(x, y);
+    let (train_ds, test_ds) = dataset.split_with_ratio(0.8);
 
-        metrics = self.val_metrics.compute()
-        metrics["val_loss"] = total_loss / len(loader)
-        return {k: float(v) for k, v in metrics.items()}
+    let model = LinearRegression::default().fit(&amp;train_ds)?;
+    let predictions = model.predict(&amp;test_ds);
 
-    def fit(self, train_loader: DataLoader, val_loader: DataLoader) -> list[dict]:
-        scheduler = self._scheduler(train_loader)
-
-        for epoch in range(1, self.cfg.epochs + 1):
-            t = time.time()
-            train_m = self.train_epoch(train_loader, scheduler)
-            val_m   = self.val_epoch(val_loader)
-            elapsed = time.time() - t
-
-            row = {"epoch": epoch, **train_m, **val_m, "time": elapsed}
-            self.history.append(row)
-
-            val_acc = val_m.get("val_acc", 0.0)
-            print(f"Ep {epoch:02d} | loss={train_m['loss']:.4f} | acc={train_m['acc']:.4f} "
-                  f"| val_acc={val_acc:.4f} | lr={train_m['lr']:.2e} | {elapsed:.1f}s")
-
-            # Checkpoint best model
-            if val_acc > self.best_val_acc:
-                self.best_val_acc = val_acc
-                self.patience_counter = 0
-                torch.save({"epoch": epoch, "state_dict": self.model.state_dict()}, "best.pth")
-            else:
-                self.patience_counter += 1
-                if self.patience_counter >= self.cfg.patience:
-                    print(f"Early stopping at epoch {epoch} (patience={self.cfg.patience})")
-                    break
-
-        return self.history
-</code></pre>
-
-<h3>LR Schedulers Compared</h3>
-<pre><code class="language-python">import torch
-import matplotlib.pyplot as plt
-
-steps = 100
-model_params = [torch.nn.Parameter(torch.zeros(1))]
-
-schedules = {
-    "StepLR":        torch.optim.lr_scheduler.StepLR(
-                         torch.optim.SGD(model_params, lr=0.1), step_size=30, gamma=0.1),
-    "CosineAnnealing": torch.optim.lr_scheduler.CosineAnnealingLR(
-                         torch.optim.SGD(model_params, lr=0.1), T_max=steps),
-    "OneCycleLR":    torch.optim.lr_scheduler.OneCycleLR(
-                         torch.optim.SGD(model_params, lr=0.01), max_lr=0.1,
-                         total_steps=steps, pct_start=0.3),
-    "ReduceLROnPlateau": None,  # Triggered by val loss, not step-based
+    let r2 = predictions.r2(&amp;test_ds)?;
+    println!("R² score: {:.4}", r2);
+    println!("Coefficients: {:?}", model.params());
+    Ok(())
 }
 
-for name, sched in list(schedules.items())[:3]:
-    lrs = []
-    for _ in range(steps):
-        lrs.append(sched.optimizer.param_groups[0]["lr"])
-        sched.step()
-    plt.plot(lrs, label=name)
+fn kmeans_demo() -&gt; anyhow::Result&lt;()&gt; {
+    let data: Array2&lt;f64&gt; = Array2::from_shape_fn((300, 2), |(i, j)| {
+        let cluster = (i / 100) as f64;
+        cluster * 5.0 + rand::random::&lt;f64&gt;() + j as f64
+    });
 
-plt.xlabel("Step"); plt.ylabel("LR"); plt.title("LR Schedules")
-plt.legend(); plt.savefig("lr_schedules.png", dpi=150)
-</code></pre>
-  `,
+    let dataset = Dataset::from(data);
+    let model = KMeans::params(3)       // 3 clusters
+        .max_n_iterations(200)
+        .tolerance(1e-5)
+        .fit(&amp;dataset)?;
+
+    let assignments = model.predict(&amp;dataset);
+    println!("Cluster assignments: {:?}", &amp;assignments.targets[..10]);
+    Ok(())
+}</code></pre>
+
+<h3>Cargo.toml Dependencies</h3>
+<pre><code class="language-toml">[dependencies]
+ndarray = { version = "0.15", features = ["rayon"] }
+ndarray-linalg = { version = "0.16", features = ["openblas-static"] }
+linfa = "0.7"
+linfa-linear = "0.7"
+linfa-clustering = "0.7"
+anyhow = "1"
+rand = "0.8"
+rayon = "1"</code></pre>
+
+<h3>Parallelism with Rayon</h3>
+<pre><code class="language-rust">use ndarray::{Array2, Axis};
+use rayon::prelude::*;
+
+fn row_norms_parallel(matrix: &amp;Array2&lt;f64&gt;) -&gt; Vec&lt;f64&gt; {
+    matrix.axis_iter(Axis(0))
+        .into_par_iter()   // Parallel iterator via rayon
+        .map(|row| row.mapv(|x| x*x).sum().sqrt())
+        .collect()
+}
+
+fn main() {
+    let big = Array2::&lt;f64&gt;::ones((100_000, 512));
+    let norms = row_norms_parallel(&amp;big);
+    println!("Computed {} row norms", norms.len());
+}</code></pre>
+
+<div class="info-box tip">💡 <strong>ndarray vs Polars:</strong> Use ndarray for numerical/mathematical operations (linear algebra, ML algorithms). Use Polars for tabular data manipulation (filtering, groupby, joins). They complement each other — many Rust ML pipelines use Polars for ingestion and ndarray for computation.</div>`,
+
   resources: [
-    { title: "torchmetrics Documentation", url: "https://torchmetrics.readthedocs.io/", type: "official" },
-    { title: "PyTorch LR Schedulers", url: "https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate", type: "official" },
-    { title: "OneCycleLR Paper (Smith 2019)", url: "https://arxiv.org/abs/1803.09820", type: "article" },
-    { title: "Weights & Biases Tutorial", url: "https://docs.wandb.ai/quickstart/", type: "official" },
-    { title: "Label Smoothing Explained", url: "https://arxiv.org/abs/1512.00567", type: "article" }
+    { title: "ndarray crate docs.rs", url: "https://docs.rs/ndarray/latest/ndarray/", type: "official" },
+    { title: "linfa \u2014 ML Toolkit for Rust", url: "https://docs.rs/linfa/latest/linfa/", type: "official" },
+    { title: "linfa GitHub (examples)", url: "https://github.com/rust-ml/linfa", type: "official" },
+    { title: "ndarray-linalg crate", url: "https://docs.rs/ndarray-linalg/latest/ndarray_linalg/", type: "official" },
+    { title: "Rust ML Working Group", url: "https://www.arewelearningyet.com/", type: "article" }
   ],
+
   exercises: [
-    {
-      title: "Add W&B Logging",
-      description: "Instrument the Trainer class with Weights & Biases. Log: all metrics per epoch, learning rate curve, best validation accuracy. Tag runs with hyperparameters. Compare 3 runs with different dropout values in a W&B sweep.",
-      hint: "import wandb; wandb.init(project='mnist', config=dataclasses.asdict(cfg)). Call wandb.log(row) inside fit()."
-    },
-    {
-      title: "Implement Gradient Accumulation",
-      description: "Modify train_epoch to support accumulating gradients across N mini-batches before stepping. Useful for simulating larger batch sizes on limited GPU memory. Verify that loss.backward() is called every step but optimizer.step() only every N steps.",
-      hint: "Track batch_idx. Only call optimizer.step() and scheduler.step() when batch_idx % accumulation_steps == 0."
-    }
+    { title: "Implement dot product benchmark", description: "Compute the dot product of two 1024\u00d71024 f64 matrices using ndarray. Then do the same in Python with numpy. Measure wall time for each and print the speedup ratio.", hint: "Rust: use ndarray's .dot() method. Python: numpy.dot(a, b). Use std::time::Instant in Rust and time.perf_counter() in Python." },
+    { title: "K-means on real data", description: "Load the Iris dataset (use the CSV from UCI), parse into Array2<f64> using ndarray-csv, and run KMeans with k=3 using linfa. Print the cluster centres and assignment confusion matrix.", hint: "Download from https://archive.ics.uci.edu/ml/datasets/Iris. Use csv crate + ndarray_csv::Array2Reader." }
   ],
-  aiCode: `
-<pre><code class="language-python"># AI-generated: Exponential Moving Average (EMA) of model weights
-# Used in: diffusion models, BYOL, modern training recipes
 
-class EMA:
-    def __init__(self, model: torch.nn.Module, decay: float = 0.9999):
-        self.model = model
-        self.decay = decay
-        self.shadow = {k: v.clone().float() for k, v in model.state_dict().items()}
-
-    def update(self):
-        with torch.no_grad():
-            for k, v in self.model.state_dict().items():
-                self.shadow[k].mul_(self.decay).add_(v.float(), alpha=1 - self.decay)
-
-    def apply_shadow(self):
-        self.backup = {k: v.clone() for k, v in self.model.state_dict().items()}
-        self.model.load_state_dict({k: v for k, v in self.shadow.items()})
-
-    def restore(self):
-        self.model.load_state_dict(self.backup)
-        del self.backup
-
-# Usage: call ema.update() after every optimizer.step()
-# For validation: ema.apply_shadow() -> evaluate -> ema.restore()
-</code></pre>
-<div class="info-box note">
-  <strong>AI Code Analysis — EMA:</strong>
-  <ol>
-    <li>Why is decay=0.9999 better than 0.999 or 0.99? What does higher decay mean for the EMA model?</li>
-    <li>The shadow dict stores .float() copies — why? What happens on mixed precision (float16) training?</li>
-    <li>Why do EMA models typically have BETTER validation accuracy than the live model?</li>
-    <li>When would you NOT want to EMA certain parameters? (Hint: BatchNorm running statistics)</li>
-  </ol>
-</div>
-  `,
   quiz: [
-    {
-      question: "Why does zero_grad(set_to_none=True) perform better than zero_grad()?",
-      options: [
-        "It uses GPU memory instead of CPU memory for gradients",
-        "Setting grad to None skips the memory write of zeroing — PyTorch knows None means no gradient and skips the zero-fill on the next backward pass",
-        "It prevents gradient accumulation bugs",
-        "It's equivalent — no performance difference"
-      ],
-      answer: 1,
-      explanation: "zero_grad() writes zeros to every gradient tensor (memory bandwidth bound). zero_grad(set_to_none=True) sets .grad = None instead. PyTorch checks for None before allocating gradient memory in backward, saving a full zero-fill. On large models, this can save 5-10% training time."
-    }
+    { question: "What is the key difference between ndarray::Array and a Rust Vec<Vec<T>>?", options: ["Array uses more memory", "Array stores data in a single contiguous block with strides for dimension indexing, enabling SIMD and cache-friendly operations that Vec<Vec> cannot achieve", "Vec<Vec> is type-safe; Array is not", "They are identical in performance"], answer: 1, explanation: "ndarray's contiguous memory layout allows SIMD vectorization and cache-line-friendly access patterns. Vec<Vec<T>> has separate heap allocations per inner Vec, causing cache misses and preventing SIMD optimisation." },
+    { question: "Why does linfa require datasets to be split into train/test before fitting?", options: ["It's a Rust ownership requirement", "linfa's Dataset type enforces the ML best practice of separating training and evaluation data through its type system, preventing accidental evaluation on training data", "It speeds up training", "It reduces memory usage"], answer: 1, explanation: "linfa uses Rust's type system to encode ML workflow safety. The split_with_ratio() method produces typed train/test datasets that can only be used in their designated roles, preventing data leakage at compile time." }
   ]
 };

@@ -1,279 +1,176 @@
+// ═══════════════════════════════════════════════════════════════
+// DAY 26 — PROJECT 11: Rust Python Extension with PyO3 & Polars
+// Phase 2, Week 6 | Friday | 4 hours
+// ═══════════════════════════════════════════════════════════════
+
 export default {
-  day: 26, date: "2026-07-13", phase: 2, week: 6, weekday: "Monday",
-  type: "project", title: "PROJECT 11: Build a RAG System with LangChain + FAISS",
-  shortTitle: "RAG System", difficulty: "advanced",
-  estimatedTime: "5 hours", techPills: ["python", "ai"],
-  topics: ["rag", "langchain", "faiss", "embeddings", "vector-search", "llm", "retrieval"],
-  description: "Build a full Retrieval-Augmented Generation (RAG) system: document ingestion, chunking, embedding, vector search, and LLM-powered Q&A.",
+  day: 26, phase: 2, week: 6,
+  weekday: "Friday",
+  type: "project",
+  title: "PROJECT 11: Rust Python Extension with PyO3 & Polars",
+  shortTitle: "PyO3 + Polars Extension",
+  description: "Implement a Python performance library in Rust: receive a Polars DataFrame from Python, apply high-speed parallel transformations in Rust using Rayon, and return the modified DataFrame with zero data copies.",
+  topics: ["pyo3", "maturin", "polars-interop", "pyo3-polars", "rayon", "zero-copy", "benchmarking"],
+  estimatedTime: "4 hours",
+  difficulty: "advanced",
+  techPills: ["rust", "python", "polars"],
 
   objectives: [
-    "Understand the complete RAG architecture: Document → Chunk → Embed → Index → Retrieve → Generate",
-    "Load and split documents with LangChain text splitters",
-    "Generate embeddings with sentence-transformers (free) or OpenAI",
-    "Build and query a FAISS vector index",
-    "Connect retrieval to an LLM with a structured prompt template",
-    "Evaluate retrieval quality: precision@k, MRR"
+    "Configure pyo3-polars to accept Polars DataFrames and Series across the FFI boundary",
+    "Extract Arrow arrays from Polars Series and process them in Rust",
+    "Apply parallel element-wise and grouped transformations using Rayon",
+    "Return modified DataFrames to Python without copying underlying Arrow buffers",
+    "Write a comprehensive Python benchmark comparing Rust extension vs Polars native vs Pandas",
+    "Package and distribute the extension as a Python wheel"
   ],
 
-  theory: `
-<h3>RAG Architecture: Why It Matters</h3>
-<p>LLMs have a knowledge cutoff and can hallucinate. RAG grounds responses in real documents, enabling: up-to-date answers, citations, domain specialization, and reduced hallucination.</p>
+  theory: `<h3>Why Extend Polars with Custom Rust Code?</h3>
+<p>Polars already executes in Rust, but its expression system has limits. Complex domain-specific algorithms (e.g., custom statistical models, domain encoders) that don't fit into Polars expressions can be implemented as Rust extensions via pyo3-polars — with zero-copy Arrow data sharing.</p>
 
-<pre><code class="language-bash">pip install langchain langchain-community langchain-openai
-pip install faiss-cpu sentence-transformers tiktoken
-pip install pypdf unstructured[md] chromadb
-</code></pre>
+<h3>Cargo.toml for Polars Extension</h3>
+<pre><code class="language-toml">[lib]
+name = "polars_ext"
+crate-type = ["cdylib"]
 
-<pre><code class="language-python">import os
-from pathlib import Path
-from langchain_community.document_loaders import (
-    PyPDFLoader, TextLoader, DirectoryLoader
+[dependencies]
+pyo3 = { version = "0.21", features = ["extension-module"] }
+pyo3-polars = "0.14"
+polars = { version = "0.43", features = ["lazy"] }
+rayon = "1"
+anyhow = "1"</code></pre>
+
+<h3>Receiving &amp; Transforming DataFrames in Rust</h3>
+<pre><code class="language-rust">use pyo3::prelude::*;
+use pyo3_polars::PyDataFrame;
+use polars::prelude::*;
+use rayon::prelude::*;
+
+/// Standardise a numeric column: (x - mean) / std — in parallel Rust
+#[pyfunction]
+fn standardise_column(py: Python, df: PyDataFrame, col_name: &amp;str) -&gt; PyResult&lt;PyDataFrame&gt; {
+    py.allow_threads(|| {
+        let df: DataFrame = df.into();   // Extract the Polars DataFrame
+        let col = df.column(col_name)
+            .map_err(|e| anyhow::anyhow!("{}", e))?
+            .f64()
+            .map_err(|e| anyhow::anyhow!("{}", e))?;
+
+        let values: Vec&lt;f64&gt; = col.into_iter()
+            .map(|v| v.unwrap_or(f64::NAN))
+            .collect();
+
+        // Parallel mean and std
+        let mean: f64 = values.par_iter().sum::&lt;f64&gt;() / values.len() as f64;
+        let variance: f64 = values.par_iter()
+            .map(|&amp;x| (x - mean).powi(2))
+            .sum::&lt;f64&gt;() / values.len() as f64;
+        let std = variance.sqrt();
+
+        let standardised: Vec&lt;f64&gt; = values.par_iter()
+            .map(|&amp;x| if std &gt; 0.0 { (x - mean) / std } else { 0.0 })
+            .collect();
+
+        // Build new DataFrame with standardised column
+        let new_col = Series::new(col_name, standardised);
+        let mut new_df = df.clone();
+        new_df.replace(col_name, new_col)
+            .map_err(|e| anyhow::anyhow!("{}", e))?;
+
+        Ok(PyDataFrame(new_df))
+    }).map_err(|e: anyhow::Error| PyErr::new::&lt;pyo3::exceptions::PyRuntimeError, _&gt;(e.to_string()))
+}
+
+/// Apply a custom scoring function across row groups in parallel
+#[pyfunction]
+fn batch_score(py: Python, df: PyDataFrame, feature_cols: Vec&lt;String&gt;) -&gt; PyResult&lt;Vec&lt;f64&gt;&gt; {
+    py.allow_threads(|| -&gt; anyhow::Result&lt;Vec&lt;f64&gt;&gt; {
+        let df: DataFrame = df.into();
+        let n = df.height();
+        let scores: Vec&lt;f64&gt; = (0..n).into_par_iter().map(|i| {
+            let row_sum: f64 = feature_cols.iter().map(|col| {
+                df.column(col).ok()
+                    .and_then(|s| s.get(i).ok())
+                    .and_then(|v| if let AnyValue::Float64(f) = v { Some(f) } else { None })
+                    .unwrap_or(0.0)
+            }).sum();
+            row_sum / feature_cols.len() as f64
+        }).collect();
+        Ok(scores)
+    }).map_err(|e| PyErr::new::&lt;pyo3::exceptions::PyRuntimeError, _&gt;(e.to_string()))
+}
+
+#[pymodule]
+fn polars_ext(m: &amp;Bound&lt;'_, PyModule&gt;) -&gt; PyResult&lt;()&gt; {
+    m.add_function(wrap_pyfunction!(standardise_column, m)?)?;
+    m.add_function(wrap_pyfunction!(batch_score, m)?)?;
+    Ok(())
+}</code></pre>
+
+<h3>Python Benchmark</h3>
+<pre><code class="language-python">import polars as pl, polars_ext, time, numpy as np
+
+# Generate test data
+n = 1_000_000
+df = pl.DataFrame({"value": np.random.randn(n), "a": np.random.randn(n), "b": np.random.randn(n)})
+
+# Benchmark 1: Rust extension
+t0 = time.perf_counter()
+df_std = polars_ext.standardise_column(df, "value")
+rust_time = time.perf_counter() - t0
+
+# Benchmark 2: Native Polars
+t0 = time.perf_counter()
+df_std_pl = df.with_columns(
+    ((pl.col("value") - pl.col("value").mean()) / pl.col("value").std()).alias("value")
 )
-from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain_community.embeddings import HuggingFaceEmbeddings
-from langchain_community.vectorstores import FAISS
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import StrOutputParser
-from langchain_core.runnables import RunnablePassthrough, RunnableParallel
+polars_time = time.perf_counter() - t0
 
-# ─── STAGE 1: DOCUMENT LOADING ────────────────────────────────
-# Load from multiple sources
-loaders = [
-    PyPDFLoader("docs/rust_book.pdf"),
-    TextLoader("docs/notes.md"),
-    DirectoryLoader("docs/", glob="**/*.txt"),
-]
+# Benchmark 3: Pandas
+import pandas as pd
+pdf = df.to_pandas()
+t0 = time.perf_counter()
+pdf["value"] = (pdf["value"] - pdf["value"].mean()) / pdf["value"].std()
+pandas_time = time.perf_counter() - t0
 
-all_docs = []
-for loader in loaders:
-    try:
-        all_docs.extend(loader.load())
-    except Exception as e:
-        print(f"Loader error: {e}")
+print(f"Rust ext:       {rust_time*1000:.1f}ms")
+print(f"Native Polars:  {polars_time*1000:.1f}ms")
+print(f"Pandas:         {pandas_time*1000:.1f}ms")</code></pre>
 
-print(f"Loaded {len(all_docs)} documents")
-</code></pre>
-
-<pre><code class="language-python"># ─── STAGE 2: CHUNKING ────────────────────────────────────────
-# The most important hyperparameter: chunk_size vs chunk_overlap tradeoff
-splitter = RecursiveCharacterTextSplitter(
-    chunk_size=512,       # ~400 tokens for most text
-    chunk_overlap=64,     # Overlap ensures context is not lost at boundaries
-    length_function=len,
-    separators=["\n\n", "\n", ". ", " ", ""],  # Try large separators first
-)
-
-chunks = splitter.split_documents(all_docs)
-print(f"Split into {len(chunks)} chunks")
-print(f"Sample chunk: {chunks[0].page_content[:200]}")
-print(f"Metadata: {chunks[0].metadata}")
-
-# ─── STAGE 3: EMBEDDINGS ──────────────────────────────────────
-# Free option: sentence-transformers (no API key needed)
-embeddings = HuggingFaceEmbeddings(
-    model_name="sentence-transformers/all-MiniLM-L6-v2",  # 22M params, fast
-    # Or for better quality: "BAAI/bge-large-en-v1.5"
-    model_kwargs={"device": "cpu"},
-    encode_kwargs={"normalize_embeddings": True},  # Important for cosine similarity!
-)
-
-# Quick embedding test
-sample_embed = embeddings.embed_query("What is ownership in Rust?")
-print(f"Embedding dimension: {len(sample_embed)}")  # 384 for MiniLM
-
-# ─── STAGE 4: VECTOR INDEX ────────────────────────────────────
-# FAISS: Facebook AI Similarity Search — extremely fast local vector DB
-vectorstore = FAISS.from_documents(chunks, embeddings)
-
-# Persist to disk
-vectorstore.save_local("faiss_index")
-
-# Load from disk
-vectorstore = FAISS.load_local("faiss_index", embeddings, allow_dangerous_deserialization=True)
-print(f"Index ready: {vectorstore.index.ntotal} vectors")
-</code></pre>
-
-<pre><code class="language-python"># ─── STAGE 5: RETRIEVAL + GENERATION ──────────────────────────
-retriever = vectorstore.as_retriever(
-    search_type="mmr",             # Maximal Marginal Relevance: diverse results
-    search_kwargs={"k": 5, "fetch_k": 20, "lambda_mult": 0.7},
-)
-
-# Test retrieval
-results = retriever.invoke("How does Rust handle memory management?")
-for i, doc in enumerate(results):
-    print(f"[{i+1}] {doc.page_content[:150]}...")
-
-# ─── STAGE 6: LLM CONNECTION ──────────────────────────────────
-# Using OpenAI (needs API key) or local Ollama (free)
-from langchain_openai import ChatOpenAI
-from langchain_community.llms import Ollama
-
-# Option A: OpenAI
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0, max_tokens=1024)
-
-# Option B: Local Ollama (free!)
-# llm = Ollama(model="mistral", temperature=0)
-
-# RAG Prompt Template
-rag_prompt = ChatPromptTemplate.from_template("""
-You are an expert assistant. Answer the question using ONLY the provided context.
-If the context doesn't contain enough information, say "I don't have enough context."
-Always cite the source document when possible.
-
-Context:
-{context}
-
-Question: {question}
-
-Answer:""")
-
-def format_docs(docs: list) -> str:
-    return "\n\n".join(f"[Source: {d.metadata.get('source','?')}]\n{d.page_content}" for d in docs)
-
-# LCEL chain (LangChain Expression Language)
-rag_chain = (
-    RunnableParallel(
-        context=(retriever | format_docs),
-        question=RunnablePassthrough(),
-    )
-    | rag_prompt
-    | llm
-    | StrOutputParser()
-)
-
-# Query the RAG system
-question = "What is the borrow checker in Rust and why is it important?"
-answer = rag_chain.invoke(question)
-print(f"Q: {question}")
-print(f"A: {answer}")
-</code></pre>
-
-<pre><code class="language-python"># ─── EVALUATION: Retrieval Quality ────────────────────────────
-def precision_at_k(retrieved_ids: list, relevant_ids: list, k: int) -> float:
-    top_k = retrieved_ids[:k]
-    return len(set(top_k) & set(relevant_ids)) / k
-
-def mean_reciprocal_rank(retrieved_ids: list, relevant_ids: set) -> float:
-    for rank, doc_id in enumerate(retrieved_ids, 1):
-        if doc_id in relevant_ids:
-            return 1.0 / rank
-    return 0.0
-
-# Build evaluation set (manually annotated)
-eval_questions = [
-    {
-        "question": "What is ownership in Rust?",
-        "relevant_chunks": [0, 5, 12],  # chunk indices
-    },
-]
-
-for q in eval_questions:
-    results = vectorstore.similarity_search_with_score(q["question"], k=10)
-    retrieved_ids = [i for i, _ in enumerate(results)]
-    p_at_5 = precision_at_k(retrieved_ids, q["relevant_chunks"], k=5)
-    mrr = mean_reciprocal_rank(retrieved_ids, set(q["relevant_chunks"]))
-    print(f"P@5={p_at_5:.2f}, MRR={mrr:.2f}")
-</code></pre>
-  `,
+<div class="info-box tip">💡 <strong>Zero-Copy Arrow:</strong> PyO3-Polars passes DataFrames as raw Apache Arrow buffers. The data is not copied across the Python-Rust boundary — only the metadata pointer is transferred. This makes even large DataFrames (100M+ rows) extremely cheap to pass to Rust.</div>`,,
 
   project: {
-    icon: "🔍",
+    icon: "\ud83e\udd80",
     num: 11,
-    title: "RAG System with LangChain + FAISS",
-    requirements: [
-      "Document ingestion from at least 2 file types (PDF + text)",
-      "RecursiveCharacterTextSplitter with chunk_size=512, overlap=64",
-      "Embeddings with sentence-transformers (free) or OpenAI",
-      "FAISS vector index persisted to disk",
-      "MMR retrieval with k=5 for diverse results",
-      "Answer grounded in retrieved context (no hallucination)"
-    ],
-    deliverables: [
-      "Working RAG chatbot that answers questions from your documents",
-      "FAISS index saved to disk and loadable",
-      "Evaluation report: precision@5 on 10 test questions",
-      "Chunk size ablation: test chunk_size=[256, 512, 1024] on same questions",
-      "README with: architecture diagram, how to add new documents"
-    ],
-    steps: [
-      "Install all dependencies: langchain, faiss-cpu, sentence-transformers",
-      "Prepare at least 3 documents (can use Rust book PDFs or any technical docs)",
-      "Load documents and split into chunks",
-      "Generate and store embeddings in FAISS",
-      "Test retrieval with 5 known questions",
-      "Connect to LLM (OpenAI or Ollama)",
-      "Build LCEL chain with rag_prompt",
-      "Evaluate retrieval with precision@k on a small labeled test set"
-    ]
-  },
+    title: "Rust Python Extension with PyO3 & Polars",
+    requirements: ["maturin project compiling with `maturin develop --release`",
+        "standardise_column function working with 1M row DataFrame",
+        "batch_score function applying parallel row scoring",
+        "Benchmark script comparing Rust ext vs Polars native vs Pandas"],
+    deliverables: ["Installed Python wheel (polars_ext importable in Python)",
+        "Benchmark table showing time for all three implementations",
+        "Rust outperforms Pandas by at least 5x on the standardise task"],
+    steps: ["maturin new polars-ext --bindings pyo3 && add pyo3-polars dependency",
+        "Implement standardise_column function with Rayon parallelism",
+        "Implement batch_score for parallel row-wise scoring",
+        "maturin develop --release to install into current venv",
+        "Write Python benchmark comparing all three implementations",
+        "Run benchmark and record results in a markdown table"]
+  }
 
   resources: [
-    { title: "LangChain RAG Tutorial", url: "https://python.langchain.com/docs/tutorials/rag/", type: "official" },
-    { title: "FAISS Documentation", url: "https://faiss.ai/", type: "official" },
-    { title: "sentence-transformers Models", url: "https://www.sbert.net/docs/pretrained_models.html", type: "official" },
-    { title: "LCEL (LangChain Expression Language)", url: "https://python.langchain.com/docs/concepts/lcel/", type: "official" },
-    { title: "RAG Survey (Gao et al., 2023)", url: "https://arxiv.org/abs/2312.10997", type: "article" },
-    { title: "Ollama — Run LLMs Locally (Free)", url: "https://ollama.ai/", type: "tool" }
+    { title: "pyo3-polars crate documentation", url: "https://docs.rs/pyo3-polars/latest/pyo3_polars/", type: "official" },
+    { title: "Polars Plugin Guide", url: "https://docs.pola.rs/user-guide/plugins/", type: "official" },
+    { title: "Maturin \u2014 Building Python Extensions", url: "https://www.maturin.rs/distribution.html", type: "official" },
+    { title: "PyO3 Guide \u2014 Calling Rust from Python", url: "https://pyo3.rs/v0.21.2/python_from_rust.html", type: "official" }
   ],
 
-  aiCode: `
-<pre><code class="language-python"># AI-generated: Hybrid search (dense + sparse BM25)
-from langchain_community.retrievers import BM25Retriever
-from langchain.retrievers import EnsembleRetriever
-
-# Dense retriever (semantic)
-dense_retriever = vectorstore.as_retriever(search_kwargs={"k": 5})
-
-# Sparse retriever (keyword BM25)
-bm25_retriever = BM25Retriever.from_documents(chunks, k=5)
-
-# Ensemble: 60% dense, 40% sparse (tune for your domain)
-hybrid_retriever = EnsembleRetriever(
-    retrievers=[dense_retriever, bm25_retriever],
-    weights=[0.6, 0.4],
-)
-
-# Test
-results = hybrid_retriever.invoke("borrow checker lifetime Rust")
-for r in results:
-    print(r.page_content[:100])
-</code></pre>
-<div class="info-box note">
-  <strong>AI Code Analysis — Hybrid Search:</strong>
-  <ol>
-    <li>When does BM25 outperform dense embedding search? Give 2 concrete examples.</li>
-    <li>What does the EnsembleRetriever do when both retrievers return the same document?</li>
-    <li>The weights [0.6, 0.4] — how would you tune these? What metric would you optimize?</li>
-    <li>For a legal document search use case, would you change the ratio? Why?</li>
-  </ol>
-</div>
-  `,
-
   exercises: [
-    {
-      title: "Add Conversation Memory",
-      description: "Extend the RAG chain to support multi-turn conversations. Store the last 5 exchanges in memory. Include them in the prompt: 'Chat History: {history}'. The model should be able to answer follow-up questions like 'Can you elaborate on point 2?'",
-      hint: "from langchain.memory import ConversationBufferWindowMemory. Use RunnableWithMessageHistory from langchain_core."
-    },
-    {
-      title: "Document Freshness Filter",
-      description: "Add metadata filtering to FAISS retrieval. Each document chunk should have a 'date' metadata field. Add a retriever filter that only returns chunks dated within the last 6 months. Test with a mix of old and new documents.",
-      hint: "FAISS.as_retriever(search_kwargs={'k': 5, 'filter': {'date': {'$gte': cutoff_date}}}). Add dates to metadata when loading documents."
-    }
+    { title: "Add percentile calculation", description: "Add a percentile_column(df, col_name, p) Rust function that computes the p-th percentile (e.g., p=0.95) of a numeric column in parallel. Return the scalar value.", hint: "Sort values with par_sort_unstable_by, then index at (n as f64 * p) as usize." },
+    { title: "String processing extension", description: "Write a Rust extension function clean_text(df, col_name) that applies: lowercase, remove punctuation, collapse whitespace \u2014 to every string in a Polars Utf8 column, in parallel using rayon.", hint: "Extract the Utf8Chunked, apply par_iter() with regex or char filtering, build new Series." }
   ],
 
   quiz: [
-    {
-      question: "Why is MMR (Maximal Marginal Relevance) retrieval better than simple top-k similarity for RAG?",
-      options: [
-        "MMR is always faster than top-k retrieval",
-        "MMR balances relevance AND diversity — avoiding returning 5 nearly identical chunks, which wastes context window space",
-        "MMR uses BM25 keyword search internally",
-        "MMR requires no embedding model"
-      ],
-      answer: 1,
-      explanation: "Simple top-k returns the k most similar chunks — but if your document has the same information repeated in 5 places, you get 5 near-duplicate chunks. MMR iteratively selects documents that are relevant but diverse from already-selected documents. This maximizes information density in your context window."
-    }
+    { question: "What is the key zero-copy mechanism when passing a Polars DataFrame to PyO3?", options: ["The data is serialised to JSON first", "The DataFrame's Apache Arrow buffer pointers are shared across the FFI boundary without copying the underlying data", "Rust makes a full copy to ensure safety", "The data is written to a temp file"], answer: 1, explanation: "Polars DataFrames are backed by Apache Arrow columnar buffers. pyo3-polars passes the buffer references (not the data) across the Python-Rust boundary, making even gigabyte-scale DataFrames nearly free to transfer." },
+    { question: "Why must `py.allow_threads()` wrap the Rust computation in the Polars extension?", options: ["To enable Arrow compatibility", "To release the Python GIL so Rayon's thread pool can use multiple CPU cores for parallel computation", "To prevent memory leaks", "To ensure exception safety"], answer: 1, explanation: "Rayon spawns a thread pool. Without releasing the GIL, all Rayon threads would block waiting for the lock, and parallel execution would be impossible. allow_threads() makes multi-core Rust computation possible from Python." }
   ]
 };

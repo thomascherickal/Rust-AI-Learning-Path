@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════
-// DAY 10 — Rust Async/Await & Tokio Deep Dive
-// Date: Friday, 2026-06-19 | Phase 1, Week 2
+// DAY 10 — Restructured Lesson
+// Phase 1, Week 2
 // ═══════════════════════════════════════════════════════════════
 
 export default {
@@ -8,7 +8,7 @@ export default {
   date: "2026-06-19",
   phase: 1,
   week: 2,
-  weekday: "Friday",
+  weekday: "Thursday",
   type: "lesson",
   title: "Rust Async/Await & Tokio Deep Dive",
   shortTitle: "Async & Tokio",

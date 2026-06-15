@@ -1,9 +1,14 @@
+// ═══════════════════════════════════════════════════════════════
+// DAY 13 — Restructured Lesson
+// Phase 1, Week 3
+// ═══════════════════════════════════════════════════════════════
+
 export default {
   day: 13,
   date: "2026-06-24",
   phase: 1,
   week: 3,
-  weekday: "Wednesday",
+  weekday: "Tuesday",
   type: "lesson",
   title: "Advanced Python: Async/Await, asyncio & aiohttp",
   shortTitle: "Python Async",

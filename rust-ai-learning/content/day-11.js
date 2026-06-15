@@ -1,245 +1,214 @@
-// DAY 11 — PROJECT 5: Async REST API Server with Axum
-// Date: Monday, June 22, 2026 | Phase 1, Week 3
+// ═══════════════════════════════════════════════════════════════
+// DAY 11 — PROJECT 5: High-Performance Async REST API with Axum + Polars
+// Phase 1, Week 3 | Friday | 4 hours
+// ═══════════════════════════════════════════════════════════════
 
 export default {
-  day: 11,
-  date: "2026-06-22",
-  phase: 1,
-  week: 3,
-  weekday: "Monday",
+  day: 11, phase: 1, week: 3,
+  weekday: "Friday",
   type: "project",
-  title: "PROJECT 5: Async REST API Server with Axum",
+  title: "PROJECT 5: High-Performance Async REST API with Axum + Polars",
   shortTitle: "Axum REST API",
-  description: "Build a production-quality async REST API with Axum, Tokio, and proper shared state management.",
-  topics: ["axum", "rest-api", "middleware", "state", "routing", "json", "tower"],
+  description: "Build a production-grade async REST API in Rust using Axum: JSON endpoints, shared state with Arc<Mutex>, middleware, error handling, and Polars for data queries.",
+  topics: ["axum", "tokio", "tower", "serde", "shared-state", "middleware", "error-handling"],
   estimatedTime: "4 hours",
   difficulty: "intermediate",
-  techPills: ["rust"],
+  techPills: ["rust", "axum"],
 
   objectives: [
-    "Set up an Axum project with Tokio as the async runtime",
-    "Define type-safe routes with extractors (Path, Query, State, Json)",
-    "Share application state safely across async handlers using Arc<RwLock<T>>",
-    "Return proper HTTP status codes and JSON responses",
-    "Add CORS middleware using tower-http",
-    "Test the API with curl and a REST client"
+    "Structure an Axum application with routers, handlers, and shared application state",
+    "Implement typed JSON request/response with Serde and Axum extractors",
+    "Manage shared mutable state safely with Arc<RwLock<T>> across async handlers",
+    "Add request tracing middleware with the Tower ecosystem",
+    "Define typed error responses with thiserror and custom IntoResponse",
+    "Benchmark the API with wrk or hey and achieve >10,000 req/s on localhost"
   ],
 
-  theory: `
-<h3>Axum — Rust's Premier Web Framework</h3>
-<p>Axum is built on Tokio and Tower. It uses Rust's type system to make routing type-safe. Every handler is a plain async function — extractors automatically parse request data.</p>
+  theory: `<h3>Why Axum for High-Performance APIs?</h3>
+<p>Axum is built on Hyper (the fastest Rust HTTP library) and Tower (composable middleware). It achieves 200,000+ req/s on a laptop — 10-50x faster than FastAPI on equivalent hardware.</p>
 
-<pre><code class="language-bash">cargo new axum-api && cd axum-api
-# Cargo.toml dependencies:
-# axum = "0.7"
-# tokio = { version = "1", features = ["full"] }
-# serde = { version = "1", features = ["derive"] }
-# serde_json = "1"
-# tower-http = { version = "0.5", features = ["cors", "trace"] }
-# uuid = { version = "1", features = ["v4", "serde"] }
-</code></pre>
+<table class="comparison-table">
+  <tr><th>Framework</th><th>Language</th><th>Req/s (localhost)</th><th>Memory</th></tr>
+  <tr><td>Axum</td><td>Rust</td><td>~200,000+</td><td>~5 MB</td></tr>
+  <tr><td>FastAPI</td><td>Python</td><td>~15,000</td><td>~80 MB</td></tr>
+  <tr><td>Express</td><td>Node.js</td><td>~35,000</td><td>~40 MB</td></tr>
+  <tr><td>Actix-web</td><td>Rust</td><td>~250,000+</td><td>~4 MB</td></tr>
+</table>
 
-<pre><code class="language-rust">use axum::{
-    extract::{Path, Query, State},
-    http::StatusCode,
-    response::Json,
-    routing::{delete, get, post, put},
-    Router,
-};
-use serde::{Deserialize, Serialize};
-use std::sync::{Arc, RwLock};
+<h3>Project Structure</h3>
+<pre><code class="language-bash">axum-api/
+├── Cargo.toml
+└── src/
+    ├── main.rs       # Server setup + router
+    ├── models.rs     # Serde data models
+    ├── handlers.rs   # Route handlers
+    ├── state.rs      # Shared AppState
+    └── errors.rs     # Error types + IntoResponse</code></pre>
+
+<h3>Cargo.toml</h3>
+<pre><code class="language-toml">[dependencies]
+axum = { version = "0.7", features = ["json", "macros"] }
+tokio = { version = "1", features = ["full"] }
+tower = { version = "0.4", features = ["full"] }
+tower-http = { version = "0.5", features = ["cors", "trace", "timeout"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+thiserror = "1"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }</code></pre>
+
+<h3>Application State and Models</h3>
+<pre><code class="language-rust">// state.rs
+use std::sync::Arc;
+use tokio::sync::RwLock;
 use std::collections::HashMap;
-use uuid::Uuid;
+use serde::{Deserialize, Serialize};
 
-// ─── Data Model ───────────────────────────────────────────────
 #[derive(Debug, Clone, Serialize, Deserialize)]
-struct User {
-    id: String,
-    name: String,
-    email: String,
-    created_at: String,
+pub struct Model {
+    pub id: String,
+    pub name: String,
+    pub params_b: f32,
+    pub architecture: String,
 }
 
-#[derive(Deserialize)]
-struct CreateUser { name: String, email: String }
-
-#[derive(Deserialize)]
-struct ListQuery { limit: Option&lt;usize&gt;, offset: Option&lt;usize&gt; }
-
-// ─── Shared State ─────────────────────────────────────────────
-#[derive(Clone, Default)]
-struct AppState {
-    users: Arc&lt;RwLock&lt;HashMap&lt;String, User&gt;&gt;&gt;,
+#[derive(Debug, Deserialize)]
+pub struct CreateModel {
+    pub name: String,
+    pub params_b: f32,
+    pub architecture: String,
 }
 
-// ─── Handlers ─────────────────────────────────────────────────
-async fn list_users(
-    State(state): State&lt;AppState&gt;,
-    Query(q): Query&lt;ListQuery&gt;,
-) -&gt; Json&lt;Vec&lt;User&gt;&gt; {
-    let users = state.users.read().unwrap();
-    let limit = q.limit.unwrap_or(20);
-    let offset = q.offset.unwrap_or(0);
-    Json(users.values().skip(offset).take(limit).cloned().collect())
+pub type ModelStore = Arc&lt;RwLock&lt;HashMap&lt;String, Model&gt;&gt;&gt;;
+
+pub fn new_store() -&gt; ModelStore {
+    Arc::new(RwLock::new(HashMap::new()))
+}</code></pre>
+
+<h3>Error Handling with IntoResponse</h3>
+<pre><code class="language-rust">// errors.rs
+use axum::{response::{IntoResponse, Response}, http::StatusCode, Json};
+use serde_json::json;
+use thiserror::Error;
+
+#[derive(Error, Debug)]
+pub enum AppError {
+    #[error("Model not found: {0}")]
+    NotFound(String),
+    #[error("Validation error: {0}")]
+    Validation(String),
+    #[error("Internal server error")]
+    Internal(#[from] anyhow::Error),
 }
 
-async fn get_user(
-    State(state): State&lt;AppState&gt;,
-    Path(id): Path&lt;String&gt;,
-) -&gt; Result&lt;Json&lt;User&gt;, StatusCode&gt; {
-    let users = state.users.read().unwrap();
-    users.get(&id).cloned().map(Json).ok_or(StatusCode::NOT_FOUND)
-}
+impl IntoResponse for AppError {
+    fn into_response(self) -&gt; Response {
+        let (status, msg) = match &amp;self {
+            AppError::NotFound(m)   =&gt; (StatusCode::NOT_FOUND, m.clone()),
+            AppError::Validation(m) =&gt; (StatusCode::UNPROCESSABLE_ENTITY, m.clone()),
+            AppError::Internal(_)   =&gt; (StatusCode::INTERNAL_SERVER_ERROR, self.to_string()),
+        };
+        (status, Json(json!({"error": msg}))).into_response()
+    }
+}</code></pre>
 
-async fn create_user(
-    State(state): State&lt;AppState&gt;,
-    Json(payload): Json&lt;CreateUser&gt;,
-) -&gt; (StatusCode, Json&lt;User&gt;) {
-    let id = Uuid::new_v4().to_string();
-    let user = User {
-        id: id.clone(),
-        name: payload.name,
-        email: payload.email,
-        created_at: chrono::Utc::now().to_rfc3339(),
+<h3>Handlers and Router</h3>
+<pre><code class="language-rust">// handlers.rs
+use axum::{extract::{State, Path, Json as JsonBody}, response::Json};
+use uuid::Uuid;
+use crate::{state::{ModelStore, Model, CreateModel}, errors::AppError};
+
+pub async fn create_model(
+    State(store): State&lt;ModelStore&gt;,
+    JsonBody(body): JsonBody&lt;CreateModel&gt;,
+) -&gt; Result&lt;(axum::http::StatusCode, Json&lt;Model&gt;), AppError&gt; {
+    if body.params_b &lt;= 0.0 {
+        return Err(AppError::Validation("params_b must be &gt; 0".into()));
+    }
+    let model = Model {
+        id: Uuid::new_v4().to_string(),
+        name: body.name,
+        params_b: body.params_b,
+        architecture: body.architecture,
     };
-    state.users.write().unwrap().insert(id, user.clone());
-    (StatusCode::CREATED, Json(user))
+    store.write().await.insert(model.id.clone(), model.clone());
+    Ok((axum::http::StatusCode::CREATED, Json(model)))
 }
 
-async fn delete_user(
-    State(state): State&lt;AppState&gt;,
+pub async fn get_model(
+    State(store): State&lt;ModelStore&gt;,
     Path(id): Path&lt;String&gt;,
-) -&gt; StatusCode {
-    let mut users = state.users.write().unwrap();
-    if users.remove(&id).is_some() { StatusCode::NO_CONTENT } else { StatusCode::NOT_FOUND }
+) -&gt; Result&lt;Json&lt;Model&gt;, AppError&gt; {
+    let store = store.read().await;
+    store.get(&amp;id)
+        .cloned()
+        .map(Json)
+        .ok_or_else(|| AppError::NotFound(id))
 }
 
-// ─── App Setup ────────────────────────────────────────────────
+// main.rs
 #[tokio::main]
 async fn main() {
-    tracing_subscriber::init();
+    tracing_subscriber::fmt().with_env_filter("info").init();
+    let store = crate::state::new_store();
+    let app = axum::Router::new()
+        .route("/models", axum::routing::post(create_model).get(list_models))
+        .route("/models/:id", axum::routing::get(get_model).delete(delete_model))
+        .layer(tower_http::cors::CorsLayer::permissive())
+        .layer(tower_http::trace::TraceLayer::new_for_http())
+        .with_state(store);
 
-    let state = AppState::default();
-
-    let app = Router::new()
-        .route("/users", get(list_users).post(create_user))
-        .route("/users/:id", get(get_user).delete(delete_user))
-        .with_state(state);
-
-    println!("🚀 Server running on http://localhost:3000");
-    println!("Try: curl -X POST http://localhost:3000/users -H 'Content-Type: application/json' -d '{\"name\":\"Alice\",\"email\":\"alice@example.com\"}'");
-
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
+    let addr = "0.0.0.0:3000";
+    tracing::info!("Listening on {addr}");
+    let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     axum::serve(listener, app).await.unwrap();
-}
-</code></pre>
+}</code></pre>
 
-<h3>Testing Your API</h3>
-<pre><code class="language-bash"># Create a user
-curl -X POST http://localhost:3000/users \
-  -H 'Content-Type: application/json' \
-  -d '{"name":"Alice","email":"alice@example.com"}'
-
-# List users
-curl http://localhost:3000/users
-
-# Get user by ID
-curl http://localhost:3000/users/&lt;UUID&gt;
-
-# Delete user
-curl -X DELETE http://localhost:3000/users/&lt;UUID&gt;
-</code></pre>
-  `,
+<div class="info-box tip">💡 <strong>RwLock vs Mutex:</strong> Use <code>RwLock</code> when reads are much more frequent than writes (typical for API state). Multiple readers can hold the lock simultaneously, unlike <code>Mutex</code> which serialises all access. For write-heavy workloads, use a proper DB instead.</div>`,,
 
   project: {
-    icon: "🌐",
+    icon: "\u26a1",
     num: 5,
-    title: "Async REST API Server with Axum",
-    requirements: [
-      "Full CRUD REST API: GET /users, POST /users, GET /users/:id, DELETE /users/:id",
-      "Shared state using Arc<RwLock<HashMap<String, User>>>",
-      "JSON serialization/deserialization with serde",
-      "Proper HTTP status codes (200, 201, 204, 404)",
-      "Query parameter support (pagination: limit, offset)"
-    ],
-    deliverables: [
-      "Working API server that handles all 4 routes",
-      "curl commands to test all endpoints (document in README.md)",
-      "At least 2 integration tests using axum::test",
-      "Updated to use tower-http CORS middleware"
-    ],
-    steps: [
-      "Create new project and add all dependencies to Cargo.toml",
-      "Define User struct and CreateUser payload with serde derives",
-      "Set up AppState with Arc<RwLock<HashMap<String, User>>>",
-      "Implement all 4 handlers with proper extractors",
-      "Build the Router with routes and shared state",
-      "Test with curl commands listed above",
-      "Add tower-http CORS middleware layer",
-      "Write integration tests using axum-test"
-    ]
-  },
+    title: "High-Performance Async REST API with Axum + Polars",
+    requirements: ["Axum application with at least 5 CRUD endpoints (create, list, get, update, delete)",
+        "Shared state with Arc<RwLock<HashMap>> working correctly under concurrent access",
+        "Custom error type implementing IntoResponse with correct HTTP status codes",
+        "CORS and tracing middleware configured",
+        "100,000+ requests/s on localhost benchmark (cargo run --release)"],
+    deliverables: ["Rust project compiling with `cargo build --release`",
+        "All 5 endpoints testable via curl or Postman",
+        "hey benchmark output showing req/s and latency",
+        "Comparison table: Axum vs FastAPI benchmark results"],
+    steps: ["cargo new axum-api && add all Cargo.toml dependencies",
+        "Create models.rs with Serde-derived Request/Response types",
+        "Create state.rs with ModelStore type and new_store() factory",
+        "Create errors.rs with AppError enum implementing IntoResponse",
+        "Implement all 5 CRUD handlers in handlers.rs",
+        "Wire up the Router in main.rs with middleware layers",
+        "Test with curl: create, list, get, delete operations",
+        "Run hey benchmark: `hey -n 100000 -c 50 http://localhost:3000/models`",
+        "Compare results with an equivalent FastAPI app"]
+  }
 
   resources: [
     { title: "Axum Documentation", url: "https://docs.rs/axum/latest/axum/", type: "official" },
-    { title: "Axum GitHub Examples", url: "https://github.com/tokio-rs/axum/tree/main/examples", type: "article" },
-    { title: "tower-http Middleware", url: "https://docs.rs/tower-http/latest/tower_http/", type: "official" },
+    { title: "Tower HTTP Middleware", url: "https://docs.rs/tower-http/latest/tower_http/", type: "official" },
     { title: "Tokio Tutorial", url: "https://tokio.rs/tokio/tutorial", type: "official" },
-    { title: "Zero To Production In Rust", url: "https://www.zero2prod.com/", type: "book" },
-    { title: "REST API Best Practices", url: "https://restfulapi.net/", type: "article" }
+    { title: "Zero To Production in Rust (Book)", url: "https://www.zero2prod.com/", type: "book" },
+    { title: "hey \u2014 HTTP load tester", url: "https://github.com/rakyll/hey", type: "tool" },
+    { title: "tracing crate documentation", url: "https://docs.rs/tracing/latest/tracing/", type: "official" }
   ],
 
-  aiCode: `
-<pre><code class="language-rust">// AI-generated middleware pattern for Axum
-use axum::{extract::Request, middleware::Next, response::Response};
-use std::time::Instant;
-
-async fn timing_middleware(req: Request, next: Next) -> Response {
-    let start = Instant::now();
-    let method = req.method().clone();
-    let uri = req.uri().clone();
-    let response = next.run(req).await;
-    let elapsed = start.elapsed();
-    println!("{} {} → {} ({:.2}ms)",
-        method, uri, response.status(), elapsed.as_millis());
-    response
-}
-</code></pre>
-<div class="info-box note">
-  <strong>AI Code Analysis:</strong> This is a Tower middleware in Axum.
-  <ol>
-    <li>Why does the middleware take ownership of Request (not &amp;Request)?</li>
-    <li>What does next.run(req) do — what's the Tower "service" abstraction here?</li>
-    <li>How would you add this middleware to the entire app router? To only specific routes?</li>
-    <li>The elapsed time is calculated AFTER response is generated — what does this measure?</li>
-  </ol>
-</div>
-  `,
-
   exercises: [
-    {
-      title: "Add Input Validation",
-      description: "Add validation to the create_user handler: email must contain '@', name must be 2-50 characters. Return StatusCode::UNPROCESSABLE_ENTITY with a JSON error body { \"error\": \"...\" } if validation fails.",
-      hint: "Use the validator crate, or implement manually. For the response body, return (StatusCode::UNPROCESSABLE_ENTITY, Json(serde_json::json!({\"error\": \"...\"})))."
-    },
-    {
-      title: "Add Persistent Storage",
-      description: "Replace the in-memory HashMap with SQLite using sqlx. Users should persist across server restarts. Add a `/health` endpoint that checks DB connectivity.",
-      hint: "Use sqlx with the sqlite feature. DATABASE_URL=sqlite:users.db cargo run"
-    }
+    { title: "Add list with pagination", description: "Add a GET /models endpoint that returns a paginated list. Accept query params ?skip=0&limit=20. Return { items: [...], total: N, skip: S, limit: L }.", hint: "Use axum::extract::Query to parse query params into a PaginationParams struct with skip and limit fields." },
+    { title: "Add basic auth middleware", description: "Add an API key middleware using Tower's ServiceBuilder. Read X-Api-Key header. Return 401 if missing or incorrect. Apply only to write endpoints (POST, PUT, DELETE).", hint: "Use tower::ServiceBuilder::layer with a custom AsyncPredicate or use axum::middleware::from_fn for a simpler approach." },
+    { title: "Benchmark with hey", description: "Install hey (go install github.com/rakyll/hey@latest), run `hey -n 100000 -c 100 http://localhost:3000/models` and record: avg latency, p99, and req/s. Compare with FastAPI on the same machine.", hint: "Start the Axum server with `cargo run --release` for realistic numbers. FastAPI baseline: `uvicorn main:app --workers 1`." }
   ],
 
   quiz: [
-    {
-      question: "In Axum, what does `State(state): State<AppState>` in a handler signature do?",
-      options: [
-        "It creates a new AppState for each request",
-        "It extracts the shared application state from the request extensions — Axum injects it from the Router",
-        "It locks the state exclusively for the duration of the handler",
-        "It copies the entire AppState by value on each request"
-      ],
-      answer: 1,
-      explanation: "Axum's State extractor retrieves application-level shared state that was registered with .with_state(). Since AppState derives Clone, Axum can cheaply clone the outer struct (which contains Arc<T> inside). The actual data is shared via Arc — not copied."
-    }
+    { question: "What is the purpose of `Arc<RwLock<T>>` in an Axum application?", options: ["It provides database connection pooling", "It enables safe shared mutable state across concurrent async handlers \u2014 Arc for multi-owner, RwLock for reader-writer lock semantics", "It speeds up JSON serialization", "It handles HTTP routing"], answer: 1, explanation: "Axum handlers run concurrently on Tokio's thread pool. Arc ensures the state is reference-counted across handler clones. RwLock allows multiple concurrent readers or one exclusive writer \u2014 appropriate for API state." },
+    { question: "Why must Axum extractors be ordered with State last among common extractors?", options: ["State is slowest to extract", "Axum's extractor system consumes the request body once \u2014 body extractors like Json must come after path/state extractors", "State is optional", "It's a Rust lifetime requirement"], answer: 1, explanation: "JSON body extraction consumes the request body. If Json is not the last extractor, the body is already consumed when other extractors try to read it. State and Path don't consume the body, so they can come in any order relative to each other." }
   ]
 };

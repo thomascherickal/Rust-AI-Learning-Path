@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════
-// DAY 3 — Rust Structs, Enums & Pattern Matching
-// Date: Wednesday, June 10, 2026 | Phase 1, Week 1
+// DAY 3 — Restructured Lesson
+// Phase 1, Week 1
 // ═══════════════════════════════════════════════════════════════
 
 export default {
@@ -8,7 +8,7 @@ export default {
   date: "2026-06-10",
   phase: 1,
   week: 1,
-  weekday: "Wednesday",
+  weekday: "Tuesday",
   type: "lesson",
   title: "Rust Structs, Enums & Pattern Matching",
   shortTitle: "Structs & Enums",

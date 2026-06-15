@@ -1,281 +1,163 @@
+// ═══════════════════════════════════════════════════════════════
+// DAY 24 — PROJECT 10: Deep Learning in Rust with Burn
+// Phase 2, Week 5 | Wednesday | 4 hours
+// ═══════════════════════════════════════════════════════════════
+
 export default {
-  day: 24,
-  date: "2026-07-09",
-  phase: 2,
-  week: 5,
-  weekday: "Thursday",
+  day: 24, phase: 2, week: 5,
+  weekday: "Wednesday",
   type: "project",
-  title: "PROJECT 10: Fine-tune BERT for Text Classification",
-  shortTitle: "BERT Fine-tuning",
-  description: "Fine-tune a pre-trained BERT model for sentiment analysis using Hugging Face Transformers — the most important skill in modern NLP.",
-  topics: ["bert", "hugging-face", "transformers", "fine-tuning", "nlp", "text-classification", "tokenizer"],
-  estimatedTime: "5 hours",
+  title: "PROJECT 10: Deep Learning in Rust with Burn",
+  shortTitle: "Burn Deep Learning",
+  description: "Build and train a neural network entirely in Rust using the Burn framework \u2014 define model architecture, configure backends, write a training loop, and serialize weights.",
+  topics: ["burn", "deep-learning-rust", "wgpu", "tensors-burn", "model-training", "model-serialization"],
+  estimatedTime: "4 hours",
   difficulty: "advanced",
-  techPills: ["pytorch", "python", "ai"],
+  techPills: ["rust"],
 
   objectives: [
-    "Load and understand pre-trained BERT from Hugging Face",
-    "Build a fine-tuning dataset with AutoTokenizer",
-    "Add a classification head and fine-tune with AdamW + linear warmup",
-    "Achieve >93% accuracy on SST-2 sentiment classification",
-    "Evaluate with full metrics: accuracy, F1, confusion matrix",
-    "Export the model to ONNX for production deployment"
+    "Configure Burn backends: NdArray (CPU), WGPU (GPU without CUDA), and LibTorch",
+    "Define neural network architectures using Burn's Module derive macro",
+    "Implement the forward pass and connect loss functions and optimizers",
+    "Write a training loop using Burn's Learner API",
+    "Serialize trained model weights with Burn's record system",
+    "Evaluate model accuracy and compare performance with PyTorch equivalents"
   ],
 
-  theory: `
-<h3>The Fine-Tuning Paradigm</h3>
-<p>BERT was pre-trained on 3.3B words with masked language modeling. Fine-tuning adapts its weights to your task in 2-5 epochs — vs training from scratch which needs millions of examples.</p>
+  theory: `<h3>Why Burn? Rust Deep Learning Without Compromise</h3>
+<p>Burn is a deep learning framework written entirely in Rust. Unlike bindings to LibTorch, Burn compiles to native Rust — enabling static binaries, compile-time model safety, and cross-platform GPU via WGPU (WebGPU/Vulkan/Metal/DX12). No Python runtime required in production.</p>
 
-<pre><code class="language-python">import torch
-import torch.nn as nn
-from transformers import (
-    AutoTokenizer, AutoModelForSequenceClassification,
-    get_linear_schedule_with_warmup
-)
-from torch.utils.data import Dataset, DataLoader
-from datasets import load_dataset  # pip install datasets
-import numpy as np
-from sklearn.metrics import accuracy_score, f1_score, classification_report
+<h3>Cargo.toml Setup</h3>
+<pre><code class="language-toml">[dependencies]
+burn = { version = "0.13", features = ["train", "wgpu", "ndarray"] }
+burn-ndarray = "0.13"
+burn-wgpu    = "0.13"
+burn-train   = "0.13"
+serde        = { version = "1", features = ["derive"] }
+anyhow       = "1"</code></pre>
 
-# ─── SETUP ────────────────────────────────────────────────────
-MODEL_NAME = "bert-base-uncased"     # 110M params
-# Alternatives: "distilbert-base-uncased" (66M, 60% faster)
-#               "roberta-base" (125M, better performance)
-#               "microsoft/deberta-v3-small" (SOTA for small models)
+<h3>Model Architecture with Module Derive</h3>
+<pre><code class="language-rust">use burn::prelude::*;
+use burn::nn::{Linear, LinearConfig, Relu, BatchNorm, BatchNormConfig, Dropout, DropoutConfig};
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-print(f"Using {device}")
+#[derive(Module, Debug)]
+pub struct MlpModel&lt;B: Backend&gt; {
+    linear1: Linear&lt;B&gt;,
+    bn1:     BatchNorm&lt;B, 1&gt;,
+    relu:    Relu,
+    dropout: Dropout,
+    linear2: Linear&lt;B&gt;,
+    linear3: Linear&lt;B&gt;,
+}
 
-# ─── DATA ─────────────────────────────────────────────────────
-# SST-2: Stanford Sentiment Treebank (positive/negative)
-raw = load_dataset("glue", "sst2")
-print(f"Train: {len(raw['train'])}, Val: {len(raw['validation'])}")
-
-tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
-
-# Quick check: what does tokenization look like?
-sample = tokenizer("The movie was absolutely fantastic!", truncation=True, max_length=128)
-print(sample.keys())     # input_ids, attention_mask, token_type_ids
-print(tokenizer.decode(sample["input_ids"]))
-# [CLS] the movie was absolutely fantastic ! [SEP]
-</code></pre>
-
-<pre><code class="language-python">class SentimentDataset(Dataset):
-    def __init__(self, split, tokenizer, max_length: int = 128):
-        self.data = raw[split]
-        self.tok = tokenizer
-        self.max_len = max_length
-
-    def __len__(self): return len(self.data)
-
-    def __getitem__(self, idx: int) -> dict:
-        item = self.data[idx]
-        encoded = self.tok(
-            item["sentence"],
-            max_length=self.max_len,
-            padding="max_length",
-            truncation=True,
-            return_tensors="pt",
-        )
-        return {
-            "input_ids":      encoded["input_ids"].squeeze(),
-            "attention_mask": encoded["attention_mask"].squeeze(),
-            "labels": torch.tensor(item["label"], dtype=torch.long),
+impl&lt;B: Backend&gt; MlpModel&lt;B&gt; {
+    pub fn new(device: &amp;B::Device) -&gt; Self {
+        Self {
+            linear1: LinearConfig::new(784, 256).init(device),
+            bn1:     BatchNormConfig::new(256).init(device),
+            relu:    Relu::new(),
+            dropout: DropoutConfig::new(0.3).init(),
+            linear2: LinearConfig::new(256, 128).init(device),
+            linear3: LinearConfig::new(128, 10).init(device),
         }
+    }
 
-train_ds = SentimentDataset("train",      tokenizer)
-val_ds   = SentimentDataset("validation", tokenizer)
+    pub fn forward(&amp;self, x: Tensor&lt;B, 2&gt;) -&gt; Tensor&lt;B, 2&gt; {
+        let x = self.linear1.forward(x);
+        let x = self.bn1.forward(x);
+        let x = self.relu.forward(x);
+        let x = self.dropout.forward(x);
+        let x = self.linear2.forward(x);
+        let x = self.relu.forward(x);
+        self.linear3.forward(x)
+    }
+}</code></pre>
 
-BATCH = 32
-train_loader = DataLoader(train_ds, batch_size=BATCH, shuffle=True, num_workers=2)
-val_loader   = DataLoader(val_ds,   batch_size=BATCH, shuffle=False, num_workers=2)
-</code></pre>
+<h3>Training with Burn's Learner API</h3>
+<pre><code class="language-rust">use burn::optim::AdamConfig;
+use burn::train::{LearnerBuilder, ClassificationOutput};
+use burn::train::metric::{AccuracyMetric, LossMetric};
 
-<pre><code class="language-python"># ─── MODEL ────────────────────────────────────────────────────
-# AutoModelForSequenceClassification adds a classification head on top of BERT
-model = AutoModelForSequenceClassification.from_pretrained(
-    MODEL_NAME,
-    num_labels=2,
-    hidden_dropout_prob=0.1,
-    attention_probs_dropout_prob=0.1,
-).to(device)
+#[derive(Module, Debug)]
+pub struct MnistClassifier&lt;B: Backend&gt; { model: MlpModel&lt;B&gt; }
 
-# Differential learning rates — lower LR for BERT, higher for classifier head
-optimizer = torch.optim.AdamW([
-    {"params": model.bert.parameters(), "lr": 2e-5},           # BERT layers
-    {"params": model.classifier.parameters(), "lr": 1e-4},     # New head
-], eps=1e-8, weight_decay=0.01)
+impl&lt;B: Backend&gt; TrainStep&lt;MnistBatch&lt;B&gt;, ClassificationOutput&lt;B&gt;&gt; for MnistClassifier&lt;B&gt; {
+    fn step(&amp;self, batch: MnistBatch&lt;B&gt;) -&gt; TrainOutput&lt;ClassificationOutput&lt;B&gt;&gt; {
+        let output = self.model.forward(batch.images);
+        let output = ClassificationOutput::new(
+            cross_entropy_with_logits_loss(output.clone(), batch.targets.clone()),
+            output, batch.targets,
+        );
+        TrainOutput::new(self, output.loss.backward(), output)
+    }
+}
 
-EPOCHS = 4
-total_steps = len(train_loader) * EPOCHS
-warmup_steps = total_steps // 10  # 10% warmup
+fn train&lt;B: AutodiffBackend&gt;(device: B::Device) {
+    let model = MnistClassifier { model: MlpModel::new(&amp;device) };
+    let optimizer = AdamConfig::new().with_weight_decay(Some(1e-4)).init();
 
-# Linear warmup + linear decay — standard for BERT fine-tuning
-scheduler = get_linear_schedule_with_warmup(
-    optimizer, num_warmup_steps=warmup_steps, num_training_steps=total_steps
-)
+    let learner = LearnerBuilder::new("./artefacts")
+        .metric_train_numeric(AccuracyMetric::new())
+        .metric_valid_numeric(AccuracyMetric::new())
+        .metric_train_numeric(LossMetric::new())
+        .with_file_checkpointer(1)
+        .num_epochs(10)
+        .build(model, optimizer, 1e-3);
 
-# ─── TRAINING ─────────────────────────────────────────────────
-def train_epoch(model, loader):
-    model.train()
-    total_loss, all_preds, all_labels = 0., [], []
-    for batch in loader:
-        input_ids      = batch["input_ids"].to(device)
-        attention_mask = batch["attention_mask"].to(device)
-        labels         = batch["labels"].to(device)
+    let trained = learner.fit(train_ds, valid_ds);
+    trained.model.save_file("mnist_model", &amp;CompactRecorder::new()).unwrap();
+}</code></pre>
 
-        optimizer.zero_grad(set_to_none=True)
-        outputs = model(input_ids=input_ids, attention_mask=attention_mask, labels=labels)
-        loss = outputs.loss  # Cross-entropy built into the model!
-        loss.backward()
-        nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-        optimizer.step()
-        scheduler.step()
+<h3>Backend Selection — CPU vs GPU</h3>
+<pre><code class="language-rust">use burn_ndarray::NdArray;      // Pure Rust CPU
+use burn_wgpu::Wgpu;            // GPU via WGPU (no CUDA required)
 
-        total_loss += loss.item()
-        all_preds.extend(outputs.logits.argmax(-1).cpu().numpy())
-        all_labels.extend(labels.cpu().numpy())
+// Development: CPU with NdArray
+type DevBackend = NdArray&lt;f32&gt;;
+train::&lt;burn::backend::Autodiff&lt;DevBackend&gt;&gt;(Default::default());
 
-    return total_loss / len(loader), accuracy_score(all_labels, all_preds)
+// Production: GPU with WGPU (Vulkan/Metal/DX12/WebGPU)
+type ProdBackend = Wgpu&lt;f32, i32&gt;;
+train::&lt;burn::backend::Autodiff&lt;ProdBackend&gt;&gt;(Default::default());</code></pre>
 
-@torch.no_grad()
-def evaluate(model, loader):
-    model.eval()
-    all_preds, all_labels = [], []
-    for batch in loader:
-        input_ids      = batch["input_ids"].to(device)
-        attention_mask = batch["attention_mask"].to(device)
-        outputs = model(input_ids=input_ids, attention_mask=attention_mask)
-        all_preds.extend(outputs.logits.argmax(-1).cpu().numpy())
-        all_labels.extend(batch["labels"].numpy())
-    acc = accuracy_score(all_labels, all_preds)
-    f1  = f1_score(all_labels, all_preds, average="weighted")
-    return acc, f1
-
-best_val_acc = 0.0
-for epoch in range(1, EPOCHS + 1):
-    train_loss, train_acc = train_epoch(model, train_loader)
-    val_acc, val_f1 = evaluate(model, val_loader)
-    print(f"Epoch {epoch}: loss={train_loss:.4f} train_acc={train_acc:.4f} val_acc={val_acc:.4f} f1={val_f1:.4f}")
-    if val_acc > best_val_acc:
-        best_val_acc = val_acc
-        model.save_pretrained("best_bert_sst2")
-        tokenizer.save_pretrained("best_bert_sst2")
-
-print(f"\\nBest val accuracy: {best_val_acc:.4f}")  # Target: > 93%
-print(classification_report(all_labels, all_preds, target_names=["Negative", "Positive"]))
-
-# ─── INFERENCE ────────────────────────────────────────────────
-from transformers import pipeline
-classifier = pipeline("text-classification", model="best_bert_sst2", device=0 if torch.cuda.is_available() else -1)
-print(classifier("This film was an absolute masterpiece!"))
-print(classifier("Boring, predictable, and way too long."))
-</code></pre>
-  `,
+<div class="info-box tip">💡 <strong>Zero Python Dependency:</strong> A trained Burn model can be compiled into a single statically-linked binary with all weights embedded, deployable to any Linux/macOS/Windows system without Python, CUDA drivers, or any runtime installation.</div>`,,
 
   project: {
-    icon: "🤗",
+    icon: "\ud83d\udd25",
     num: 10,
-    title: "Fine-tune BERT for Text Classification",
-    requirements: [
-      "Hugging Face AutoTokenizer + AutoModelForSequenceClassification",
-      "Custom PyTorch Dataset wrapping Hugging Face datasets",
-      "Differential learning rates (BERT layers vs classifier head)",
-      "Linear warmup + decay schedule",
-      "Val accuracy > 93% on SST-2"
-    ],
-    deliverables: [
-      "Working fine-tuning script achieving >93% val accuracy",
-      "Saved model in HuggingFace format (best_bert_sst2/)",
-      "Classification report (precision, recall, F1)",
-      "Quick inference demo with pipeline API",
-      "Notes: what is the effect of dropout and learning rate?"
-    ],
-    steps: [
-      "pip install transformers datasets accelerate scikit-learn",
-      "Load SST-2 with datasets library",
-      "Build SentimentDataset using AutoTokenizer",
-      "Load AutoModelForSequenceClassification with num_labels=2",
-      "Set up AdamW with differential LRs + warmup scheduler",
-      "Write train_epoch() and evaluate() functions",
-      "Train for 4 epochs — monitor val accuracy each epoch",
-      "Save best model and run inference with pipeline()"
-    ]
-  },
+    title: "Deep Learning in Rust with Burn",
+    requirements: ["MlpModel struct with at least 3 layers using Module derive",
+        "Training loop using Burn's Learner API with accuracy and loss metrics",
+        "WGPU or NdArray backend configured and running",
+        "Model saved with CompactRecorder and loaded successfully"],
+    deliverables: ["Cargo project compiling with `cargo build --release`",
+        "Training output showing loss and accuracy per epoch",
+        "Saved model file (model.bin or model.mpk)",
+        "Test accuracy >= 96% on MNIST validation set"],
+    steps: ["cargo new burn-mnist && add Burn dependencies to Cargo.toml",
+        "Implement the MlpModel struct with Module derive",
+        "Create MnistBatch struct and data loaders",
+        "Implement TrainStep and ValidStep for MnistClassifier",
+        "Configure LearnerBuilder with metrics and checkpointing",
+        "Run training for 10 epochs and monitor accuracy curve",
+        "Save the trained model and verify load round-trip"]
+  }
 
   resources: [
-    { title: "Hugging Face Transformers Docs", url: "https://huggingface.co/docs/transformers/", type: "official" },
-    { title: "BERT Paper (Devlin et al., 2018)", url: "https://arxiv.org/abs/1810.04805", type: "article" },
-    { title: "HF Fine-tuning Tutorial", url: "https://huggingface.co/docs/transformers/training", type: "official" },
-    { title: "Hugging Face datasets Library", url: "https://huggingface.co/docs/datasets/", type: "official" },
-    { title: "GLUE Benchmark", url: "https://gluebenchmark.com/", type: "tool" },
-    { title: "The Illustrated BERT", url: "http://jalammar.github.io/illustrated-bert/", type: "article" }
+    { title: "Burn Framework Official Website", url: "https://burn.dev/", type: "official" },
+    { title: "Burn GitHub Repository", url: "https://github.com/tracel-ai/burn", type: "official" },
+    { title: "Burn Book (Official Guide)", url: "https://burn.dev/book/", type: "official" },
+    { title: "Burn WGPU Backend Docs", url: "https://docs.rs/burn-wgpu/latest/burn_wgpu/", type: "official" },
+    { title: "burn-train Learner API", url: "https://docs.rs/burn-train/latest/burn_train/", type: "official" }
   ],
 
-  aiCode: `
-<pre><code class="language-python"># AI-generated: Layer-wise Learning Rate Decay (LLRD)
-# Used by many top NLP teams for better BERT fine-tuning
-
-def get_llrd_optimizer(model, base_lr=2e-5, decay=0.9):
-    """
-    Apply exponentially decaying LRs per BERT layer.
-    Top layers (classifier) get base_lr.
-    Lower layers get base_lr * decay^layer_distance.
-    """
-    no_decay = ["bias", "LayerNorm.weight"]
-    layers = [model.bert.embeddings] + list(model.bert.encoder.layer)
-    layers.reverse()  # Start from top (closest to output)
-
-    optimizer_groups = []
-    for i, layer in enumerate(layers):
-        lr = base_lr * (decay ** i)
-        optimizer_groups += [
-            {"params": [p for n, p in layer.named_parameters()
-                        if not any(nd in n for nd in no_decay)],
-             "weight_decay": 0.01, "lr": lr},
-            {"params": [p for n, p in layer.named_parameters()
-                        if any(nd in n for nd in no_decay)],
-             "weight_decay": 0.0, "lr": lr},
-        ]
-    # Add classifier head at full LR
-    optimizer_groups += [{"params": model.classifier.parameters(), "lr": base_lr * 10}]
-    return torch.optim.AdamW(optimizer_groups)
-</code></pre>
-<div class="info-box note">
-  <strong>AI Code Analysis — LLRD:</strong>
-  <ol>
-    <li>Why are bias and LayerNorm excluded from weight decay? What is weight decay trying to prevent?</li>
-    <li>The layers list is reversed — what is the reasoning? (Think: which layers are "closer to input"?)</li>
-    <li>The classifier gets base_lr * 10 — why much higher? What happens if you use the same LR as BERT?</li>
-    <li>With decay=0.9 and 12 BERT layers, what is the LR ratio between layer 1 and layer 12?</li>
-  </ol>
-</div>
-  `,
-
   exercises: [
-    {
-      title: "Try DistilBERT vs BERT-base",
-      description: "Replace bert-base-uncased with distilbert-base-uncased. Train both for the same number of epochs. Compare: final accuracy, training time, model size (model.num_parameters()), and inference latency (time 100 predictions).",
-      hint: "DistilBERT has 66M params (vs 110M). It's ~60% faster. Expect accuracy to drop by ~1-2% on SST-2."
-    },
-    {
-      title: "Custom BERT for Your Domain",
-      description: "Fine-tune BERT on a domain-specific classification task of your choice (movie reviews, product reviews, news categories). Use the Hugging Face datasets Hub to find a suitable dataset. Document what preprocessing was needed.",
-      hint: "Try: imdb (binary), ag_news (4-class), yelp_review_full (5-class). Adjust num_labels accordingly."
-    }
+    { title: "Add convolutional layers", description: "Modify MlpModel to use Conv2d layers for the first two layers instead of Linear (suitable for 28x28 MNIST images). Configure Conv2dConfig with appropriate kernel sizes and use AdaptiveAvgPool2d before the final linear layer.", hint: "Use burn::nn::conv::{Conv2d, Conv2dConfig}. Input shape becomes [batch, 1, 28, 28]." },
+    { title: "Weight serialization round-trip", description: "Save a trained model with CompactRecorder, then load it back into a fresh MlpModel instance. Verify that the loaded model produces identical outputs as the saved model for 5 random inputs.", hint: "Use model.save_file('path', &CompactRecorder::new()) and load_file for the round-trip." }
   ],
 
   quiz: [
-    {
-      question: "Why do we use get_linear_schedule_with_warmup rather than a standard cosine scheduler for BERT fine-tuning?",
-      options: [
-        "Cosine schedulers don't work with AdamW",
-        "BERT fine-tuning is very sensitive to early large updates — warmup slowly increases LR so the pre-trained weights aren't disrupted in the first steps",
-        "Linear schedule converges faster than cosine",
-        "It's just a convention — both work equally well"
-      ],
-      answer: 1,
-      explanation: "Pre-trained BERT weights encode valuable knowledge. Early large gradient updates (at the default LR) can corrupt these weights — 'catastrophic forgetting'. Warmup starts with a near-zero LR, allowing the model to first adapt the classification head, then gradually fine-tune the BERT layers. The original BERT paper recommends warmup for 6-10% of total steps."
-    }
+    { question: "What makes Burn's WGPU backend unique compared to CUDA-based backends?", options: ["It is slower", "WGPU compiles GPU shaders to Vulkan, Metal, DX12, or WebGPU \u2014 enabling GPU acceleration on any modern GPU without installing CUDA or proprietary drivers", "It only works on Linux", "It requires PyTorch to be installed"], answer: 1, explanation: "WGPU is a safe, cross-platform graphics API. Burn's WGPU backend enables GPU-accelerated training on consumer GPUs (AMD, Intel, Apple Silicon) that don't support CUDA \u2014 democratizing GPU ML in Rust." },
+    { question: "What does the `#[derive(Module)]` macro do in Burn?", options: ["It compiles the struct to WASM", "It automatically generates Module trait implementations for parameter discovery, device transfer, gradient tracking, and serialization", "It creates a REST API for the model", "It validates the model architecture"], answer: 1, explanation: "The Module derive macro instruments the struct so Burn can automatically find all trainable Tensor fields, move them between devices, apply gradient operations, and serialize/deserialize them without manual boilerplate." }
   ]
 };

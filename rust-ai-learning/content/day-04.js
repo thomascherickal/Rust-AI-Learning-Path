@@ -1,387 +1,184 @@
 // ═══════════════════════════════════════════════════════════════
-// DAY 4 — PROJECT 2: CLI Todo App in Rust
-// Date: Thursday, June 11, 2026 | Phase 1, Week 1
+// DAY 4 — PROJECT 2: CLI Data Analysis Tool with Rust + Polars
+// Phase 1, Week 1 | Wednesday | 4 hours
 // ═══════════════════════════════════════════════════════════════
 
 export default {
-  day: 4,
-  date: "2026-06-11",
-  phase: 1,
-  week: 1,
-  weekday: "Thursday",
+  day: 4, phase: 1, week: 1,
+  weekday: "Wednesday",
   type: "project",
-  title: "PROJECT 2: CLI Todo App in Rust",
-  shortTitle: "CLI Todo App",
-  description: "Build a full-featured command-line Todo application with persistent JSON storage, using clap for argument parsing and serde for serialization.",
-  topics: ["clap", "serde", "json", "file-io", "cli", "structs", "enums"],
+  title: "PROJECT 2: CLI Data Analysis Tool with Rust + Polars",
+  shortTitle: "Polars CLI Project",
+  description: "Build a blazing-fast data exploration CLI using Polars LazyFrames, Clap argument parsing, and Serde JSON output \u2014 processing million-row datasets in milliseconds.",
+  topics: ["polars-rust", "clap", "serde", "lazy-frames", "csv-parquet", "groupby", "aggregation"],
   estimatedTime: "4 hours",
   difficulty: "beginner",
-  techPills: ["rust"],
+  techPills: ["rust", "polars"],
 
   objectives: [
-    "Use clap 4.x to parse command-line arguments with subcommands",
-    "Serialize and deserialize data with serde_json",
-    "Read from and write to files using std::fs",
-    "Design a clean data model with structs and enums",
-    "Handle errors properly with anyhow for user-friendly messages",
-    "Structure a Rust project with multiple modules"
+    "Integrate Polars as a Rust dependency and read CSV/Parquet files into LazyFrames",
+    "Build a multi-subcommand CLI with Clap 4.x derive macros (info, query, stats, group)",
+    "Execute filter, select, group_by, and aggregation queries using Polars LazyFrame API",
+    "Serialize query results to pretty-printed JSON using serde_json",
+    "Handle file-not-found and schema-mismatch errors with anyhow context propagation",
+    "Add colored terminal output and compile to a release binary"
   ],
 
-  theory: `
-<h3>Project Overview</h3>
-<p>We're building a CLI Todo app that you'll actually use during this course. It persists todos in a JSON file and supports full CRUD operations via subcommands.</p>
+  theory: `<h3>Project Overview — polars-cli</h3>
+<p>We build <code>polars-cli</code>: a data analyst's Swiss army knife in Rust. Unlike Python Pandas, Polars uses lazy evaluation and Apache Arrow memory — queries execute as optimised query plans reducing unnecessary computation.</p>
 
-<pre><code class="language-bash">$ todo add "Learn Rust ownership" --priority high --tag rust
-✅ Added task #1: Learn Rust ownership
+<pre><code class="language-bash">$ polars-cli info data.csv
+Shape: (1_000_000, 8) | Size: 42.3 MB | Columns: id, name, score, category...
 
-$ todo list
-ID  Status  Priority  Title                         Tags
-─────────────────────────────────────────────────────────
-1   ○ Todo  🔴 High   Learn Rust ownership          [rust]
+$ polars-cli query data.csv --filter "score &gt; 90" --select id,name,score --limit 10
+$ polars-cli stats data.csv --col score
+$ polars-cli group data.csv --by category --agg "mean(score)"</code></pre>
 
-$ todo done 1
-✅ Completed task #1
-
-$ todo remove 1
-🗑️  Removed task #1</code></pre>
-
-<h3>Project Setup</h3>
-<pre><code class="language-bash">cargo new todo-cli
-cd todo-cli
-
-# Add dependencies to Cargo.toml
-cat &gt;&gt; Cargo.toml &lt;&lt; 'EOF'
-[dependencies]
+<h3>Cargo.toml Dependencies</h3>
+<pre><code class="language-toml">[dependencies]
+polars = { version = "0.43", features = ["lazy", "csv", "parquet", "json", "strings"] }
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 anyhow = "1"
-chrono = { version = "0.4", features = ["serde"] }
-colored = "2"
-EOF
+colored = "2"</code></pre>
 
-cargo build  # Download and compile dependencies</code></pre>
-
-<h3>Data Model (src/models.rs)</h3>
-<pre><code class="language-rust">use serde::{Deserialize, Serialize};
-use chrono::{DateTime, Utc};
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub enum Priority { Low, Medium, High }
-
-impl Priority {
-    pub fn display(&self) -> &str {
-        match self {
-            Priority::Low    => "🟢 Low",
-            Priority::Medium => "🟡 Med",
-            Priority::High   => "🔴 High",
-        }
-    }
-}
-
-impl std::str::FromStr for Priority {
-    type Err = anyhow::Error;
-    fn from_str(s: &str) -> Result&lt;Self, Self::Err&gt; {
-        match s.to_lowercase().as_str() {
-            "low"    => Ok(Priority::Low),
-            "medium" | "med" => Ok(Priority::Medium),
-            "high"   => Ok(Priority::High),
-            _ => Err(anyhow::anyhow!("Invalid priority: {}", s)),
-        }
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Todo {
-    pub id: u32,
-    pub title: String,
-    pub completed: bool,
-    pub priority: Priority,
-    pub tags: Vec&lt;String&gt;,
-    pub created_at: DateTime&lt;Utc&gt;,
-}
-
-impl Todo {
-    pub fn new(id: u32, title: String, priority: Priority, tags: Vec&lt;String&gt;) -> Self {
-        Todo {
-            id, title, completed: false,
-            priority, tags,
-            created_at: Utc::now(),
-        }
-    }
-}
-
-#[derive(Debug, Serialize, Deserialize, Default)]
-pub struct TodoStore {
-    pub todos: Vec&lt;Todo&gt;,
-    pub next_id: u32,
-}
-
-impl TodoStore {
-    pub fn add(&mut self, title: String, priority: Priority, tags: Vec&lt;String&gt;) -> u32 {
-        self.next_id += 1;
-        let todo = Todo::new(self.next_id, title, priority, tags);
-        self.todos.push(todo);
-        self.next_id
-    }
-
-    pub fn complete(&mut self, id: u32) -> bool {
-        if let Some(todo) = self.todos.iter_mut().find(|t| t.id == id) {
-            todo.completed = true;
-            true
-        } else { false }
-    }
-
-    pub fn remove(&mut self, id: u32) -> bool {
-        let before = self.todos.len();
-        self.todos.retain(|t| t.id != id);
-        self.todos.len() != before
-    }
-
-    pub fn active(&self) -> impl Iterator&lt;Item = &Todo&gt; {
-        self.todos.iter().filter(|t| !t.completed)
-    }
-}</code></pre>
-
-<h3>CLI Commands (src/main.rs)</h3>
+<h3>CLI Structure with Clap Derive Macros</h3>
 <pre><code class="language-rust">use clap::{Parser, Subcommand};
-use anyhow::{Context, Result};
-use std::path::PathBuf;
-use colored::Colorize;
-mod models;
-use models::{Priority, TodoStore};
 
 #[derive(Parser)]
-#[command(name = "todo", about = "🦀 Rust CLI Todo App", version)]
+#[command(name = "polars-cli", about = "🦀 Fast data analysis powered by Polars")]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
-
-    #[arg(short, long, default_value = "todos.json")]
-    file: PathBuf,
 }
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Add a new todo
-    Add {
-        title: String,
-        #[arg(short, long, default_value = "medium")]
-        priority: Priority,
-        #[arg(short, long, num_args = 0..)]
-        tag: Vec&lt;String&gt;,
+    /// Show file info (shape, schema, sample rows)
+    Info { file: String },
+    /// Query with filter and column selection
+    Query {
+        file: String,
+        #[arg(short, long)] filter: Option&lt;String&gt;,
+        #[arg(short, long)] select: Option&lt;String&gt;,
+        #[arg(short, long, default_value_t = 20)] limit: usize,
+        #[arg(short, long)] output: Option&lt;String&gt;,
     },
-    /// List all todos (or only active ones)
-    List {
-        #[arg(short, long)]
-        all: bool,
+    /// Descriptive statistics for a numeric column
+    Stats { file: String, #[arg(short, long)] col: String },
+    /// Group-by aggregation
+    Group {
+        file: String,
+        #[arg(short, long)] by: String,
+        #[arg(short, long)] agg: String,
     },
-    /// Mark a todo as complete
-    Done { id: u32 },
-    /// Remove a todo by ID
-    Remove { id: u32 },
-    /// Clear all completed todos
-    Clean,
-}
+}</code></pre>
 
-fn load_store(path: &PathBuf) -> Result&lt;TodoStore&gt; {
-    if path.exists() {
-        let contents = std::fs::read_to_string(path)
-            .with_context(|| format!("Failed to read {:?}", path))?;
-        serde_json::from_str(&contents)
-            .with_context(|| "Failed to parse todos.json")
+<h3>Polars LazyFrame Query Engine</h3>
+<pre><code class="language-rust">use polars::prelude::*;
+use anyhow::Result;
+
+fn read_file(path: &amp;str) -&gt; Result&lt;LazyFrame&gt; {
+    if path.ends_with(".csv") {
+        Ok(LazyCsvReader::new(path).finish()?)
+    } else if path.ends_with(".parquet") {
+        Ok(LazyFrame::scan_parquet(path, Default::default())?)
     } else {
-        Ok(TodoStore::default())
+        anyhow::bail!("Unsupported format. Use .csv or .parquet")
     }
 }
 
-fn save_store(store: &TodoStore, path: &PathBuf) -> Result&lt;()&gt; {
-    let json = serde_json::to_string_pretty(store)?;
-    std::fs::write(path, json)
-        .with_context(|| format!("Failed to write {:?}", path))?;
+fn run_info(file: &amp;str) -&gt; Result&lt;()&gt; {
+    let df = read_file(file)?.limit(5).collect()?;
+    println!("Shape: {:?}", df.shape());
+    println!("Schema: {:?}", df.schema());
+    println!("{}", df);
     Ok(())
 }
 
-fn main() -> Result&lt;()&gt; {
-    let cli = Cli::parse();
-    let mut store = load_store(&cli.file)?;
+fn run_query(file: &amp;str, filter: Option&lt;&amp;str&gt;, cols: &amp;[&amp;str], limit: usize,
+             output: Option&lt;&amp;str&gt;) -&gt; Result&lt;DataFrame&gt; {
+    let mut lf = read_file(file)?;
 
-    match cli.command {
-        Commands::Add { title, priority, tag } => {
-            let id = store.add(title.clone(), priority, tag);
-            println!("{} Added task #{}: {}", "✅".green(), id, title.bold());
-        }
-        Commands::List { all } => {
-            let todos: Vec&lt;_&gt; = if all {
-                store.todos.iter().collect()
-            } else {
-                store.active().collect()
-            };
-            if todos.is_empty() {
-                println!("{}", "No todos found!".dimmed());
-            } else {
-                println!("{:&lt;3}  {:&lt;6}  {:&lt;8}  {}", "ID", "Status", "Priority", "Title");
-                println!("{}", "─".repeat(55));
-                for t in todos {
-                    let status = if t.completed { "✅ Done".green() } else { "○ Todo".normal() };
-                    println!("{:&lt;3}  {:&lt;6}  {:&lt;8}  {}", t.id, status, t.priority.display(), t.title);
-                }
-            }
-        }
-        Commands::Done { id } => {
-            if store.complete(id) {
-                println!("{} Completed task #{}", "✅".green(), id);
-            } else {
-                eprintln!("{} Task #{} not found", "❌".red(), id);
-            }
-        }
-        Commands::Remove { id } => {
-            if store.remove(id) {
-                println!("{} Removed task #{}", "🗑️ ".yellow(), id);
-            } else {
-                eprintln!("{} Task #{} not found", "❌".red(), id);
-            }
-        }
-        Commands::Clean => {
-            let before = store.todos.len();
-            store.todos.retain(|t| !t.completed);
-            let removed = before - store.todos.len();
-            println!("{} Removed {} completed todos", "🧹".cyan(), removed);
+    if !cols.is_empty() {
+        lf = lf.select(cols.iter().map(|c| col(c)).collect::&lt;Vec&lt;_&gt;&gt;());
+    }
+
+    if let Some(f) = filter {
+        // Simple "column &gt; value" parser
+        if let Some((colname, val)) = f.split_once('&gt;') {
+            let threshold: f64 = val.trim().parse().unwrap_or(0.0);
+            lf = lf.filter(col(colname.trim()).gt(lit(threshold)));
         }
     }
 
-    save_store(&store, &cli.file)?;
+    let df = lf.limit(limit as u32).collect()?;
+
+    if let Some(path) = output {
+        let json = serde_json::to_string_pretty(&amp;df.to_string())?;
+        std::fs::write(path, json)?;
+        println!("Written to {path}");
+    }
+    Ok(df)
+}
+
+fn run_group(file: &amp;str, by_col: &amp;str, agg_col: &amp;str) -&gt; Result&lt;()&gt; {
+    let df = read_file(file)?
+        .group_by([col(by_col)])
+        .agg([col(agg_col).mean().alias("mean"), col(agg_col).count().alias("count")])
+        .sort([by_col], SortMultipleOptions::default())
+        .collect()?;
+    println!("{}", df);
     Ok(())
 }</code></pre>
-  `,
+
+<div class="info-box tip">💡 <strong>LazyFrame vs DataFrame:</strong> Always prefer <code>LazyFrame</code> in production pipelines. Polars optimises the query plan — pushing filters before aggregations, eliminating unused columns, and parallelising operations. Call <code>.collect()</code> only at the very end.</div>`,,
 
   project: {
-    icon: "📋",
+    icon: "\ud83d\udcca",
     num: 2,
-    title: "CLI Todo App in Rust",
-    requirements: [
-      "Rust project with proper module structure (models.rs, main.rs)",
-      "clap 4.x with derive macro for argument parsing",
-      "serde + serde_json for JSON serialization/deserialization",
-      "anyhow for ergonomic error handling with context",
-      "Subcommands: add, list, done, remove, clean",
-      "Priority levels (Low/Medium/High) and tag support"
-    ],
-    deliverables: [
-      "Working binary: `cargo build --release` produces `./target/release/todo`",
-      "All 5 subcommands working correctly with proper error messages",
-      "Todos persist to todos.json between runs",
-      "Colored terminal output using the `colored` crate",
-      "README.md with usage examples",
-      "Tests: at least 3 unit tests for TodoStore methods"
-    ],
-    steps: [
-      "Run `cargo new todo-cli` and add all dependencies to Cargo.toml",
-      "Create src/models.rs with Todo, Priority, and TodoStore structs/enums",
-      "Implement serde Serialize/Deserialize derives on all data types",
-      "Create the Cli struct in main.rs using clap's derive macro",
-      "Implement load_store() and save_store() functions for file I/O",
-      "Implement each subcommand in the main match block",
-      "Add colored output using the `colored` crate for better UX",
-      "Write unit tests: #[test] functions in models.rs",
-      "Test all commands: `cargo run -- add \"Test todo\" --priority high`",
-      "Build release binary and verify: `cargo build --release`"
-    ]
-  },
+    title: "CLI Data Analysis Tool with Rust + Polars",
+    requirements: ["Clap multi-subcommand CLI (info, query, stats, group) compiling with cargo build",
+        "Polars LazyFrame reading both CSV and Parquet formats",
+        "Filter, select, limit, and group_by operations working correctly",
+        "JSON output mode for query results (--output flag)",
+        "Custom error handling with anyhow context strings"],
+    deliverables: ["Binary `polars-cli` compiling with `cargo build --release`",
+        "Demo: `polars-cli info sample.csv` showing shape and schema",
+        "Demo: `polars-cli query sample.csv --filter 'score > 90' --limit 5`",
+        "Demo: Group-by aggregation on a categorical column",
+        "Benchmark table comparing vs Python polars and pandas"],
+    steps: ["Run `cargo new polars-cli` and add all dependencies to Cargo.toml",
+        "Implement Cli struct with all 4 subcommands using Clap derive",
+        "Implement read_file() supporting both CSV and Parquet",
+        "Implement run_info() showing shape, schema, and 5-row preview",
+        "Implement run_query() with filter, select, limit, and JSON output",
+        "Implement run_stats() using Polars describe()",
+        "Implement run_group() with group_by and aggregation",
+        "Add colored terminal output using the colored crate",
+        "Generate a 1M row synthetic CSV and test all subcommands",
+        "Build release binary and measure execution time"]
+  }
 
   resources: [
-    { title: "clap 4.x Derive Tutorial", url: "https://docs.rs/clap/latest/clap/_derive/index.html", type: "official" },
-    { title: "serde Documentation", url: "https://serde.rs/", type: "official" },
-    { title: "serde_json Docs", url: "https://docs.rs/serde_json/latest/serde_json/", type: "official" },
-    { title: "anyhow Error Handling", url: "https://docs.rs/anyhow/latest/anyhow/", type: "official" },
-    { title: "colored — Terminal Colors", url: "https://crates.io/crates/colored", type: "official" },
-    { title: "chrono — Date/Time for Rust", url: "https://docs.rs/chrono/latest/chrono/", type: "official" },
-    { title: "Command Line Applications in Rust (Book)", url: "https://rust-cli.github.io/book/", type: "book" },
-    { title: "Rust std::fs Documentation", url: "https://doc.rust-lang.org/std/fs/index.html", type: "official" },
+    { title: "Polars User Guide", url: "https://docs.pola.rs/", type: "official" },
+    { title: "Polars Rust API Docs", url: "https://docs.rs/polars/latest/polars/", type: "official" },
+    { title: "Clap 4.x Derive Tutorial", url: "https://docs.rs/clap/latest/clap/_derive/index.html", type: "official" },
+    { title: "Apache Arrow Memory Format", url: "https://arrow.apache.org/docs/format/Columnar.html", type: "article" },
+    { title: "Polars vs Pandas Benchmarks", url: "https://pola.rs/posts/benchmarks/", type: "article" },
+    { title: "serde_json Documentation", url: "https://docs.rs/serde_json/latest/serde_json/", type: "official" }
   ],
 
-  aiCode: `
-<p>AI generated this alternative serialization approach using manual JSON. Compare it to the serde approach:</p>
-
-<pre><code class="language-rust">// AI-generated: Manual JSON builder (WITHOUT serde)
-struct SimpleTodo {
-    id: u32,
-    title: String,
-    done: bool,
-}
-
-impl SimpleTodo {
-    fn to_json(&self) -> String {
-        format!(
-            r#"{{"id":{},"title":"{}","done":{}}}"#,
-            self.id,
-            self.title.replace('"', r#"\""#),  // basic escaping
-            self.done
-        )
-    }
-
-    fn from_json(s: &str) -> Option&lt;Self&gt; {
-        // Very naive parser — only works for simple cases
-        let id = s.split("\"id\":").nth(1)?.split(',').next()?.trim().parse().ok()?;
-        let title = s.split("\"title\":\"").nth(1)?.split('"').next()?.to_string();
-        let done = s.contains("\"done\":true");
-        Some(SimpleTodo { id, title, done })
-    }
-}
-</code></pre>
-
-<div class="info-box note">
-  <strong>🤖 AI Code Analysis — Manual vs serde:</strong>
-  <ol>
-    <li>What are 5 cases where the manual <code>from_json</code> would fail or give wrong results?</li>
-    <li>The manual <code>to_json</code> does <code>self.title.replace('"', r#"\\""#)</code>. What other characters need escaping in JSON strings?</li>
-    <li>The serde approach uses <code>#[derive(Serialize, Deserialize)]</code> — what does this macro generate at compile time?</li>
-    <li>When would you prefer manual serialization over serde? (Think: embedded systems, WASM, startup time)</li>
-    <li><strong>Verdict:</strong> For this project, why is serde clearly the better choice?</li>
-  </ol>
-</div>
-  `,
-
   exercises: [
-    {
-      title: "Add a 'search' Subcommand",
-      description: "Extend the Todo app with a `search <query>` subcommand that finds todos by title (case-insensitive substring match). Print matching todos in the same table format as `list`.",
-      hint: "Add a new Commands::Search { query: String } variant and filter with `.to_lowercase().contains(&query.to_lowercase())`."
-    },
-    {
-      title: "Add Due Dates",
-      description: "Add an optional `--due YYYY-MM-DD` argument to the `add` command. Store it in the Todo struct as `Option<NaiveDate>`. Display it in the list output, and add a `--overdue` flag to list only overdue todos.",
-      hint: "Use `chrono::NaiveDate::parse_from_str(&s, \"%Y-%m-%d\")` for parsing. Compare with `Utc::now().date_naive()`."
-    },
-    {
-      title: "Write Unit Tests",
-      description: "In models.rs, write `#[cfg(test)] mod tests` with at least these tests: (1) test_add_todo, (2) test_complete_todo, (3) test_remove_todo, (4) test_priority_from_str. Run with `cargo test`.",
-      hint: "Use `assert_eq!`, `assert!(store.complete(id))`, and `assert!(store.todos.iter().any(|t| t.id == id))`."
-    }
+    { title: "Implement the stats command", description: "Implement the Stats subcommand that computes mean, std, min, max, and 25/50/75th percentiles for a numeric column using Polars .describe(). Print results in a formatted table.", hint: "Use df.describe(None) on a single-column DataFrame. Percentiles are included in describe() output." },
+    { title: "Add JSON export", description: "Extend the Query subcommand with --output <file> flag that writes results as a JSON array instead of printing to stdout. Test with a 100K row CSV.", hint: "Use serde_json::to_string_pretty on the DataFrame's to_string() output or convert rows manually." },
+    { title: "Benchmark vs Python", description: "Generate a 1M row CSV with synthetic data. Benchmark polars-cli query vs Python polars script vs pandas for the same filter+select query. Record results in a markdown table.", hint: "Use hyperfine (cargo install hyperfine) for accurate CLI benchmarking." }
   ],
 
   quiz: [
-    {
-      question: "What does the `#[derive(Serialize, Deserialize)]` attribute do to a struct?",
-      options: [
-        "It creates a constructor new() function automatically",
-        "It implements Debug and Display traits",
-        "It generates code at compile time to convert the struct to/from JSON, YAML, TOML, etc.",
-        "It makes the struct thread-safe by implementing Send and Sync"
-      ],
-      answer: 2,
-      explanation: "serde's derive macros use Rust's procedural macro system to generate serialization/deserialization code at compile time. The generated code is zero-cost: no reflection, no runtime overhead. The same derive works for any serde-compatible format: JSON, YAML, TOML, MessagePack, etc."
-    },
-    {
-      question: "What does `anyhow::Context::with_context()` add to error handling?",
-      options: [
-        "It catches panics and converts them to Results",
-        "It adds a descriptive message to an error, showing what operation failed",
-        "It retries the operation on failure",
-        "It logs the error to a file"
-      ],
-      answer: 1,
-      explanation: "`.with_context(|| \"Failed to read file\")` wraps the error with additional context. When displayed, you see both the context message AND the root cause. This is crucial for debugging: 'Failed to read todos.json: No such file or directory' is far better than just 'No such file or directory'."
-    }
+    { question: "What is the key difference between LazyFrame and DataFrame in Polars?", options: ["LazyFrame is slower", "LazyFrame builds a query plan and optimises it before execution; DataFrame executes eagerly", "LazyFrame only works with CSV", "DataFrame supports more operations"], answer: 1, explanation: "LazyFrame enables Polars' query optimiser to push filters down, eliminate unused columns, and parallelise operations. Always prefer LazyFrame for production pipelines; call .collect() only at the end." },
+    { question: "What memory format does Polars use internally?", options: ["NumPy arrays", "Row-oriented JSON", "Apache Arrow columnar format", "Protocol Buffers"], answer: 2, explanation: "Polars uses Apache Arrow's columnar memory layout, enabling SIMD vectorisation, zero-copy sharing with other Arrow-compatible tools (DuckDB, DataFusion, PyArrow), and efficient serialisation." },
+    { question: "What does Clap's `#[derive(Parser)]` macro provide?", options: ["Runtime argument parsing only", "Compile-time argument parsing with automatic help generation, type conversion, and validation", "A GUI for CLI configuration", "JSON config file parsing"], answer: 1, explanation: "Clap's derive macros generate all argument parsing, validation, and help text at compile time from struct/enum annotations. No runtime reflection \u2014 zero-cost abstraction for CLI argument handling." }
   ]
 };

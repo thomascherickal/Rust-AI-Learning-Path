@@ -1,777 +1,387 @@
 // ═══════════════════════════════════════════════════════════════
-// SYLLABUS DATA — 60-Day Curriculum Index
-// All 43 working days (Mon–Fri, excl. weekends)
-// Projects on every Monday & Thursday
+// SYLLABUS DATA — 40-Day Intensive Curriculum
+// All 40 working days (Mon–Fri, excl. weekends)
+// Projects every Monday & Thursday | 4 hours/day
 // ═══════════════════════════════════════════════════════════════
 
 export const SYLLABUS = [
-  // ═══════════════ PHASE 1: FOUNDATIONS (Days 1–20) ═══════════════
+  // ═══════════════ PHASE 1: FOUNDATIONS (Days 1–15) ═══════════════
   {
     day: 1, phase: 1, week: 1,
-    date: "2026-06-08", weekday: "Monday",
-    type: "project",
-    title: "PROJECT 1: Complete Dev Environment Setup",
-    shortTitle: "Dev Environment",
-    topics: ["rust-toolchain", "python-env", "vs-code", "ai-coding-tools"],
-    estimatedTime: "4 hours",
-    difficulty: "beginner",
-    techPills: ["rust", "python"],
-    description: "Set up Rust toolchain, Python environment, VS Code with AI extensions, and all required tools."
+    type: "project", title: "PROJECT 1: Dev Environment + Docker Setup",
+    shortTitle: "Dev & Docker", estimatedTime: "4 hours", difficulty: "beginner",
+    techPills: ["rust", "python", "docker"],
+    topics: ["rust-toolchain", "python-uv", "docker", "vs-code", "ai-tools"],
+    description: "Configure the full Rust + Python + Docker ecosystem, AI coding assistants, and verify every tool is working end-to-end."
   },
   {
     day: 2, phase: 1, week: 1,
-    date: "2026-06-09", weekday: "Tuesday",
-    type: "lesson",
-    title: "Rust Ownership, Borrowing & the Borrow Checker",
-    shortTitle: "Ownership & Borrowing",
-    topics: ["ownership", "borrowing", "lifetimes", "move-semantics"],
-    estimatedTime: "3 hours",
-    difficulty: "beginner",
+    type: "lesson", title: "Rust Ownership, Borrowing & the Borrow Checker",
+    shortTitle: "Ownership & Borrowing", estimatedTime: "4 hours", difficulty: "beginner",
     techPills: ["rust"],
-    description: "Master Rust's most fundamental and revolutionary concept: the ownership model."
+    topics: ["ownership", "borrowing", "lifetimes", "move-semantics", "borrow-checker"],
+    description: "Master Rust's core memory model — the zero-cost ownership system that eliminates entire classes of runtime bugs at compile time."
   },
   {
     day: 3, phase: 1, week: 1,
-    date: "2026-06-10", weekday: "Wednesday",
-    type: "lesson",
-    title: "Rust Structs, Enums & Pattern Matching",
-    shortTitle: "Structs & Enums",
-    topics: ["structs", "enums", "pattern-matching", "option", "result"],
-    estimatedTime: "3 hours",
-    difficulty: "beginner",
+    type: "lesson", title: "Rust Structs, Enums, Pattern Matching & Error Handling",
+    shortTitle: "Structs, Enums & Errors", estimatedTime: "4 hours", difficulty: "beginner",
     techPills: ["rust"],
-    description: "Build complex data types and master exhaustive pattern matching with match expressions."
+    topics: ["structs", "enums", "pattern-matching", "result", "option", "thiserror", "anyhow"],
+    description: "Build complex data models with Rust algebraic types, exhaustive pattern matching, and idiomatic error propagation with thiserror and anyhow."
   },
   {
     day: 4, phase: 1, week: 1,
-    date: "2026-06-11", weekday: "Thursday",
-    type: "project",
-    title: "PROJECT 2: CLI Todo App in Rust",
-    shortTitle: "CLI Todo App",
-    topics: ["clap", "serde", "json", "file-io", "cli"],
-    estimatedTime: "4 hours",
-    difficulty: "beginner",
-    techPills: ["rust"],
-    description: "Build a full-featured command-line Todo application with persistent JSON storage."
+    type: "project", title: "PROJECT 2: CLI Data Analysis Tool with Rust + Polars",
+    shortTitle: "Rust Polars CLI", estimatedTime: "4 hours", difficulty: "beginner",
+    techPills: ["rust", "polars"],
+    topics: ["polars-rust", "clap", "serde", "csv", "dataframes", "lazy-eval"],
+    description: "Build a blazing-fast CLI for data exploration using Polars LazyFrames, Clap argument parsing, and Serde for JSON output."
   },
   {
     day: 5, phase: 1, week: 1,
-    date: "2026-06-12", weekday: "Friday",
-    type: "lesson",
-    title: "Rust Traits, Generics & Trait Objects",
-    shortTitle: "Traits & Generics",
-    topics: ["traits", "generics", "trait-objects", "dynamic-dispatch", "monomorphization"],
-    estimatedTime: "3 hours",
-    difficulty: "intermediate",
+    type: "lesson", title: "Rust Traits, Generics, Async/Await & Tokio",
+    shortTitle: "Traits, Generics & Async", estimatedTime: "4 hours", difficulty: "intermediate",
     techPills: ["rust"],
-    description: "Understand polymorphism the Rust way — zero-cost generics and dynamic dispatch."
+    topics: ["traits", "generics", "async", "await", "tokio", "futures", "channels"],
+    description: "Master polymorphism via traits and generics, then dive into async programming with Tokio's runtime, tasks, and channels."
   },
   {
     day: 6, phase: 1, week: 2,
-    date: "2026-06-15", weekday: "Monday",
-    type: "project",
-    title: "PROJECT 3: Robust Error Handling System",
-    shortTitle: "Error Handling",
-    topics: ["thiserror", "anyhow", "custom-errors", "error-propagation", "result-chains"],
-    estimatedTime: "4 hours",
-    difficulty: "intermediate",
-    techPills: ["rust"],
-    description: "Build production-grade error handling using thiserror and anyhow crates."
+    type: "project", title: "PROJECT 3: Advanced Python — Metaclasses, Decorators & asyncio",
+    shortTitle: "Advanced Python", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["python"],
+    topics: ["decorators", "context-managers", "metaclasses", "asyncio", "protocols", "type-hints"],
+    description: "Deep-dive into Python metaprogramming: custom class creation, decorator factories, context managers, async coroutines, and static analysis with mypy."
   },
   {
     day: 7, phase: 1, week: 2,
-    date: "2026-06-16", weekday: "Tuesday",
-    type: "lesson",
-    title: "Rust Iterators, Closures & Functional Patterns",
-    shortTitle: "Iterators & Closures",
-    topics: ["iterators", "closures", "map", "filter", "fold", "lazy-evaluation"],
-    estimatedTime: "3 hours",
-    difficulty: "intermediate",
-    techPills: ["rust"],
-    description: "Harness the power of Rust's zero-cost iterator abstractions and functional programming."
+    type: "lesson", title: "FastAPI Deep Dive + Postman API Testing",
+    shortTitle: "FastAPI & Postman", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["python", "fastapi"],
+    topics: ["fastapi", "pydantic-v2", "dependency-injection", "postman", "openapi", "jwt"],
+    description: "Build production-grade async REST APIs with FastAPI, validate schemas with Pydantic v2, add JWT auth, and test every endpoint with Postman collections."
   },
   {
     day: 8, phase: 1, week: 2,
-    date: "2026-06-17", weekday: "Wednesday",
-    type: "lesson",
-    title: "Rust Concurrency: Threads, Arc, Mutex & Channels",
-    shortTitle: "Concurrency Basics",
-    topics: ["threads", "arc", "mutex", "channels", "send", "sync", "fearless-concurrency"],
-    estimatedTime: "3.5 hours",
-    difficulty: "intermediate",
-    techPills: ["rust"],
-    description: "Write fearless concurrent programs — Rust's type system prevents data races at compile time."
+    type: "lesson", title: "Rust Axum REST API + Polars Shared State",
+    shortTitle: "Axum + Polars API", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["rust", "polars"],
+    topics: ["axum", "rest-api", "state-management", "polars-query", "middleware", "routing"],
+    description: "Construct a high-throughput Rust HTTP server with Axum, load large Polars DataFrames as shared application state, and expose data via JSON endpoints."
   },
   {
     day: 9, phase: 1, week: 2,
-    date: "2026-06-18", weekday: "Thursday",
-    type: "project",
-    title: "PROJECT 4: Multithreaded Web Scraper",
-    shortTitle: "Web Scraper",
-    topics: ["reqwest", "tokio", "html-parsing", "concurrency", "rate-limiting"],
-    estimatedTime: "5 hours",
-    difficulty: "intermediate",
-    techPills: ["rust"],
-    description: "Build a high-performance concurrent web scraper using Tokio and reqwest."
+    type: "project", title: "PROJECT 4: Dockerized Microservices — FastAPI + Axum + Compose",
+    shortTitle: "Docker Microservices", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["python", "rust", "docker"],
+    topics: ["docker-compose", "multi-stage-builds", "fastapi", "axum", "networking", "health-checks"],
+    description: "Containerize a two-service architecture: Python FastAPI gateway calls a Rust Axum analytics backend via Docker Compose networking with health checks."
   },
   {
     day: 10, phase: 1, week: 2,
-    date: "2026-06-19", weekday: "Friday",
-    type: "lesson",
-    title: "Rust Async/Await & Tokio Deep Dive",
-    shortTitle: "Async & Tokio",
-    topics: ["async", "await", "tokio", "futures", "runtime", "async-io"],
-    estimatedTime: "3.5 hours",
-    difficulty: "intermediate",
-    techPills: ["rust"],
-    description: "Master asynchronous programming in Rust with the Tokio runtime ecosystem."
+    type: "lesson", title: "Advanced Python: Type System, Protocols & Pydantic v2",
+    shortTitle: "Python Types & Pydantic", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["python"],
+    topics: ["type-hints", "protocols", "generics", "pydantic-v2", "mypy", "dataclasses"],
+    description: "Write safe, self-documenting Python with modern type hints, structural typing with Protocols, Pydantic v2 models for data validation, and mypy static analysis."
   },
   {
     day: 11, phase: 1, week: 3,
-    date: "2026-06-22", weekday: "Monday",
-    type: "project",
-    title: "PROJECT 5: Async REST API Server with Axum",
-    shortTitle: "Axum REST API",
-    topics: ["axum", "rest-api", "middleware", "state", "routing", "json"],
-    estimatedTime: "5 hours",
-    difficulty: "intermediate",
-    techPills: ["rust"],
-    description: "Build a production-quality async REST API with Axum, including middleware and state management."
+    type: "project", title: "PROJECT 5: TensorFlow Fundamentals + Keras Sequential & Functional API",
+    shortTitle: "TensorFlow & Keras", estimatedTime: "4 hours", difficulty: "beginner",
+    techPills: ["tf", "python"],
+    topics: ["tensorflow", "keras", "sequential-api", "functional-api", "tensors", "eager-mode"],
+    description: "Master TensorFlow 2.x: tensor operations, eager execution, the Keras Sequential and Functional APIs, and train your first CNN on MNIST."
   },
   {
     day: 12, phase: 1, week: 3,
-    date: "2026-06-23", weekday: "Tuesday",
-    type: "lesson",
-    title: "Advanced Python: Decorators, Context Managers & Metaclasses",
-    shortTitle: "Python Deep Magic",
-    topics: ["decorators", "context-managers", "metaclasses", "descriptors", "dunder-methods"],
-    estimatedTime: "3 hours",
-    difficulty: "intermediate",
-    techPills: ["python"],
-    description: "Unlock Python's meta-programming capabilities — the power behind frameworks like Django and FastAPI."
+    type: "lesson", title: "TensorFlow: Custom Training Loops, GradientTape & tf.data",
+    shortTitle: "TF Custom Training", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["tf", "python"],
+    topics: ["gradient-tape", "custom-training", "tf-data", "prefetching", "augmentation", "callbacks"],
+    description: "Take full control with GradientTape, build efficient tf.data input pipelines with prefetching and augmentation, and implement production-grade callbacks."
   },
   {
     day: 13, phase: 1, week: 3,
-    date: "2026-06-24", weekday: "Wednesday",
-    type: "lesson",
-    title: "Advanced Python: Async/Await, asyncio & aiohttp",
-    shortTitle: "Python Async",
-    topics: ["asyncio", "aiohttp", "event-loop", "coroutines", "tasks", "gather"],
-    estimatedTime: "3 hours",
-    difficulty: "intermediate",
-    techPills: ["python"],
-    description: "Write high-performance async Python applications for I/O-bound workloads."
+    type: "lesson", title: "PyTorch Fundamentals: Tensors, Autograd & nn.Module",
+    shortTitle: "PyTorch Fundamentals", estimatedTime: "4 hours", difficulty: "beginner",
+    techPills: ["pytorch", "python"],
+    topics: ["pytorch", "tensors", "autograd", "nn-module", "optim", "cuda"],
+    description: "Master PyTorch tensor mechanics, the autograd computation graph, building models with nn.Module, optimizers, and CUDA device management."
   },
   {
     day: 14, phase: 1, week: 3,
-    date: "2026-06-25", weekday: "Thursday",
-    type: "project",
-    title: "PROJECT 6: Async Data Pipeline with asyncio",
-    shortTitle: "Async Data Pipeline",
-    topics: ["asyncio", "aiofiles", "pipeline", "producer-consumer", "queues"],
-    estimatedTime: "4 hours",
-    difficulty: "intermediate",
-    techPills: ["python"],
-    description: "Build an async data pipeline for ingesting, transforming, and storing large datasets."
+    type: "project", title: "PROJECT 6: PyTorch CNN + Custom DataLoaders",
+    shortTitle: "PyTorch CNN", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["pytorch", "python"],
+    topics: ["cnn", "custom-dataset", "dataloader", "transforms", "training-loop", "torchmetrics"],
+    description: "Build and train a CNN from scratch on CIFAR-10 with custom Dataset/DataLoader, advanced data augmentation, and comprehensive metrics tracking."
   },
   {
     day: 15, phase: 1, week: 3,
-    date: "2026-06-26", weekday: "Friday",
-    type: "lesson",
-    title: "Advanced Python: Type System, Protocols & Generics",
-    shortTitle: "Python Type System",
-    topics: ["type-hints", "protocols", "generics", "pep-695", "mypy", "runtime-type-checking"],
-    estimatedTime: "3 hours",
-    difficulty: "intermediate",
-    techPills: ["python"],
-    description: "Master Python's modern type system for writing safer, more maintainable code."
-  },
-  {
-    day: 16, phase: 1, week: 4,
-    date: "2026-06-29", weekday: "Monday",
-    type: "project",
-    title: "PROJECT 7: TensorFlow Foundations",
-    shortTitle: "TensorFlow Basics",
-    topics: ["tensorflow", "tensors", "eager-mode", "keras", "sequential-api"],
-    estimatedTime: "4 hours",
-    difficulty: "beginner",
-    techPills: ["tf", "python"],
-    description: "Get hands-on with TensorFlow 2.x — tensors, eager execution, and Keras Sequential API."
-  },
-  {
-    day: 17, phase: 1, week: 4,
-    date: "2026-06-30", weekday: "Tuesday",
-    type: "lesson",
-    title: "TensorFlow Custom Training Loops & GradientTape",
-    shortTitle: "TF Custom Training",
-    topics: ["gradient-tape", "custom-training", "optimizers", "metrics", "callbacks"],
-    estimatedTime: "3.5 hours",
-    difficulty: "intermediate",
-    techPills: ["tf", "python"],
-    description: "Take full control of training with GradientTape and custom training loops."
-  },
-  {
-    day: 18, phase: 1, week: 4,
-    date: "2026-07-01", weekday: "Wednesday",
-    type: "lesson",
-    title: "TensorFlow Dataset API & tf.data Pipelines",
-    shortTitle: "TF Data Pipelines",
-    topics: ["tf-data", "dataset-api", "preprocessing", "batching", "prefetching", "augmentation"],
-    estimatedTime: "3 hours",
-    difficulty: "intermediate",
-    techPills: ["tf", "python"],
-    description: "Build efficient input pipelines with tf.data for large-scale model training."
-  },
-  {
-    day: 19, phase: 1, week: 4,
-    date: "2026-07-02", weekday: "Thursday",
-    type: "project",
-    title: "PROJECT 8: CNN on CIFAR-10 with TensorFlow",
-    shortTitle: "CNN Image Classifier",
-    topics: ["cnn", "cifar-10", "convolutions", "batch-norm", "dropout", "model-evaluation"],
-    estimatedTime: "5 hours",
-    difficulty: "intermediate",
-    techPills: ["tf", "python"],
-    description: "Train a convolutional neural network from scratch on the CIFAR-10 dataset."
-  },
-  {
-    day: 20, phase: 1, week: 4,
-    date: "2026-07-03", weekday: "Friday",
-    type: "lesson",
-    title: "AI Code Reading Lab 1: Dissect a Transformer",
-    shortTitle: "AI Code Reading #1",
-    topics: ["transformers", "attention-mechanism", "ai-generated-code", "code-analysis", "architecture-reading"],
-    estimatedTime: "3 hours",
-    difficulty: "advanced",
-    techPills: ["python", "ai"],
-    description: "Learn to read, understand, and modify real AI-generated transformer implementations."
+    type: "lesson", title: "PyTorch Lightning + Experiment Tracking + MLflow",
+    shortTitle: "Lightning & MLflow", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["pytorch", "python"],
+    topics: ["lightning", "trainer", "callbacks", "mlflow", "experiment-tracking", "checkpointing"],
+    description: "Refactor PyTorch with Lightning's clean abstractions, track experiments with MLflow, manage model checkpoints, and scale to multi-GPU setups."
   },
 
-  // ═══════════════ PHASE 2: AI + PYTORCH (Days 21–40) ═══════════════
+  // ═══════════════ PHASE 2: AI + RUST FOR ML (Days 16–28) ═══════════════
+  {
+    day: 16, phase: 2, week: 4,
+    type: "project", title: "PROJECT 7: HuggingFace Deep Dive — Hub, Transformers & Pipelines",
+    shortTitle: "HuggingFace Deep Dive", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["pytorch", "python", "ai"],
+    topics: ["huggingface", "transformers", "pipelines", "model-hub", "auto-classes", "model-cards"],
+    description: "Explore the full HuggingFace ecosystem: Hub model cards, AutoModel/AutoTokenizer, pipeline abstraction, and build a multi-task NLP app."
+  },
+  {
+    day: 17, phase: 2, week: 4,
+    type: "lesson", title: "HuggingFace Tokenizers: BPE, WordPiece & Rust-Backed Speed",
+    shortTitle: "HF Tokenizers", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["python", "rust", "ai"],
+    topics: ["tokenizers", "bpe", "wordpiece", "sentencepiece", "rust-tokenizers", "special-tokens"],
+    description: "Deep dive into tokenization algorithms: train custom BPE/WordPiece tokenizers, understand the Rust backend for 100x speedups, and manage special tokens."
+  },
+  {
+    day: 18, phase: 2, week: 4,
+    type: "lesson", title: "HuggingFace Datasets, PEFT & TRL Ecosystem",
+    shortTitle: "HF Datasets & PEFT", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["pytorch", "python", "ai"],
+    topics: ["hf-datasets", "peft", "trl", "lora-config", "sft-trainer", "reward-modeling"],
+    description: "Master HuggingFace's Datasets library for streaming large corpora, configure PEFT LoRA adapters, and set up SFT + DPO training with TRL."
+  },
+  {
+    day: 19, phase: 2, week: 4,
+    type: "project", title: "PROJECT 8: Fine-tune BERT/RoBERTa for Text Classification",
+    shortTitle: "Fine-tune BERT", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["pytorch", "python", "ai"],
+    topics: ["bert", "roberta", "fine-tuning", "classification", "evaluate", "wandb"],
+    description: "Fine-tune BERT or RoBERTa on a custom text classification task with HuggingFace Trainer, compute metrics with evaluate, and track with Weights & Biases."
+  },
+  {
+    day: 20, phase: 2, week: 4,
+    type: "lesson", title: "AI Code Reading Lab: Transformer Architecture + Frontier Research",
+    shortTitle: "Transformers & Research", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["attention", "flash-attention-2", "diffusion-lm", "deepseek-mla", "moe-architecture", "rotary-embeddings"],
+    description: "Dissect transformer source code, then survey cutting-edge architecture research: FlashAttention-2, Diffusion LMs, DeepSeek MLA, Mixture-of-Experts, and RoPE."
+  },
   {
     day: 21, phase: 2, week: 5,
-    date: "2026-07-06", weekday: "Monday",
-    type: "project",
-    title: "PROJECT 9: PyTorch Fundamentals",
-    shortTitle: "PyTorch Basics",
-    topics: ["pytorch", "tensors", "autograd", "nn-module", "optim"],
-    estimatedTime: "4 hours",
-    difficulty: "beginner",
-    techPills: ["pytorch", "python"],
-    description: "Master PyTorch fundamentals: tensors, autograd, and building neural networks with nn.Module."
+    type: "project", title: "PROJECT 9: Rust ML with ndarray, linfa & Polars",
+    shortTitle: "Rust ML: ndarray + linfa", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["rust"],
+    topics: ["ndarray", "linfa", "clustering", "regression", "polars-rust", "numerical-computing"],
+    description: "Perform numerical computing with ndarray, train classical ML models (regression, k-means) with linfa, and integrate Polars DataFrames in a Rust pipeline."
   },
   {
     day: 22, phase: 2, week: 5,
-    date: "2026-07-07", weekday: "Tuesday",
-    type: "lesson",
-    title: "PyTorch Custom Datasets, DataLoaders & Transforms",
-    shortTitle: "PyTorch Data Layer",
-    topics: ["dataset", "dataloader", "transforms", "torchvision", "custom-dataset"],
-    estimatedTime: "3 hours",
-    difficulty: "intermediate",
-    techPills: ["pytorch", "python"],
-    description: "Build custom data pipelines for any modality with PyTorch's data utilities."
+    type: "lesson", title: "HuggingFace Candle: High-Performance Rust Inference",
+    shortTitle: "HF Candle", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["rust", "ai"],
+    topics: ["candle", "safetensors", "gguf", "quantization", "cuda-candle", "tokenization-rust"],
+    description: "Master Candle's tensor API, load safetensors and GGUF model weights, implement quantized forward passes, and run local LLM inference in Rust."
   },
   {
     day: 23, phase: 2, week: 5,
-    date: "2026-07-08", weekday: "Wednesday",
-    type: "lesson",
-    title: "PyTorch Training Loop Mastery & Metrics",
-    shortTitle: "PyTorch Training",
-    topics: ["training-loop", "validation", "torchmetrics", "learning-rate-scheduling", "early-stopping"],
-    estimatedTime: "3.5 hours",
-    difficulty: "intermediate",
-    techPills: ["pytorch", "python"],
-    description: "Write bulletproof training loops with proper validation, metrics, and learning rate scheduling."
+    type: "lesson", title: "Burn: Deep Learning Framework in Pure Rust",
+    shortTitle: "Burn Framework", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["rust"],
+    topics: ["burn-ml", "wgpu-backend", "model-training", "autodiff", "serialization", "ndarray-backend"],
+    description: "Build and train neural networks with Burn's type-safe module system, explore WGPU/NdArray/LibTorch backends, and serialize model weights in Rust."
   },
   {
     day: 24, phase: 2, week: 5,
-    date: "2026-07-09", weekday: "Thursday",
-    type: "project",
-    title: "PROJECT 10: Fine-tune BERT for Text Classification",
-    shortTitle: "BERT Fine-tuning",
-    topics: ["bert", "hugging-face", "transformers", "fine-tuning", "nlp", "text-classification"],
-    estimatedTime: "5 hours",
-    difficulty: "advanced",
-    techPills: ["pytorch", "python", "ai"],
-    description: "Fine-tune a pre-trained BERT model for sentiment analysis using Hugging Face Transformers."
+    type: "project", title: "PROJECT 10: PyO3 Python Extension in Rust with Polars Interop",
+    shortTitle: "PyO3 + Polars", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["rust", "python", "polars"],
+    topics: ["pyo3", "maturin", "polars-interop", "zero-copy", "rayon", "benchmarking"],
+    description: "Build a Python extension library in Rust that operates on Polars DataFrames with zero-copy Arrow interop, parallelised with Rayon, and benchmarked vs Python."
   },
   {
     day: 25, phase: 2, week: 5,
-    date: "2026-07-10", weekday: "Friday",
-    type: "lesson",
-    title: "PyTorch Lightning: Production Training Framework",
-    shortTitle: "Lightning Framework",
-    topics: ["lightning", "trainer", "lightning-module", "callbacks", "logging", "distributed"],
-    estimatedTime: "3 hours",
-    difficulty: "intermediate",
-    techPills: ["pytorch", "python"],
-    description: "Scale your PyTorch experiments with Lightning's clean, scalable training framework."
+    type: "lesson", title: "SLMs: Phi-4, Gemma-3, Qwen-3 & DeepSeek Architecture",
+    shortTitle: "Small Language Models", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["pytorch", "python", "ai"],
+    topics: ["slm", "phi-4", "gemma-3", "qwen-3", "deepseek-v3", "moe", "mla"],
+    description: "Survey state-of-the-art SLMs: Phi-4, Gemma-3, Qwen-3 design choices, then deep dive into DeepSeek V3/V4's MoE and Multi-Latent Attention architecture."
   },
   {
     day: 26, phase: 2, week: 6,
-    date: "2026-07-13", weekday: "Monday",
-    type: "project",
-    title: "PROJECT 11: Build a RAG System with LangChain + FAISS",
-    shortTitle: "RAG System",
-    topics: ["rag", "langchain", "faiss", "embeddings", "vector-search", "llm"],
-    estimatedTime: "5 hours",
-    difficulty: "advanced",
-    techPills: ["python", "ai"],
-    description: "Build a full Retrieval-Augmented Generation system from document ingestion to answer generation."
+    type: "project", title: "PROJECT 11: ML Engineering — Model Serving + Production Patterns",
+    shortTitle: "ML Engineering", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "pytorch", "fastapi"],
+    topics: ["model-serving", "torchserve", "onnx", "quantization", "batching", "latency-optimization"],
+    description: "Export models to ONNX, serve with FastAPI and TorchServe, implement request batching, dynamic quantization, and latency/throughput benchmarking."
   },
   {
     day: 27, phase: 2, week: 6,
-    date: "2026-07-14", weekday: "Tuesday",
-    type: "lesson",
-    title: "AI Engineering: LLM Prompting, Chains & Agents",
-    shortTitle: "LLM Chains & Agents",
-    topics: ["prompt-engineering", "chains", "agents", "tool-use", "langchain", "openai"],
-    estimatedTime: "3.5 hours",
-    difficulty: "intermediate",
+    type: "lesson", title: "LangChain, LlamaIndex & LiteLLM — The AI Orchestration Stack",
+    shortTitle: "AI Orchestration Stack", estimatedTime: "4 hours", difficulty: "intermediate",
     techPills: ["python", "ai"],
-    description: "Master prompt engineering, chain-of-thought, and building LLM-powered agents."
+    topics: ["langchain", "llamaindex", "litellm", "prompt-templates", "chains", "llm-routing"],
+    description: "Master LLM application orchestration: LangChain chains and memory, LlamaIndex document indexing, and LiteLLM for unified multi-provider routing with fallbacks."
   },
   {
     day: 28, phase: 2, week: 6,
-    date: "2026-07-15", weekday: "Wednesday",
-    type: "lesson",
-    title: "AI Engineering: Vector Databases Deep Dive",
-    shortTitle: "Vector Databases",
-    topics: ["pinecone", "weaviate", "chroma", "embeddings", "semantic-search", "ann"],
-    estimatedTime: "3 hours",
-    difficulty: "intermediate",
+    type: "lesson", title: "Vector Databases Deep Dive: FAISS, Chroma & Pinecone",
+    shortTitle: "Vector Databases", estimatedTime: "4 hours", difficulty: "intermediate",
     techPills: ["python", "ai"],
-    description: "Master vector databases — the backbone of modern AI applications and semantic search."
-  },
-  {
-    day: 29, phase: 2, week: 6,
-    date: "2026-07-16", weekday: "Thursday",
-    type: "project",
-    title: "PROJECT 12: AI Agent with Tool Use (LangGraph)",
-    shortTitle: "AI Agent",
-    topics: ["langgraph", "tool-use", "reasoning", "multi-step", "memory", "openai-functions"],
-    estimatedTime: "5 hours",
-    difficulty: "advanced",
-    techPills: ["python", "ai"],
-    description: "Build a sophisticated AI agent with multi-step reasoning, tool use, and memory."
-  },
-  {
-    day: 30, phase: 2, week: 6,
-    date: "2026-07-17", weekday: "Friday",
-    type: "lesson",
-    title: "Rust for AI: ndarray, linfa & candle",
-    shortTitle: "Rust ML Libraries",
-    topics: ["ndarray", "linfa", "candle", "rust-ml", "inference", "huggingface-rust"],
-    estimatedTime: "3.5 hours",
-    difficulty: "advanced",
-    techPills: ["rust", "ai"],
-    description: "Explore Rust's ML ecosystem — from numerical computing to running LLMs with candle."
-  },
-  {
-    day: 31, phase: 2, week: 7,
-    date: "2026-07-20", weekday: "Monday",
-    type: "project",
-    title: "PROJECT 13: Rust ML Inference Engine",
-    shortTitle: "Rust Inference",
-    topics: ["candle", "gguf", "llama", "inference", "quantization", "performance"],
-    estimatedTime: "5 hours",
-    difficulty: "expert",
-    techPills: ["rust", "ai"],
-    description: "Build a high-performance ML inference engine in Rust using Hugging Face candle."
-  },
-  {
-    day: 32, phase: 2, week: 7,
-    date: "2026-07-21", weekday: "Tuesday",
-    type: "lesson",
-    title: "Rust WebAssembly: wasm-pack & wasm-bindgen",
-    shortTitle: "Rust + WASM",
-    topics: ["wasm", "wasm-pack", "wasm-bindgen", "browser", "js-interop", "performance"],
-    estimatedTime: "3 hours",
-    difficulty: "advanced",
-    techPills: ["rust"],
-    description: "Compile Rust to WebAssembly and run it in the browser at near-native speed."
-  },
-  {
-    day: 33, phase: 2, week: 7,
-    date: "2026-07-22", weekday: "Wednesday",
-    type: "lesson",
-    title: "Rust + Python Interop: PyO3 & maturin",
-    shortTitle: "PyO3 & maturin",
-    topics: ["pyo3", "maturin", "python-extensions", "ffi", "performance", "rust-python-bridge"],
-    estimatedTime: "3 hours",
-    difficulty: "advanced",
-    techPills: ["rust", "python"],
-    description: "Write Python extensions in Rust for 10–100x performance improvements."
-  },
-  {
-    day: 34, phase: 2, week: 7,
-    date: "2026-07-23", weekday: "Thursday",
-    type: "project",
-    title: "PROJECT 14: Python Extension in Rust with PyO3",
-    shortTitle: "PyO3 Extension",
-    topics: ["pyo3", "maturin", "benchmarking", "numpy-interop", "parallelism"],
-    estimatedTime: "5 hours",
-    difficulty: "advanced",
-    techPills: ["rust", "python"],
-    description: "Build a Python library in Rust that processes data 50x faster than pure Python."
-  },
-  {
-    day: 35, phase: 2, week: 7,
-    date: "2026-07-24", weekday: "Friday",
-    type: "lesson",
-    title: "LLMOps: Monitoring, Evaluation & A/B Testing",
-    shortTitle: "LLMOps",
-    topics: ["llmops", "monitoring", "evaluation", "ab-testing", "observability", "tracing"],
-    estimatedTime: "3.5 hours",
-    difficulty: "advanced",
-    techPills: ["python", "ai"],
-    description: "Operate LLMs in production — monitoring quality, catching regressions, and A/B testing prompts."
-  },
-  {
-    day: 36, phase: 2, week: 8,
-    date: "2026-07-27", weekday: "Monday",
-    type: "project",
-    title: "PROJECT 15: LLM Evaluation Suite with RAGAS",
-    shortTitle: "LLM Evals",
-    topics: ["ragas", "evaluation", "faithfulness", "context-recall", "custom-metrics", "llm-judge"],
-    estimatedTime: "5 hours",
-    difficulty: "advanced",
-    techPills: ["python", "ai"],
-    description: "Build a comprehensive evaluation suite for RAG systems using RAGAS and custom metrics."
-  },
-  {
-    day: 37, phase: 2, week: 8,
-    date: "2026-07-28", weekday: "Tuesday",
-    type: "lesson",
-    title: "Fine-Tuning LLMs: LoRA, QLoRA & PEFT",
-    shortTitle: "LoRA & QLoRA",
-    topics: ["lora", "qlora", "peft", "fine-tuning", "parameter-efficient", "bitsandbytes"],
-    estimatedTime: "4 hours",
-    difficulty: "expert",
-    techPills: ["pytorch", "python", "ai"],
-    description: "Fine-tune large language models efficiently with parameter-efficient methods."
-  },
-  {
-    day: 38, phase: 2, week: 8,
-    date: "2026-07-29", weekday: "Wednesday",
-    type: "lesson",
-    title: "TensorFlow Extended (TFX): Production ML Pipelines",
-    shortTitle: "TFX Pipelines",
-    topics: ["tfx", "pipeline", "components", "metadata", "serving", "schema"],
-    estimatedTime: "3.5 hours",
-    difficulty: "advanced",
-    techPills: ["tf", "python"],
-    description: "Build production ML pipelines with TFX — the industry standard for TensorFlow deployment."
-  },
-  {
-    day: 39, phase: 2, week: 8,
-    date: "2026-07-30", weekday: "Thursday",
-    type: "project",
-    title: "PROJECT 16: Fine-tune Mistral 7B with QLoRA",
-    shortTitle: "Mistral Fine-tuning",
-    topics: ["mistral", "qlora", "peft", "trl", "sft-trainer", "custom-dataset"],
-    estimatedTime: "6 hours",
-    difficulty: "expert",
-    techPills: ["pytorch", "python", "ai"],
-    description: "Fine-tune Mistral 7B on a custom dataset using QLoRA with 4-bit quantization."
-  },
-  {
-    day: 40, phase: 2, week: 8,
-    date: "2026-07-31", weekday: "Friday",
-    type: "lesson",
-    title: "AI Code Reading Lab 2: Dissect a Production RAG Pipeline",
-    shortTitle: "AI Code Reading #2",
-    topics: ["rag-architecture", "production-code", "code-review", "ai-patterns", "architecture"],
-    estimatedTime: "3 hours",
-    difficulty: "advanced",
-    techPills: ["python", "ai"],
-    description: "Deeply analyze a production-grade RAG pipeline — understand every design decision."
+    topics: ["faiss", "chromadb", "pinecone", "hnsw", "ivf-flat", "metadata-filtering"],
+    description: "Master ANN algorithms (HNSW, IVF-Flat), build FAISS indices, deploy ChromaDB locally, configure Pinecone cloud namespaces, and implement metadata filtering."
   },
 
-  // ═══════════════ PHASE 3: BLOCKCHAIN + QUANTUM (Days 41–60) ═══════════════
+  // ═══════════════ PHASE 3: AI ENGINEERING & GCP (Days 29–40) ═══════════════
   {
-    day: 41, phase: 3, week: 9,
-    date: "2026-08-03", weekday: "Monday",
-    type: "project",
-    title: "PROJECT 17: Rust Blockchain Fundamentals",
-    shortTitle: "Blockchain in Rust",
-    topics: ["blockchain", "sha256", "merkle-tree", "blocks", "chain", "consensus"],
-    estimatedTime: "5 hours",
-    difficulty: "advanced",
-    techPills: ["rust", "blockchain"],
-    description: "Build a blockchain from scratch in Rust — blocks, hashing, chain validation, and consensus."
-  },
-  {
-    day: 42, phase: 3, week: 9,
-    date: "2026-08-04", weekday: "Tuesday",
-    type: "lesson",
-    title: "Solana Development with Rust & Anchor",
-    shortTitle: "Solana + Anchor",
-    topics: ["solana", "anchor", "programs", "accounts", "transactions", "sol"],
-    estimatedTime: "4 hours",
-    difficulty: "advanced",
-    techPills: ["rust", "blockchain"],
-    description: "Learn Solana's programming model and build smart contracts with the Anchor framework."
-  },
-  {
-    day: 43, phase: 3, week: 9,
-    date: "2026-08-05", weekday: "Wednesday",
-    type: "lesson",
-    title: "Solana Smart Contracts: Account Model & PDAs",
-    shortTitle: "PDAs & Accounts",
-    topics: ["pda", "account-model", "cpi", "seeds", "bump", "program-derived-addresses"],
-    estimatedTime: "3.5 hours",
-    difficulty: "advanced",
-    techPills: ["rust", "blockchain"],
-    description: "Master Solana's account model and Program Derived Addresses for stateful programs."
-  },
-  {
-    day: 44, phase: 3, week: 9,
-    date: "2026-08-06", weekday: "Thursday",
-    type: "project",
-    title: "PROJECT 18: Deploy a Solana Token Program",
-    shortTitle: "Solana Token",
-    topics: ["spl-token", "anchor", "mint", "token-account", "devnet", "deployment"],
-    estimatedTime: "5 hours",
-    difficulty: "expert",
-    techPills: ["rust", "blockchain"],
-    description: "Build and deploy a custom SPL token program on Solana devnet using Anchor."
-  },
-  {
-    day: 45, phase: 3, week: 9,
-    date: "2026-08-07", weekday: "Friday",
-    type: "lesson",
-    title: "Substrate: Build Custom Blockchains in Rust",
-    shortTitle: "Substrate Framework",
-    topics: ["substrate", "pallets", "runtime", "polkadot", "frame", "node-template"],
-    estimatedTime: "4 hours",
-    difficulty: "expert",
-    techPills: ["rust", "blockchain"],
-    description: "Build a custom blockchain using Parity's Substrate framework and FRAME pallets."
-  },
-  {
-    day: 46, phase: 3, week: 10,
-    date: "2026-08-10", weekday: "Monday",
-    type: "project",
-    title: "PROJECT 19: Quantum Computing Basics with Qiskit",
-    shortTitle: "Qiskit Quantum",
-    topics: ["qiskit", "quantum-circuits", "gates", "superposition", "entanglement", "measurement"],
-    estimatedTime: "5 hours",
-    difficulty: "advanced",
-    techPills: ["python", "quantum"],
-    description: "Build and run quantum circuits on IBM's Qiskit simulator — from qubits to algorithms."
-  },
-  {
-    day: 47, phase: 3, week: 10,
-    date: "2026-08-11", weekday: "Tuesday",
-    type: "lesson",
-    title: "Quantum Gates, Circuits & Superposition",
-    shortTitle: "Quantum Gates",
-    topics: ["hadamard", "cnot", "phase-gates", "bloch-sphere", "circuit-composition", "bell-states"],
-    estimatedTime: "3.5 hours",
-    difficulty: "advanced",
-    techPills: ["python", "quantum"],
-    description: "Master the quantum gate model — build circuits that harness superposition and entanglement."
-  },
-  {
-    day: 48, phase: 3, week: 10,
-    date: "2026-08-12", weekday: "Wednesday",
-    type: "lesson",
-    title: "Quantum Algorithms: Grover's, Shor's & QAOA",
-    shortTitle: "Quantum Algorithms",
-    topics: ["grovers", "shors", "qaoa", "quantum-speedup", "amplitude-amplification"],
-    estimatedTime: "4 hours",
-    difficulty: "expert",
-    techPills: ["python", "quantum"],
-    description: "Understand the quantum algorithms that will change computing — and why they matter."
-  },
-  {
-    day: 49, phase: 3, week: 10,
-    date: "2026-08-13", weekday: "Thursday",
-    type: "project",
-    title: "PROJECT 20: Quantum ML with PennyLane",
-    shortTitle: "Quantum ML",
-    topics: ["pennylane", "variational-classifier", "qml", "hybrid-quantum-classical", "optimization"],
-    estimatedTime: "5 hours",
-    difficulty: "expert",
-    techPills: ["python", "quantum", "ai"],
-    description: "Build a variational quantum classifier that outperforms classical models on specific tasks."
-  },
-  {
-    day: 50, phase: 3, week: 10,
-    date: "2026-08-14", weekday: "Friday",
-    type: "lesson",
-    title: "Rust for Quantum Computing: roqoqo & quantum-rs",
-    shortTitle: "Rust Quantum",
-    topics: ["roqoqo", "quantum-rs", "quantum-simulation", "rust-quantum", "circuit-representation"],
-    estimatedTime: "3.5 hours",
-    difficulty: "expert",
-    techPills: ["rust", "quantum"],
-    description: "Explore Rust's emerging quantum computing ecosystem for high-performance quantum simulation."
-  },
-  {
-    day: 51, phase: 3, week: 11,
-    date: "2026-08-17", weekday: "Monday",
-    type: "project",
-    title: "PROJECT 21: Distributed AI System (Rust + Python)",
-    shortTitle: "Distributed AI",
-    topics: ["microservices", "grpc", "tonic", "distributed-inference", "load-balancing", "rust-python"],
-    estimatedTime: "6 hours",
-    difficulty: "expert",
-    techPills: ["rust", "python", "ai"],
-    description: "Build a distributed AI inference system: Rust backend serving a Python ML model over gRPC."
-  },
-  {
-    day: 52, phase: 3, week: 11,
-    date: "2026-08-18", weekday: "Tuesday",
-    type: "lesson",
-    title: "Advanced AI Engineering: Multi-Agent Orchestration",
-    shortTitle: "Multi-Agent Systems",
-    topics: ["multi-agent", "orchestration", "crewai", "autogen", "agent-communication", "workflows"],
-    estimatedTime: "4 hours",
-    difficulty: "expert",
+    day: 29, phase: 3, week: 6,
+    type: "project", title: "PROJECT 12: Multi-Document RAG System with LlamaIndex + LiteLLM",
+    shortTitle: "Multi-Doc RAG", estimatedTime: "4 hours", difficulty: "advanced",
     techPills: ["python", "ai"],
-    description: "Design and build multi-agent AI systems where specialized agents collaborate on complex tasks."
+    topics: ["llamaindex", "litellm", "rag", "hybrid-retrieval", "reranking", "context-window"],
+    description: "Build a production RAG system: ingest PDFs/JSONs with LlamaIndex, hybrid BM25+vector retrieval, rerank with cross-encoders, and generate via LiteLLM."
   },
   {
-    day: 53, phase: 3, week: 11,
-    date: "2026-08-19", weekday: "Wednesday",
-    type: "lesson",
-    title: "AI Safety, Alignment & Responsible AI Engineering",
-    shortTitle: "AI Safety",
-    topics: ["alignment", "red-teaming", "guardrails", "bias", "fairness", "constitutional-ai"],
-    estimatedTime: "3 hours",
-    difficulty: "advanced",
+    day: 30, phase: 3, week: 7,
+    type: "lesson", title: "AI Agents: LangGraph State Machines + Tool Use",
+    shortTitle: "AI Agents & LangGraph", estimatedTime: "4 hours", difficulty: "advanced",
     techPills: ["python", "ai"],
-    description: "Build AI systems responsibly — safety, alignment, bias mitigation, and guardrails."
+    topics: ["langgraph", "state-machines", "tool-calling", "human-in-loop", "multi-agent", "crewai"],
+    description: "Design stateful agent architectures with LangGraph, implement robust tool-calling workflows, add human-in-the-loop checkpoints, and explore CrewAI multi-agent systems."
   },
   {
-    day: 54, phase: 3, week: 11,
-    date: "2026-08-20", weekday: "Thursday",
-    type: "project",
-    title: "PROJECT 22: Full-Stack AI App (Rust API + PyTorch + Frontend)",
-    shortTitle: "Full-Stack AI App",
-    topics: ["axum", "pytorch", "rest-api", "ml-serving", "frontend", "end-to-end"],
-    estimatedTime: "6 hours",
-    difficulty: "expert",
-    techPills: ["rust", "pytorch", "python", "ai"],
-    description: "Build a complete AI-powered application: Rust API server, PyTorch model, and web frontend."
+    day: 31, phase: 3, week: 7,
+    type: "project", title: "PROJECT 13: AI Agent with Tool Use, Memory & LangGraph",
+    shortTitle: "LangGraph Agent", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["langgraph", "tool-use", "long-term-memory", "reflection", "structured-output"],
+    description: "Build a sophisticated AI research agent with LangGraph: web search, code execution, document retrieval tools, reflection loops, and structured JSON output."
   },
   {
-    day: 55, phase: 3, week: 11,
-    date: "2026-08-21", weekday: "Friday",
-    type: "lesson",
-    title: "PyTorch 2.0: torch.compile, CUDA Graphs & Triton",
-    shortTitle: "PyTorch 2.0 Advanced",
-    topics: ["torch-compile", "cuda-graphs", "triton", "dynamo", "aot-autograd", "performance"],
-    estimatedTime: "4 hours",
-    difficulty: "expert",
-    techPills: ["pytorch", "python"],
-    description: "Unlock PyTorch 2.0's revolutionary compiler stack for maximum training and inference performance."
+    day: 32, phase: 3, week: 7,
+    type: "lesson", title: "LLMOps: Monitoring, RAGAS Evaluation & Prompt A/B Testing",
+    shortTitle: "LLMOps & RAGAS", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["llmops", "ragas", "observability", "langfuse", "prompt-versioning", "ab-testing"],
+    description: "Operate LLMs in production: instrument with Langfuse tracing, evaluate RAG pipelines with RAGAS metrics, version prompts, and run statistical A/B tests."
   },
   {
-    day: 56, phase: 3, week: 12,
-    date: "2026-08-24", weekday: "Monday",
-    type: "project",
-    title: "PROJECT 23: Custom CUDA Kernel with Triton",
-    shortTitle: "CUDA Kernel",
-    topics: ["triton", "cuda-kernel", "gpu-programming", "parallelism", "tiling", "benchmarking"],
-    estimatedTime: "6 hours",
-    difficulty: "expert",
-    techPills: ["pytorch", "python"],
-    description: "Write a custom GPU kernel in Triton that outperforms the PyTorch built-in on specific operations."
+    day: 33, phase: 3, week: 7,
+    type: "project", title: "PROJECT 14: Fine-tune SLM with QLoRA + Serve with FastAPI",
+    shortTitle: "QLoRA Fine-tune + Serve", estimatedTime: "4 hours", difficulty: "expert",
+    techPills: ["pytorch", "python", "ai"],
+    topics: ["qlora", "peft", "bitsandbytes", "sft-trainer", "fastapi-serving", "quantization-inference"],
+    description: "Fine-tune a Qwen-3 or Phi-4 SLM with QLoRA 4-bit quantization on a custom dataset using TRL's SFTTrainer, then deploy as a FastAPI inference service."
   },
   {
-    day: 57, phase: 3, week: 12,
-    date: "2026-08-25", weekday: "Tuesday",
-    type: "lesson",
-    title: "AI Code Reading Lab 3: Production ML System Architecture",
-    shortTitle: "AI Code Reading #3",
-    topics: ["system-design", "ml-architecture", "code-review", "production", "scalability"],
-    estimatedTime: "3.5 hours",
-    difficulty: "expert",
-    techPills: ["python", "ai", "rust"],
-    description: "Analyze a real production ML system — understand scalability, reliability, and performance tradeoffs."
+    day: 34, phase: 3, week: 7,
+    type: "lesson", title: "Frontier AI Research: MiMo, MiniMax M3, Claude Code & Diffusion LMs",
+    shortTitle: "Frontier AI Research", estimatedTime: "4 hours", difficulty: "expert",
+    techPills: ["python", "ai"],
+    topics: ["mimo-ai", "minimax-m3", "claude-code", "diffusion-lm", "mdlm", "reasoning-models"],
+    description: "Survey 2025's most impactful AI breakthroughs: MiMo reasoning, MiniMax M3 multimodal, Claude Code agentic AI, Diffusion LMs, and Masked Diffusion Language Models."
   },
   {
-    day: 58, phase: 3, week: 12,
-    date: "2026-08-26", weekday: "Wednesday",
-    type: "lesson",
-    title: "Capstone Prep: Architecture & System Design",
-    shortTitle: "Capstone Architecture",
-    topics: ["system-design", "architecture", "capstone", "integration", "planning"],
-    estimatedTime: "3 hours",
-    difficulty: "expert",
-    techPills: ["rust", "python", "ai", "blockchain"],
-    description: "Plan and architect your capstone project — an AI-powered Rust service with blockchain logging."
+    day: 35, phase: 3, week: 8,
+    type: "project", title: "PROJECT 15: GCP Deep Dive — Vertex AI, BigQuery ML & Cloud Run",
+    shortTitle: "GCP AI Platform", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["gcp", "python", "ai"],
+    topics: ["vertex-ai", "bigquery-ml", "cloud-run", "artifact-registry", "iam", "gcs"],
+    description: "Configure GCP from scratch: set up Vertex AI model endpoints, train with BigQuery ML, build Docker images, push to Artifact Registry, and deploy to Cloud Run."
   },
   {
-    day: 59, phase: 3, week: 12,
-    date: "2026-08-27", weekday: "Thursday",
-    type: "project",
-    title: "PROJECT 24: Capstone — AI Service with Blockchain Logging",
-    shortTitle: "Capstone Project",
-    topics: ["capstone", "rust-api", "ml-inference", "blockchain-logging", "end-to-end", "production"],
-    estimatedTime: "8 hours",
-    difficulty: "expert",
-    techPills: ["rust", "python", "ai", "blockchain"],
-    description: "Build a production-grade AI service in Rust with on-chain audit logging — your portfolio piece."
+    day: 36, phase: 3, week: 8,
+    type: "lesson", title: "DeepSeek V3/V4: MoE, Multi-Latent Attention & Inference Optimization",
+    shortTitle: "DeepSeek Architecture", estimatedTime: "4 hours", difficulty: "expert",
+    techPills: ["python", "ai"],
+    topics: ["deepseek-v3", "moe-routing", "multi-latent-attention", "fp8-training", "kv-cache", "speculative-decoding"],
+    description: "Deep technical analysis of DeepSeek V3's innovations: MoE load balancing, Multi-Latent Attention (MLA), FP8 mixed-precision training, and KV-cache compression."
   },
   {
-    day: 60, phase: 3, week: 12,
-    date: "2026-08-28", weekday: "Friday",
-    type: "lesson",
-    title: "Review, Portfolio Polish & Career Roadmap",
-    shortTitle: "Career Roadmap",
-    topics: ["portfolio", "career", "interview-prep", "open-source", "next-steps", "roadmap"],
-    estimatedTime: "2 hours",
-    difficulty: "beginner",
-    techPills: ["rust", "python", "ai", "blockchain", "quantum"],
-    description: "Review everything you've learned, polish your portfolio, and chart your next steps."
+    day: 37, phase: 3, week: 8,
+    type: "lesson", title: "Rust WebAssembly + Rust for AI Production Systems",
+    shortTitle: "Rust WASM & Production", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["rust", "ai"],
+    topics: ["wasm", "wasm-pack", "wasm-bindgen", "candle-wasm", "pyo3-production", "distributed-inference"],
+    description: "Compile Rust+Candle to WebAssembly for in-browser AI inference, and design distributed Rust AI inference systems with gRPC and Tonic."
+  },
+  {
+    day: 38, phase: 3, week: 8,
+    type: "lesson", title: "HuggingFace Spaces, Gradio & Full Ecosystem Capstone",
+    shortTitle: "HF Spaces & Gradio", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["python", "ai"],
+    topics: ["hf-spaces", "gradio", "hub-api", "model-deployment", "inference-endpoints", "dataset-cards"],
+    description: "Deploy AI demos on HuggingFace Spaces with Gradio, programmatically manage the Hub, configure Inference Endpoints, and write production-grade dataset/model cards."
+  },
+  {
+    day: 39, phase: 3, week: 8,
+    type: "project", title: "PROJECT 16: Capstone — AI Service with Rust Backend + GCP Deployment",
+    shortTitle: "Capstone Project", estimatedTime: "4 hours", difficulty: "expert",
+    techPills: ["rust", "python", "ai", "gcp", "docker"],
+    topics: ["axum-api", "candle-inference", "fastapi-gateway", "gcp-cloud-run", "docker-compose", "ci-cd"],
+    description: "Build and deploy the complete course capstone: Rust Axum+Candle inference backend, Python FastAPI gateway, containerized with Docker Compose and deployed on GCP Cloud Run."
+  },
+  {
+    day: 40, phase: 3, week: 8,
+    type: "lesson", title: "Review, Portfolio Polish, Career Roadmap & What's Next",
+    shortTitle: "Portfolio & Roadmap", estimatedTime: "4 hours", difficulty: "beginner",
+    techPills: ["rust", "python", "ai", "gcp"],
+    topics: ["portfolio", "career-roadmap", "open-source", "interview-prep", "next-steps", "community"],
+    description: "Review all 40 days, polish your 16-project portfolio, prepare for AI Engineering interviews, and chart your learning roadmap into research and production systems."
   }
 ];
 
 export const PHASES = {
   1: {
     title: "Phase 1: Foundations",
-    subtitle: "Rust Fundamentals + Advanced Python + TensorFlow",
-    icon: "🦀",
-    color: "var(--clr-rust)",
-    gradient: "var(--grad-rust)",
-    days: [1, 20],
-    description: "Build rock-solid foundations in Rust programming and advanced Python, while getting hands-on with TensorFlow. This phase transforms you from a Rust beginner to a capable systems programmer."
+    subtitle: "Rust + Python + Docker + TensorFlow + PyTorch",
+    icon: "🦀", color: "var(--clr-rust)", gradient: "var(--grad-rust)",
+    days: [1, 15],
+    description: "Build unshakeable foundations: Rust's ownership model, advanced Python meta-programming, Docker microservices, TensorFlow production patterns, and PyTorch mastery — 15 days, no filler."
   },
   2: {
-    title: "Phase 2: AI + PyTorch",
-    subtitle: "PyTorch Mastery + Rust for AI + AI Engineering",
-    icon: "🤖",
-    color: "var(--clr-purple)",
-    gradient: "var(--grad-ai)",
-    days: [21, 40],
-    description: "Master PyTorch, build RAG systems, fine-tune LLMs, and write ML inference engines in Rust. This phase makes you a full-stack AI engineer."
+    title: "Phase 2: AI + Rust for ML",
+    subtitle: "HuggingFace Deep Dive + Candle + Burn + SLMs + ML Engineering",
+    icon: "🤖", color: "var(--clr-purple)", gradient: "var(--grad-ai)",
+    days: [16, 28],
+    description: "Full HuggingFace ecosystem deep dive, Rust-native ML with Candle and Burn, small language model fine-tuning, PyO3 interop, and production ML engineering patterns."
   },
   3: {
-    title: "Phase 3: Blockchain + Quantum",
-    subtitle: "Solana + Substrate + Quantum Computing + Advanced AI",
-    icon: "⛓️",
-    color: "var(--clr-cyan)",
-    gradient: "var(--grad-blockchain)",
-    days: [41, 60],
-    description: "Push into frontier territory: Solana smart contracts, quantum algorithms with Qiskit, custom CUDA kernels, and your capstone project."
+    title: "Phase 3: AI Engineering & GCP",
+    subtitle: "RAG + Agents + LLMOps + Frontier Research + GCP",
+    icon: "☁️", color: "var(--clr-cyan)", gradient: "var(--grad-quantum)",
+    days: [29, 40],
+    description: "Production AI Engineering: multi-document RAG, LangGraph agents, LLMOps, QLoRA fine-tuning, frontier research (DeepSeek, MiMo, Claude Code), and GCP Cloud Run deployment."
   }
 };
 
 export const TECH_CARDS = [
-  { icon: "🦀", name: "Rust", desc: "Systems programming, ownership model, zero-cost abstractions", accent: "var(--grad-rust)", pill: "rust" },
-  { icon: "🐍", name: "Python", desc: "Advanced async, metaclasses, type system, protocols", accent: "linear-gradient(135deg,#3b82f6,#60a5fa)", pill: "python" },
-  { icon: "🧠", name: "TensorFlow", desc: "Custom training loops, tf.data, TFX production pipelines", accent: "var(--grad-blockchain)", pill: "tf" },
-  { icon: "🔥", name: "PyTorch", desc: "Autograd, Lightning, fine-tuning, torch.compile + Triton", accent: "linear-gradient(135deg,#ec4899,#f43f5e)", pill: "pytorch" },
-  { icon: "🤖", name: "AI Engineering", desc: "RAG, agents, LLMOps, vector databases, multi-agent systems", accent: "var(--grad-ai)", pill: "ai" },
-  { icon: "⛓️", name: "Blockchain", desc: "Solana, Anchor, smart contracts, Substrate, Polkadot", accent: "linear-gradient(135deg,#00d4ff,#06b6d4)", pill: "blockchain" },
-  { icon: "⚛️", name: "Quantum", desc: "Qiskit, quantum gates, Grover's/Shor's, PennyLane QML", accent: "linear-gradient(135deg,#10b981,#34d399)", pill: "quantum" },
-  { icon: "🔍", name: "AI Code Reading", desc: "Understand, analyze, and modify production AI code", accent: "linear-gradient(135deg,#8b5cf6,#a78bfa)", pill: "ai" }
+  { icon: "🦀", name: "Rust", desc: "Ownership, async/Tokio, Axum APIs, Polars, ndarray, linfa", accent: "var(--grad-rust)", pill: "rust" },
+  { icon: "🐍", name: "Python", desc: "Advanced metaprogramming, async, Pydantic v2, type system", accent: "linear-gradient(135deg,#3b82f6,#60a5fa)", pill: "python" },
+  { icon: "🐳", name: "Docker & FastAPI", desc: "Containerized microservices, multi-stage builds, Postman", accent: "var(--grad-blockchain)", pill: "docker" },
+  { icon: "🧠", name: "TensorFlow", desc: "Custom training loops, GradientTape, tf.data, Keras APIs", accent: "linear-gradient(135deg,#f59e0b,#fbbf24)", pill: "tf" },
+  { icon: "🔥", name: "PyTorch", desc: "Autograd, Lightning, LoRA fine-tuning, torch.compile", accent: "linear-gradient(135deg,#ec4899,#f43f5e)", pill: "pytorch" },
+  { icon: "🤗", name: "HuggingFace", desc: "Full ecosystem: Hub, Transformers, Datasets, PEFT, TRL, Spaces", accent: "linear-gradient(135deg,#f59e0b,#ec4899)", pill: "ai" },
+  { icon: "🕯️", name: "Candle & Burn", desc: "Rust-native ML frameworks, GGUF inference, WGPU training", accent: "linear-gradient(135deg,#10b981,#34d399)", pill: "candle" },
+  { icon: "🤖", name: "AI Engineering", desc: "RAG, LangGraph agents, LLMOps, LiteLLM, RAGAS, QLoRA", accent: "var(--grad-ai)", pill: "ai" },
+  { icon: "☁️", name: "GCP Cloud", desc: "Vertex AI, BigQuery ML, Cloud Run, Artifact Registry", accent: "linear-gradient(135deg,#00d4ff,#06b6d4)", pill: "gcp" },
+  { icon: "🔬", name: "Frontier Research", desc: "DeepSeek V4, MiMo AI, MiniMax M3, Claude Code, Diffusion LMs", accent: "linear-gradient(135deg,#8b5cf6,#a78bfa)", pill: "ai" }
 ];
 
-// Start date of the curriculum
-export const START_DATE = new Date("2026-06-10");
+export const START_DATE = new Date("2026-06-12");
+
+(function() {
+  const wdNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  let curr = new Date(START_DATE);
+  curr.setHours(0,0,0,0);
+  for (let i = 0; i < SYLLABUS.length; i++) {
+    while (curr.getDay() === 0 || curr.getDay() === 6) curr.setDate(curr.getDate() + 1);
+    const y = curr.getFullYear();
+    const m = String(curr.getMonth()+1).padStart(2,'0');
+    const d = String(curr.getDate()).padStart(2,'0');
+    SYLLABUS[i].date = `${y}-${m}-${d}`;
+    SYLLABUS[i].weekday = wdNames[curr.getDay()];
+    curr.setDate(curr.getDate() + 1);
+  }
+})();

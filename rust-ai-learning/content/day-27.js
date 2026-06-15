@@ -1,195 +1,164 @@
+// ═══════════════════════════════════════════════════════════════
+// DAY 27 — Rust WebAssembly: wasm-pack, wasm-bindgen & Browser ML
+// Phase 2, Week 6 | Monday | 4 hours
+// ═══════════════════════════════════════════════════════════════
+
 export default {
-  day: 27, date: "2026-07-14", phase: 2, week: 6, weekday: "Tuesday",
-  type: "lesson", title: "AI Engineering: LLM Prompting, Chains & Agents",
-  shortTitle: "LLM Chains & Agents", difficulty: "intermediate",
-  estimatedTime: "3.5 hours", techPills: ["python", "ai"],
-  topics: ["prompt-engineering", "chains", "agents", "tool-use", "langchain", "structured-output"],
-  description: "Master modern prompt engineering and build LLM-powered agents that reason, use tools, and handle complex multi-step tasks.",
+  day: 27, phase: 2, week: 6,
+  weekday: "Monday",
+  type: "lesson",
+  title: "Rust WebAssembly: wasm-pack, wasm-bindgen & Browser ML",
+  shortTitle: "Rust WebAssembly",
+  description: "Compile Rust to WebAssembly with wasm-pack, expose Rust functions to JavaScript, and run lightweight ML inference directly in the browser at near-native speed.",
+  topics: ["webassembly", "wasm-pack", "wasm-bindgen", "javascript-interop", "browser-ml", "wgpu-wasm"],
+  estimatedTime: "4 hours",
+  difficulty: "advanced",
+  techPills: ["rust", "webassembly"],
+
   objectives: [
-    "Apply advanced prompting: few-shot, chain-of-thought, ReAct, role prompting",
-    "Build LCEL chains for complex data flow",
-    "Create agents with tool use using LangChain's agent framework",
-    "Extract structured data from LLM outputs using Pydantic",
-    "Handle errors and fallbacks in LLM chains",
-    "Understand token budgeting and context window management"
+    "Compile a Rust project to WebAssembly using wasm-pack build",
+    "Use #[wasm_bindgen] to expose Rust functions and structs to JavaScript",
+    "Pass typed arrays (Float32Array) between JavaScript and Rust/WASM",
+    "Import JavaScript APIs (Math, console, fetch) into Rust via wasm-bindgen",
+    "Run a simple ML inference algorithm (k-NN, linear model) entirely in WASM",
+    "Benchmark Rust WASM vs JavaScript for numerical compute tasks"
   ],
-  theory: `
-<h3>Prompt Engineering Techniques</h3>
-<pre><code class="language-python">from langchain_openai import ChatOpenAI
-from langchain_core.prompts import ChatPromptTemplate, FewShotChatMessagePromptTemplate
-from langchain_core.output_parsers import StrOutputParser, JsonOutputParser
-from langchain_core.pydantic_v1 import BaseModel, Field
-from langchain_core.runnables import RunnableLambda, RunnableParallel
-from typing import Literal
 
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+  theory: `<h3>Why WebAssembly for AI?</h3>
+<p>WebAssembly (WASM) executes at near-native speed in all modern browsers and Node.js, without plugins. Rust compiles to WASM with zero-cost abstractions and no garbage collector pauses — perfect for low-latency browser-side ML inference.</p>
 
-# ── 1. Few-Shot Prompting ─────────────────────────────────────
-examples = [
-    {"input": "The movie was terrible", "output": "negative"},
-    {"input": "Absolutely loved every minute!", "output": "positive"},
-    {"input": "It was okay, nothing special", "output": "neutral"},
-]
+<h3>Project Setup</h3>
+<pre><code class="language-bash"># Install wasm-pack
+curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
 
-few_shot_prompt = FewShotChatMessagePromptTemplate(
-    examples=examples,
-    example_prompt=ChatPromptTemplate.from_messages([("human", "{input}"), ("ai", "{output}")]),
-)
+# Create WASM project
+cargo new --lib wasm-ml
+cd wasm-ml</code></pre>
 
-sentiment_chain = (
-    ChatPromptTemplate.from_messages([
-        ("system", "Classify sentiment. Reply with one word: positive, negative, or neutral."),
-        few_shot_prompt,
-        ("human", "{text}"),
-    ])
-    | llm | StrOutputParser()
-)
+<pre><code class="language-toml"># Cargo.toml
+[lib]
+crate-type = ["cdylib", "rlib"]
 
-print(sentiment_chain.invoke({"text": "This product exceeded my expectations!"}))
+[dependencies]
+wasm-bindgen = "0.2"
+js-sys        = "0.3"
+web-sys       = { version = "0.3", features = ["console","Window","Document"] }
+serde         = { version = "1", features = ["derive"] }
+serde-wasm-bindgen = "0.6"
+getrandom     = { version = "0.2", features = ["js"] }
 
-# ── 2. Chain-of-Thought (CoT) ─────────────────────────────────
-cot_prompt = ChatPromptTemplate.from_messages([("system", """
-You are a careful reasoning assistant. Think step by step:
-1. Analyze the problem
-2. Break it into sub-problems
-3. Solve each sub-problem
-4. Combine for final answer
-Always show your reasoning before the answer.
-"""), ("human", "{problem}")])
+[profile.release]
+opt-level = "z"     # Optimise for size
+lto = true          # Link-time optimisation</code></pre>
 
-cot_chain = cot_prompt | llm | StrOutputParser()
+<h3>Exposing Rust to JavaScript</h3>
+<pre><code class="language-rust">use wasm_bindgen::prelude::*;
+use js_sys::Float32Array;
 
-# ── 3. Structured Output with Pydantic ───────────────────────
-class CodeReview(BaseModel):
-    has_bugs: bool = Field(description="Whether bugs were found")
-    severity: Literal["low", "medium", "high", "critical"] = Field(description="Bug severity")
-    bugs: list[str] = Field(description="List of specific bugs found")
-    suggestions: list[str] = Field(description="Improvement suggestions")
-    score: int = Field(description="Code quality score 0-10", ge=0, le=10)
+/// K-Nearest Neighbour classifier running in WASM
+#[wasm_bindgen]
+pub struct KnnClassifier {
+    train_x: Vec&lt;Vec&lt;f32&gt;&gt;,
+    train_y: Vec&lt;u32&gt;,
+    k: usize,
+}
 
-parser = JsonOutputParser(pydantic_object=CodeReview)
-review_chain = (
-    ChatPromptTemplate.from_messages([
-        ("system", "You are a senior code reviewer. Return JSON only."),
-        ("human", "Review this code:\n{code}\n\n{format_instructions}"),
-    ]).partial(format_instructions=parser.get_format_instructions())
-    | llm | parser
-)
+#[wasm_bindgen]
+impl KnnClassifier {
+    #[wasm_bindgen(constructor)]
+    pub fn new(k: usize) -&gt; KnnClassifier {
+        KnnClassifier { train_x: vec![], train_y: vec![], k }
+    }
 
-result = review_chain.invoke({"code": "def add(a, b):\n    return a + b + 1  # BUG"})
-print(f"Has bugs: {result['has_bugs']}, Score: {result['score']}/10")
-</code></pre>
+    pub fn fit(&amp;mut self, x_flat: &amp;[f32], y: &amp;[u32], n_features: usize) {
+        self.train_x = x_flat.chunks(n_features).map(|c| c.to_vec()).collect();
+        self.train_y = y.to_vec();
+    }
 
-<h3>Building an Agent with Tools</h3>
-<pre><code class="language-python">from langchain.agents import create_react_agent, AgentExecutor
-from langchain.tools import tool
-from langchain import hub
-import requests, json, math
+    pub fn predict(&amp;self, point: &amp;[f32]) -&gt; u32 {
+        let mut dists: Vec&lt;(f32, u32)&gt; = self.train_x.iter()
+            .zip(self.train_y.iter())
+            .map(|(x, &amp;y)| {
+                let d = x.iter().zip(point.iter())
+                    .map(|(a, b)| (a - b).powi(2))
+                    .sum::&lt;f32&gt;()
+                    .sqrt();
+                (d, y)
+            })
+            .collect();
+        dists.sort_by(|a, b| a.0.partial_cmp(&amp;b.0).unwrap());
+        let mut votes = std::collections::HashMap::new();
+        for (_, label) in dists.iter().take(self.k) {
+            *votes.entry(label).or_insert(0) += 1;
+        }
+        **votes.iter().max_by_key(|(_, v)| *v).unwrap().0
+    }
 
-# ── Define Tools ───────────────────────────────────────────────
-@tool
-def calculate(expression: str) -> str:
-    """Evaluate a mathematical expression. Input: math expression string."""
-    try:
-        # Safe eval — only math operations
-        result = eval(expression, {"__builtins__": {}}, vars(math))
-        return str(result)
-    except Exception as e:
-        return f"Error: {e}"
+    pub fn predict_batch(&amp;self, x_flat: &amp;[f32], n_features: usize) -&gt; Vec&lt;u32&gt; {
+        x_flat.chunks(n_features).map(|p| self.predict(p)).collect()
+    }
+}
 
-@tool
-def search_web(query: str) -> str:
-    """Search the web for current information. Input: search query string."""
-    # In production: use SerpAPI, Tavily, or Brave Search API
-    # Mock for demo:
-    return f"Search results for '{query}': [Result 1] [Result 2] [Result 3]"
+/// Fast dot product: Float32Array in, scalar out
+#[wasm_bindgen]
+pub fn dot_product(a: &amp;[f32], b: &amp;[f32]) -&gt; f32 {
+    a.iter().zip(b.iter()).map(|(x, y)| x * y).sum()
+}
 
-@tool
-def get_weather(city: str) -> str:
-    """Get current weather for a city. Input: city name."""
-    try:
-        r = requests.get(f"https://wttr.in/{city}?format=3", timeout=5)
-        return r.text
-    except Exception:
-        return f"Could not get weather for {city}"
+/// Log to browser console
+#[wasm_bindgen]
+pub fn greet(name: &amp;str) {
+    web_sys::console::log_1(&amp;format!("Hello from Rust WASM, {name}!").into());
+}</code></pre>
 
-tools = [calculate, search_web, get_weather]
+<h3>Using in JavaScript / TypeScript</h3>
+<pre><code class="language-javascript">// Build: wasm-pack build --target bundler
+// Install: npm install
 
-# ── Create Agent ───────────────────────────────────────────────
-# ReAct: Reason + Act — the most reliable agent pattern
-react_prompt = hub.pull("hwchase17/react")  # Community ReAct prompt template
+import init, { KnnClassifier, dot_product, greet } from "./pkg/wasm_ml.js";
 
-agent = create_react_agent(llm=llm, tools=tools, prompt=react_prompt)
+await init();   // Load the WASM module
 
-agent_executor = AgentExecutor(
-    agent=agent,
-    tools=tools,
-    verbose=True,          # Print reasoning steps
-    max_iterations=5,      # Safety limit
-    handle_parsing_errors=True,
-    return_intermediate_steps=True,
-)
+greet("World");  // Logs to console
 
-result = agent_executor.invoke({
-    "input": "What is the square root of 2024? Also, what's the weather in Mumbai?"
-})
-print(f"Final answer: {result['output']}")
-</code></pre>
-  `,
+// Train and predict in WASM
+const knn = new KnnClassifier(3);
+const trainX = new Float32Array([0,0, 0,1, 1,0, 1,1, 5,5, 5,6, 6,5, 6,6]);
+const trainY = new Uint32Array( [0,  0,  0,  0,  1,  1,  1,  1]);
+knn.fit(trainX, trainY, 2);   // n_features=2
+
+const testPoint = new Float32Array([0.5, 0.5]);
+console.log("Predicted class:", knn.predict(testPoint));  // 0
+
+// Benchmark: Rust WASM vs JS dot product
+const a = new Float32Array(1_000_000).fill(1.5);
+const b = new Float32Array(1_000_000).fill(2.0);
+
+const t0 = performance.now();
+const rust_result = dot_product(a, b);
+console.log(\`Rust WASM: \${performance.now()-t0:.2f}ms, result=\${rust_result}\`);
+
+const t1 = performance.now();
+let js_result = 0; for (let i=0; i&lt;a.length; i++) js_result += a[i]*b[i];
+console.log(\`JavaScript: \${performance.now()-t1:.2f}ms, result=\${js_result}\`);</code></pre>
+
+<div class="info-box tip">💡 <strong>WASM Size Optimisation:</strong> Use <code>opt-level = "z"</code> and <code>wasm-opt</code> (included in wasm-pack) to minimise WASM binary size. A typical KNN classifier compiles to under 50KB — smaller than most JavaScript framework bundles.</div>`,
+
   resources: [
-    { title: "Prompt Engineering Guide", url: "https://www.promptingguide.ai/", type: "article" },
-    { title: "LangChain LCEL Documentation", url: "https://python.langchain.com/docs/concepts/lcel/", type: "official" },
-    { title: "LangChain Agents Guide", url: "https://python.langchain.com/docs/concepts/agents/", type: "official" },
-    { title: "ReAct Paper (Yao et al.)", url: "https://arxiv.org/abs/2210.03629", type: "article" },
-    { title: "OpenAI Function Calling", url: "https://platform.openai.com/docs/guides/function-calling", type: "official" }
+    { title: "wasm-pack Official Guide", url: "https://rustwasm.github.io/wasm-pack/book/", type: "official" },
+    { title: "wasm-bindgen Documentation", url: "https://rustwasm.github.io/docs/wasm-bindgen/", type: "official" },
+    { title: "Rust WASM Book", url: "https://rustwasm.github.io/docs/book/", type: "official" },
+    { title: "web-sys API Docs", url: "https://rustwasm.github.io/wasm-bindgen/api/web_sys/", type: "official" },
+    { title: "wasm-pack GitHub", url: "https://github.com/rustwasm/wasm-pack", type: "official" }
   ],
+
   exercises: [
-    { title: "Build a Code Review Agent", description: "Create an agent with 3 tools: (1) run_python(code) — execute code in a sandbox, (2) search_docs(query) — search Python/Rust documentation, (3) check_style(code) — run flake8. Give it a buggy Python script and let it diagnose and fix it.", hint: "Use subprocess.run() for safe code execution. Add a timeout to prevent infinite loops." },
-    { title: "Structured Entity Extraction", description: "Build a pipeline that takes any news article URL and extracts: company names, people, dates, financial figures, and sentiment. Use Pydantic for structure. Test on 5 different tech news articles.", hint: "from langchain_community.document_loaders import WebBaseLoader. Define NewsArticle(BaseModel) with relevant fields." }
+    { title: "Build and test in browser", description: "Create a wasm-pack project that exposes a matrix_multiply(a, b, n) function taking two Float32Array inputs and returning a Float32Array result. Test it from an HTML page using <script type='module'>.", hint: "Use wasm-pack build --target web for direct browser use without a bundler." },
+    { title: "WASM linear model", description: "Implement a LinearModel WASM struct with fit(x, y) using least squares and predict(x) methods. Verify predictions match sklearn's LinearRegression for the same dataset.", hint: "Least squares: coef = (X^T X)^{-1} X^T y. Implement 2x2 matrix inversion manually for 1-feature case." }
   ],
-  aiCode: `
-<pre><code class="language-python"># AI-generated: Self-critique chain (model reviews its own output)
-from langchain_core.runnables import RunnableBranch
 
-initial_chain = ChatPromptTemplate.from_messages([
-    ("system", "You are a helpful assistant."),
-    ("human", "{question}")
-]) | llm | StrOutputParser()
-
-critique_chain = ChatPromptTemplate.from_messages([
-    ("system", "Critique the following answer for accuracy, completeness, and clarity. Score 0-10."),
-    ("human", "Question: {question}\nAnswer: {answer}\n\nCritique and score:"),
-]) | llm | StrOutputParser()
-
-refinement_chain = ChatPromptTemplate.from_messages([
-    ("system", "Improve this answer based on the critique."),
-    ("human", "Original: {answer}\nCritique: {critique}\nImproved answer:"),
-]) | llm | StrOutputParser()
-
-def self_refine(inputs):
-    answer   = initial_chain.invoke({"question": inputs["question"]})
-    critique = critique_chain.invoke({"question": inputs["question"], "answer": answer})
-    final    = refinement_chain.invoke({"answer": answer, "critique": critique})
-    return {"answer": final, "critique": critique, "original": answer}
-</code></pre>
-<div class="info-box note">
-  <strong>AI Code Analysis — Self-Critique:</strong>
-  <ol>
-    <li>This runs 3 LLM calls per question — what's the latency/cost tradeoff? When is it worth it?</li>
-    <li>The critique chain has no structure — how would you make it score reliability more objectively?</li>
-    <li>What is "Constitutional AI" and how does it relate to this self-critique pattern?</li>
-  </ol>
-</div>
-  `,
-  quiz: [{
-    question: "What is the key difference between an LLM 'chain' and an LLM 'agent'?",
-    options: [
-      "Chains use GPT-4, agents use open-source models",
-      "A chain executes a fixed, predetermined sequence of steps. An agent dynamically decides which tools to call and in what order based on the task and intermediate results.",
-      "Agents are always better — chains are just simpler agents",
-      "Chains support streaming output, agents do not"
-    ],
-    answer: 1,
-    explanation: "A chain is like a function: input → fixed steps → output. An agent is like a loop: observe → reason → act → observe → reason → act until done. Agents are more powerful but less predictable — they can get stuck in loops or make unexpected tool calls. Use chains when the workflow is known; use agents for open-ended tasks."
-  }]
+  quiz: [
+    { question: "What is the primary advantage of Rust WASM over JavaScript for numerical computation?", options: ["It has access to more APIs", "Rust compiles to WASM that executes at near-native CPU speed without garbage collection pauses, unlike JavaScript's JIT-compiled code with GC interruptions", "It is easier to debug", "It uses less bandwidth"], answer: 1, explanation: "JavaScript's V8 JIT is impressive but pauses for GC. Rust WASM has no allocator in the hot path (when using stack allocation), executes at predictable near-native speed, and can use SIMD intrinsics via wasm-simd." },
+    { question: "What does `#[wasm_bindgen]` do to a Rust struct or function?", options: ["It compiles the item to native code", "It generates JavaScript bindings so the struct/function can be imported and used directly from JavaScript with TypeScript type definitions", "It enables async execution", "It serialises to JSON automatically"], answer: 1, explanation: "wasm_bindgen generates the JavaScript glue code, TypeScript .d.ts type definitions, and handles ABI conversions between WASM memory and JavaScript types. The wasm-pack tool bundles all of this into an NPM package." }
+  ]
 };

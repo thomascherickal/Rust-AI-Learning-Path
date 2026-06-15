@@ -1,304 +1,236 @@
+// ═══════════════════════════════════════════════════════════════
+// DAY 39 — PROJECT 16: Capstone — Full-Stack AI Service with Rust + Python on GCP
+// Phase 3, Week 8 | Wednesday | 4 hours
+// ═══════════════════════════════════════════════════════════════
+
 export default {
-  day: 39, date: "2026-07-30", phase: 2, week: 8, weekday: "Thursday",
-  type: "project", title: "PROJECT 16: Fine-tune Mistral 7B with QLoRA",
-  shortTitle: "Mistral Fine-tuning", difficulty: "expert",
-  estimatedTime: "6 hours", techPills: ["pytorch", "python", "ai"],
-  topics: ["mistral", "qlora", "peft", "trl", "sft-trainer", "custom-dataset", "dpo"],
-  description: "Fine-tune Mistral 7B on a custom instruction dataset using QLoRA — achieving GPT-3.5 level quality on a single 24GB GPU.",
+  day: 39, phase: 3, week: 8,
+  weekday: "Wednesday",
+  type: "project",
+  title: "PROJECT 16: Capstone \u2014 Full-Stack AI Service with Rust + Python on GCP",
+  shortTitle: "Capstone AI Service",
+  description: "Build the course capstone: a production-grade AI service combining a Rust high-performance API gateway (Axum) with a Python ML backend (FastAPI + LLM), containerised with Docker Compose, deployed to Cloud Run, and monitored end-to-end.",
+  topics: ["capstone", "axum", "fastapi", "docker-compose", "cloud-run", "rag", "monitoring"],
+  estimatedTime: "4 hours",
+  difficulty: "advanced",
+  techPills: ["rust", "python", "cloud", "ai"],
 
   objectives: [
-    "Prepare a custom instruction dataset in ShareGPT/Alpaca format",
-    "Fine-tune Mistral 7B with QLoRA using TRL SFTTrainer",
-    "Achieve substantial quality improvement over base model on your task",
-    "Export merged model and run inference locally with Ollama",
-    "Evaluate quality before/after fine-tuning",
-    "Push trained adapter to Hugging Face Hub"
+    "Design a two-tier architecture: Rust Axum gateway (auth, rate-limiting, caching) + Python FastAPI ML backend",
+    "Build the Rust gateway with JWT authentication, Redis-backed rate limiting, and response caching",
+    "Build the Python backend with a RAG pipeline, streaming responses, and Prometheus metrics",
+    "Wire together with Docker Compose for local development and testing",
+    "Deploy both services to Cloud Run with private networking via VPC Connector",
+    "Set up end-to-end monitoring: Cloud Monitoring dashboards + RAGAS weekly evaluation"
   ],
 
-  theory: `
-<h3>Data Preparation — The Most Important Step</h3>
-<p>Model quality is 80% data, 20% training. Garbage in = garbage out.</p>
+  theory: `<h3>Capstone Architecture</h3>
+<pre><code class="language-bash">                    Internet
+                       |
+              [Rust Axum Gateway :8080]
+              ├── JWT Auth middleware
+              ├── Rate limiter (Redis)
+              ├── Response cache (Redis)
+              └── Reverse proxy → Python ML API
 
-<pre><code class="language-python">import json, random
-from pathlib import Path
-from datasets import Dataset
-from transformers import AutoTokenizer
+              [Python FastAPI ML :8000]
+              ├── /ask  — RAG pipeline (LangChain + ChromaDB)
+              ├── /embed — Text embeddings
+              ├── /stream — SSE streaming responses
+              └── /metrics — Prometheus metrics
 
-# ─── STEP 1: Data Format ───────────────────────────────────────
-# Alpaca format (simple)
-alpaca_sample = {
-    "instruction": "Explain Rust's ownership model",
-    "input": "",  # Optional context
-    "output": "Rust's ownership model is..."
+              [Redis :6379]  ← Shared state
+
+              [ChromaDB :8001] ← Vector store
+
+              Cloud Run: Rust service (public)
+              Cloud Run: Python service (private, VPC only)
+              Memorystore: Redis (managed)</code></pre>
+
+<h3>1. Rust Axum Gateway</h3>
+<pre><code class="language-rust">use axum::{
+    Router, Json,
+    extract::{State, TypedHeader},
+    middleware::{self, Next},
+    response::Response,
+    http::{Request, StatusCode},
+};
+use std::sync::Arc;
+use redis::AsyncCommands;
+
+#[derive(Clone)]
+struct AppState {
+    redis: redis::aio::ConnectionManager,
+    ml_backend_url: String,
+    jwt_secret: String,
 }
 
-# ShareGPT format (multi-turn)
-sharegpt_sample = {
-    "conversations": [
-        {"from": "system", "value": "You are a Rust expert."},
-        {"from": "human", "value": "Explain ownership in Rust."},
-        {"from": "gpt", "value": "Rust ownership ensures each value has one owner..."},
-    ]
+// Rate limiting middleware
+async fn rate_limit(
+    State(state): State&lt;Arc&lt;AppState&gt;&gt;,
+    req: Request&lt;axum::body::Body&gt;,
+    next: Next&lt;axum::body::Body&gt;,
+) -&gt; Result&lt;Response, StatusCode&gt; {
+    // Extract IP from X-Forwarded-For header
+    let ip = req.headers()
+        .get("x-forwarded-for")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("unknown");
+
+    let key = format!("rate:{ip}");
+    let mut conn = state.redis.clone();
+
+    // 60 requests per minute per IP
+    let count: i64 = conn.incr(&amp;key, 1).await.unwrap_or(0);
+    if count == 1 {
+        let _: () = conn.expire(&amp;key, 60).await.unwrap_or(());
+    }
+    if count &gt; 60 {
+        return Err(StatusCode::TOO_MANY_REQUESTS);
+    }
+    Ok(next.run(req).await)
 }
 
-# Mistral chat template format (what we'll use)
-def format_mistral(sample: dict) -> str:
-    """Convert to Mistral instruction format."""
-    system = sample.get("system", "You are a helpful AI assistant.")
-    return (
-        f"<s>[INST] <<SYS>>\n{system}\n<</SYS>>\n\n"
-        f"{sample['instruction']} [/INST] "
-        f"{sample['output']} </s>"
-    )
+// Proxy /ask to Python ML backend with caching
+async fn ask_handler(
+    State(state): State&lt;Arc&lt;AppState&gt;&gt;,
+    Json(body): Json&lt;serde_json::Value&gt;,
+) -&gt; Result&lt;Json&lt;serde_json::Value&gt;, StatusCode&gt; {
+    let question = body["question"].as_str().unwrap_or("").to_string();
+    let cache_key = format!("cache:{}", sha256(&amp;question));
 
-# ─── STEP 2: Dataset Quality Checks ───────────────────────────
-def filter_samples(samples: list[dict]) -> list[dict]:
-    """Remove low-quality samples before training."""
-    clean = []
-    for s in samples:
-        # Skip too short
-        if len(s.get("output", "")) < 50: continue
-        # Skip too long (>2048 tokens)
-        if len(s.get("output", "").split()) > 400: continue
-        # Skip if output looks like truncation
-        if s["output"].endswith("..."): continue
-        clean.append(s)
-    return clean
+    let mut conn = state.redis.clone();
 
-# ─── STEP 3: Create Dataset ───────────────────────────────────
-# Generate training data about Rust + AI topics
-training_data = [
-    {
-        "instruction": "What is the difference between Arc and Rc in Rust?",
-        "output": "Arc (Atomic Reference Counting) and Rc (Reference Counting) both enable multiple ownership...",
-        "system": "You are a Rust programming expert."
-    },
-    {
-        "instruction": "How does attention mechanism work in transformers?",
-        "output": "The attention mechanism computes a weighted sum of value vectors...",
-        "system": "You are an AI/ML expert."
-    },
-    # ... 500-1000 samples ideally
-]
+    // Check cache first (TTL: 1 hour)
+    if let Ok(cached) = conn.get::&lt;_, String&gt;(&amp;cache_key).await {
+        if let Ok(val) = serde_json::from_str(&amp;cached) {
+            return Ok(Json(val));
+        }
+    }
 
-clean_data = filter_samples(training_data)
-random.shuffle(clean_data)
-split = int(len(clean_data) * 0.9)
-train_samples = clean_data[:split]
-test_samples  = clean_data[split:]
+    // Forward to Python ML backend
+    let client = reqwest::Client::new();
+    let resp = client.post(format!("{}/ask", state.ml_backend_url))
+        .json(&amp;body)
+        .send().await.map_err(|_| StatusCode::BAD_GATEWAY)?
+        .json::&lt;serde_json::Value&gt;().await.map_err(|_| StatusCode::BAD_GATEWAY)?;
 
-# Save as JSONL
-Path("data").mkdir(exist_ok=True)
-with open("data/train.jsonl", "w") as f:
-    for s in train_samples: f.write(json.dumps(s) + "\n")
-with open("data/test.jsonl", "w") as f:
-    for s in test_samples: f.write(json.dumps(s) + "\n")
+    // Cache for 1 hour
+    let _: () = conn.set_ex(&amp;cache_key, resp.to_string(), 3600).await.unwrap_or(());
+    Ok(Json(resp))
+}</code></pre>
 
-print(f"Train: {len(train_samples)}, Test: {len(test_samples)}")
-</code></pre>
+<h3>2. Docker Compose (Local Dev)</h3>
+<pre><code class="language-yaml"># docker-compose.yml
+version: "3.9"
+services:
+  gateway:
+    build: ./rust-gateway
+    ports: ["8080:8080"]
+    environment:
+      ML_BACKEND_URL: http://ml-backend:8000
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: dev-secret-change-in-prod
+    depends_on: [redis, ml-backend]
 
-<pre><code class="language-python"># ─── STEP 4: QLoRA Training ────────────────────────────────────
-import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
-from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
-from trl import SFTTrainer, SFTConfig
-from datasets import load_dataset
+  ml-backend:
+    build: ./python-backend
+    environment:
+      OPENAI_API_KEY: \${OPENAI_API_KEY}
+      REDIS_URL: redis://redis:6379
+      CHROMA_HOST: chromadb
+    depends_on: [redis, chromadb]
+    # Not exposed externally — only accessible via gateway
 
-model_id = "mistralai/Mistral-7B-v0.3"  # or Llama-3.1-8B-Instruct
+  redis:
+    image: redis:7-alpine
+    volumes: [redis_data:/data]
 
-# 4-bit quantization
-bnb = BitsAndBytesConfig(
-    load_in_4bit=True,
-    bnb_4bit_quant_type="nf4",
-    bnb_4bit_compute_dtype=torch.bfloat16,
-    bnb_4bit_use_double_quant=True,
-)
+  chromadb:
+    image: chromadb/chroma:latest
+    volumes: [chroma_data:/chroma/chroma]
 
-model = AutoModelForCausalLM.from_pretrained(
-    model_id, quantization_config=bnb,
-    device_map="auto", attn_implementation="eager"
-)
-tokenizer = AutoTokenizer.from_pretrained(model_id)
-tokenizer.pad_token = tokenizer.eos_token
-tokenizer.padding_side = "right"
+  prometheus:
+    image: prom/prometheus:latest
+    volumes: [./prometheus.yml:/etc/prometheus/prometheus.yml]
+    ports: ["9090:9090"]
 
-model = prepare_model_for_kbit_training(model)
+  grafana:
+    image: grafana/grafana:latest
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
 
-peft_config = LoraConfig(
-    r=16, lora_alpha=32,
-    target_modules=["q_proj", "k_proj", "v_proj", "o_proj",
-                    "gate_proj", "up_proj", "down_proj"],
-    lora_dropout=0.05, bias="none", task_type="CAUSAL_LM"
-)
+volumes:
+  redis_data:
+  chroma_data:</code></pre>
 
-model = get_peft_model(model, peft_config)
-model.print_trainable_parameters()
+<h3>3. Deployment to Cloud Run</h3>
+<pre><code class="language-bash">PROJECT=my-gcp-project
+REGION=us-central1
 
-dataset = load_dataset("json", data_files={"train": "data/train.jsonl", "test": "data/test.jsonl"})
+# Deploy Python backend (private — not publicly accessible)
+gcloud run deploy ml-backend     --image $REGION-docker.pkg.dev/$PROJECT/ml/ml-backend:v1     --region $REGION     --no-allow-unauthenticated \  # Private endpoint
+    --set-secrets OPENAI_API_KEY=openai-key:latest     --memory 2Gi --cpu 2
 
-sft_config = SFTConfig(
-    output_dir="mistral-qlora",
-    num_train_epochs=3,
-    per_device_train_batch_size=2,
-    gradient_accumulation_steps=8,          # Effective batch = 16
-    gradient_checkpointing=True,
-    learning_rate=2e-4,
-    weight_decay=0.001,
-    bf16=True, fp16=False,
-    max_grad_norm=0.3,
-    warmup_ratio=0.03,
-    lr_scheduler_type="cosine",
-    logging_steps=5, save_steps=100,
-    evaluation_strategy="steps", eval_steps=50,
-    load_best_model_at_end=True,
-    max_seq_length=2048,
-    packing=True,
-    report_to="wandb",
-)
+BACKEND_URL=$(gcloud run services describe ml-backend --region $REGION --format='value(status.url)')
 
-trainer = SFTTrainer(
-    model=model,
-    tokenizer=tokenizer,
-    args=sft_config,
-    train_dataset=dataset["train"],
-    eval_dataset=dataset["test"],
-    formatting_func=format_mistral,
-    peft_config=peft_config,
-)
+# Deploy Rust gateway (public)
+gcloud run deploy rust-gateway     --image $REGION-docker.pkg.dev/$PROJECT/ml/rust-gateway:v1     --region $REGION     --allow-unauthenticated     --set-env-vars ML_BACKEND_URL=$BACKEND_URL     --set-secrets JWT_SECRET=jwt-secret:latest,REDIS_URL=redis-url:latest     --memory 512Mi --cpu 1     --min-instances 1     --max-instances 20
 
-trainer.train()
-trainer.model.save_pretrained("mistral-qlora/final")
+GATEWAY_URL=$(gcloud run services describe rust-gateway --region $REGION --format='value(status.url)')
+echo "API available at: $GATEWAY_URL"
 
-# ─── STEP 5: Merge and test ────────────────────────────────────
-from peft import AutoPeftModelForCausalLM
+# Test end-to-end
+curl -X POST "$GATEWAY_URL/ask"   -H "Authorization: Bearer $(generate_jwt)"   -H "Content-Type: application/json"   -d '{"question": "What is Rust ownership?"}'</code></pre>
 
-merged = AutoPeftModelForCausalLM.from_pretrained(
-    "mistral-qlora/final", device_map="auto", torch_dtype=torch.bfloat16
-)
-merged = merged.merge_and_unload()
-merged.save_pretrained("mistral-7b-finetuned")
-tokenizer.save_pretrained("mistral-7b-finetuned")
-
-# Push to HuggingFace Hub
-merged.push_to_hub("your-username/mistral-7b-rust-ai")
-tokenizer.push_to_hub("your-username/mistral-7b-rust-ai")
-
-# Test inference
-pipe = pipeline("text-generation", model=merged, tokenizer=tokenizer)
-result = pipe("Explain Rust's borrow checker:", max_new_tokens=200, temperature=0.7)
-print(result[0]["generated_text"])
-</code></pre>
-  `,
+<div class="info-box tip">💡 <strong>Service-to-Service Auth:</strong> For Cloud Run services calling each other privately, use a service account with the <code>roles/run.invoker</code> role. The calling service attaches a Google-signed OIDC token to each request. This is more secure than API keys and rotates automatically.</div>`,,
 
   project: {
-    icon: "🚀",
+    icon: "\ud83d\ude80",
     num: 16,
-    title: "Fine-tune Mistral 7B with QLoRA",
-    requirements: [
-      "Custom instruction dataset: ≥200 samples on your chosen domain",
-      "QLoRA with 4-bit NF4 quantization + double quant",
-      "LoRA: r=16, alpha=32, all attention + MLP modules",
-      "SFTTrainer with gradient checkpointing + packing",
-      "Qualitative before/after evaluation on 10 test prompts"
-    ],
-    deliverables: [
-      "Trained adapter saved to disk",
-      "Merged model pushed to HuggingFace Hub",
-      "Before/after comparison: base model vs fine-tuned (10 prompts)",
-      "Training loss curve plot",
-      "Notes: What was your domain? What quality improvements did you observe?"
-    ],
-    steps: [
-      "Choose a domain: Rust docs, AI concepts, your own expertise",
-      "Generate 200-500 (instruction, output) pairs — manually or with GPT-4",
-      "Format in Mistral chat template and split train/test",
-      "Set up QLoRA config (4-bit + LoRA)",
-      "Train with SFTTrainer for 3 epochs",
-      "Generate responses from base model on 10 test prompts",
-      "Generate responses from fine-tuned model on same 10 prompts",
-      "Compare and document quality improvements"
-    ]
-  },
+    title: "Capstone: Full-Stack AI Service (Rust Gateway + Python ML + GCP)",
+    requirements: ["Rust Axum gateway with JWT auth and Redis rate limiting (60 req/min/IP)",
+        "Python FastAPI ML backend with RAG pipeline returning answers with sources",
+        "Docker Compose configuration bringing up all 5 services locally",
+        "Both services deployed to Cloud Run (gateway public, backend private)",
+        "Prometheus metrics endpoint on ML backend with latency histogram"],
+    deliverables: ["docker compose up starts the full stack successfully",
+        "curl to gateway /ask returns an AI answer with source citations",
+        "Requests beyond rate limit return HTTP 429 Too Many Requests",
+        "Second identical question returns cached response with lower latency",
+        "Cloud Run gateway URL responds to authenticated requests",
+        "Grafana dashboard screenshot showing request rate and latency"],
+    steps: ["Scaffold project: rust-gateway/, python-backend/, docker-compose.yml",
+        "Build Python FastAPI ML backend with /ask and /metrics endpoints",
+        "Test Python backend standalone: uvicorn app.main:app",
+        "Build Rust Axum gateway with rate limiting and proxy logic",
+        "Test Rust gateway: cargo run -- connects to Python backend",
+        "Write docker-compose.yml with all services and health checks",
+        "docker compose up and test end-to-end with curl",
+        "Add Redis semantic caching to the gateway",
+        "Build production Docker images and push to Artifact Registry",
+        "Deploy Python backend (private) then Rust gateway (public) to Cloud Run",
+        "Verify end-to-end in production with JWT tokens",
+        "Set up Prometheus scraping and Grafana dashboard"]
+  }
 
   resources: [
-    { title: "Mistral 7B on HuggingFace", url: "https://huggingface.co/mistralai/Mistral-7B-v0.3", type: "official" },
-    { title: "TRL SFTTrainer Docs", url: "https://huggingface.co/docs/trl/sft_trainer", type: "official" },
-    { title: "QLoRA Paper", url: "https://arxiv.org/abs/2305.14314", type: "article" },
-    { title: "Axolotl — Best Fine-tuning Framework", url: "https://github.com/axolotl-org/axolotl", type: "tool" },
-    { title: "Alpaca Dataset Generator", url: "https://github.com/tatsu-lab/stanford_alpaca", type: "tool" },
-    { title: "Open Hermes 2.5 Dataset", url: "https://huggingface.co/datasets/teknium/OpenHermes-2.5", type: "tool" }
+    { title: "Axum Documentation", url: "https://docs.rs/axum/latest/axum/", type: "official" },
+    { title: "Cloud Run Service-to-Service Auth", url: "https://cloud.google.com/run/docs/authenticating/service-to-service", type: "official" },
+    { title: "Docker Compose Reference", url: "https://docs.docker.com/compose/compose-file/", type: "official" },
+    { title: "Redis Caching Patterns", url: "https://redis.io/docs/manual/patterns/", type: "official" },
+    { title: "Prometheus + Grafana Setup", url: "https://prometheus.io/docs/visualization/grafana/", type: "official" },
+    { title: "Google Secret Manager", url: "https://cloud.google.com/secret-manager/docs", type: "official" }
   ],
 
   exercises: [
-    {
-      title: "DPO Fine-tuning",
-      description: "After SFT, apply Direct Preference Optimization (DPO) to further align the model. Create 50 preference pairs: (prompt, chosen_response, rejected_response). Use TRL's DPOTrainer. Compare: SFT-only vs SFT+DPO on your test prompts.",
-      hint: "from trl import DPOTrainer, DPOConfig. Dataset needs 'prompt', 'chosen', 'rejected' columns."
-    },
-    {
-      title: "Flash Attention Speedup",
-      description: "Enable Flash Attention 2 for your training run. Compare training speed (steps/second), GPU memory usage, and final model quality with and without Flash Attention. Install: pip install flash-attn --no-build-isolation",
-      hint: "AutoModelForCausalLM.from_pretrained(..., attn_implementation='flash_attention_2'). Requires Ampere+ GPU (A100, RTX 3090, 4090)."
-    }
+    { title: "Add JWT authentication", description: "Implement JWT middleware in the Rust Axum gateway. On POST /ask, extract the Bearer token from the Authorization header, verify its signature with a secret (use the jsonwebtoken crate), and reject requests with 401 Unauthorized if invalid or expired. Write a test that generates a valid JWT and one that sends an expired token.", hint: "Use the jsonwebtoken crate: `decode::<Claims>(token, &DecodingKey::from_secret(secret), &Validation::default())`. Claims should include sub (user_id) and exp (expiry Unix timestamp)." },
+    { title: "Implement semantic caching", description: "Upgrade the Redis cache to semantic caching: instead of exact string match, embed the question with a local embedding model, then query ChromaDB for similar cached answers (cosine similarity > 0.95). If a close match exists, return the cached answer. This dramatically improves cache hit rate.", hint: "Store (embedding, answer) pairs in ChromaDB. On each request, embed the query and call collection.query(query_embeddings=[emb], n_results=1). If the returned distance < 0.05 (cosine), return the cached answer." }
   ],
 
-  aiCode: `
-<pre><code class="language-python"># AI-generated: Custom data generation pipeline for fine-tuning
-from langchain_openai import ChatOpenAI
-from langchain_core.prompts import ChatPromptTemplate
-import json, asyncio, aiohttp
-from pydantic import BaseModel
-
-class TrainingSample(BaseModel):
-    instruction: str
-    output: str
-    quality_score: float  # 0-10, LLM-judged
-
-async def generate_sample(topic: str, seed_llm: ChatOpenAI) -> TrainingSample:
-    # Step 1: Generate QA pair
-    qa_prompt = ChatPromptTemplate.from_messages([
-        ("system", "Generate a question-answer pair about the given topic. Return JSON."),
-        ("human", "Topic: {topic}\n\nReturn: {{\"question\": ..., \"answer\": ...}}")
-    ])
-    response = await seed_llm.ainvoke(qa_prompt.format_messages(topic=topic))
-    data = json.loads(response.content)
-
-    # Step 2: Judge quality
-    judge_prompt = f"Rate the quality of this Q&A pair 0-10:\nQ: {data['question']}\nA: {data['answer']}\nReturn just a number."
-    quality_response = await seed_llm.ainvoke(judge_prompt)
-    score = float(quality_response.content.strip())
-
-    return TrainingSample(instruction=data["question"], output=data["answer"], quality_score=score)
-
-async def generate_dataset(topics: list[str], n_per_topic: int = 10) -> list[dict]:
-    llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.8)
-    tasks = [generate_sample(topic, llm) for topic in topics for _ in range(n_per_topic)]
-    samples = await asyncio.gather(*tasks)
-    # Filter low quality
-    return [s.dict() for s in samples if s.quality_score >= 7.0]
-</code></pre>
-<div class="info-box note">
-  <strong>AI Code Analysis — Synthetic Data Pipeline:</strong>
-  <ol>
-    <li>This uses GPT-4o-mini to generate AND judge quality — what is "model collapse" and is this approach at risk?</li>
-    <li>The quality threshold is 7.0 — how was this chosen? What would you do if most samples score below 7?</li>
-    <li>asyncio.gather() runs all tasks concurrently — with 100 topics × 10 samples, how many API calls happen simultaneously? Is there a rate limit risk?</li>
-    <li>This is "self-instruct" data generation. Name one real dataset built this way (hint: Alpaca).</li>
-  </ol>
-</div>
-  `,
-
   quiz: [
-    {
-      question: "Why is packing=True in SFTConfig important for training efficiency?",
-      options: [
-        "It compresses model weights during training",
-        "Short samples waste context window space. Packing concatenates multiple samples up to max_seq_length, maximizing GPU utilization — often 2-4x faster training vs padding each sample individually",
-        "It implements gradient checkpointing automatically",
-        "It combines multiple LoRA adapters during training"
-      ],
-      answer: 1,
-      explanation: "Without packing, each batch of 4 samples might only fill 30% of the 2048-token context window — 70% is padding. The GPU computes attention over all 2048 tokens but most are wasted. Packing concatenates samples with a separator token, filling the context window completely. For datasets with short samples (<500 tokens), packing can 3-4x your training throughput."
-    }
+    { question: "Why run the ML backend as a private Cloud Run service (no-allow-unauthenticated)?", options: ["To save costs", "To prevent external users from bypassing the Rust gateway's auth, rate-limiting, and caching logic by calling the ML backend directly \u2014 all traffic must flow through the gateway", "Cloud Run requires it for ML services", "Private services have better latency"], answer: 1, explanation: "If the ML backend were public, anyone could call it directly with no rate limiting, no authentication, and at your API cost. By making it private and only accessible to the gateway service account, you enforce all security and cost controls at the gateway layer." },
+    { question: "What is the benefit of semantic caching over exact-match caching for LLM APIs?", options: ["It is faster to implement", "Semantically equivalent questions (e.g., 'What is Rust?' vs 'Explain Rust to me') hit the same cache entry, dramatically increasing hit rate and reducing LLM API costs", "It uses less Redis memory", "It works without embeddings"], answer: 1, explanation: "Exact-match caching only hits when the question is character-for-character identical \u2014 rare in practice. Semantic caching embeds queries and finds near-duplicates (cosine similarity > 0.95), achieving 40-70% cache hit rates on typical conversational AI workloads, cutting LLM costs proportionally." }
   ]
 };

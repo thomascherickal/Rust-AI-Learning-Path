@@ -1,9 +1,14 @@
+// ═══════════════════════════════════════════════════════════════
+// DAY 15 — Restructured Lesson
+// Phase 1, Week 3
+// ═══════════════════════════════════════════════════════════════
+
 export default {
   day: 15,
   date: "2026-06-26",
   phase: 1,
   week: 3,
-  weekday: "Friday",
+  weekday: "Thursday",
   type: "lesson",
   title: "Advanced Python: Type System, Protocols & Generics",
   shortTitle: "Python Type System",

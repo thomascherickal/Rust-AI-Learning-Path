@@ -1,265 +1,155 @@
+// ═══════════════════════════════════════════════════════════════
+// DAY 19 — PROJECT 8: Deep Dive into the HuggingFace Ecosystem
+// Phase 2, Week 4 | Wednesday | 4 hours
+// ═══════════════════════════════════════════════════════════════
+
 export default {
-  day: 19,
-  date: "2026-07-02",
-  phase: 1,
-  week: 4,
-  weekday: "Thursday",
+  day: 19, phase: 2, week: 4,
+  weekday: "Wednesday",
   type: "project",
-  title: "PROJECT 8: CNN Image Classifier on CIFAR-10",
-  shortTitle: "CNN CIFAR-10",
-  description: "Train a convolutional neural network on CIFAR-10 achieving >85% test accuracy using modern training techniques.",
-  topics: ["cnn", "cifar-10", "convolutions", "batch-norm", "dropout", "data-augmentation", "residual"],
+  title: "PROJECT 8: Deep Dive into the HuggingFace Ecosystem",
+  shortTitle: "HuggingFace Deep Dive",
+  description: "Master the full HuggingFace stack: Hub model downloads, Transformers pipelines, Datasets API, AutoModel fine-tuning prep, and Accelerate for multi-GPU training.",
+  topics: ["huggingface", "transformers", "datasets-api", "model-hub", "pipeline", "accelerate", "peft"],
   estimatedTime: "4 hours",
-  difficulty: "intermediate",
-  techPills: ["tf", "python"],
+  difficulty: "advanced",
+  techPills: ["pytorch", "python", "ai"],
 
   objectives: [
-    "Build a deep CNN with residual-style connections and BatchNormalization",
-    "Use the tf.data pipeline from Day 18 with proper augmentation",
-    "Achieve >85% test accuracy on CIFAR-10",
-    "Implement cosine learning rate annealing and SGD with momentum",
-    "Profile and optimize training speed",
-    "Visualize filters, feature maps, and misclassified examples"
+    "Download and inspect model configs and weights from the HuggingFace Hub",
+    "Use pipeline() for zero-shot NLP tasks: classification, NER, QA, summarisation, translation",
+    "Load, preprocess, and batch datasets using the HF datasets library",
+    "Prepare a model for downstream fine-tuning with AutoModelForSequenceClassification",
+    "Apply PEFT LoRA adapters to reduce trainable parameters by 99%",
+    "Use Accelerate for device-agnostic multi-GPU training with minimal code changes"
   ],
 
-  theory: `
-<h3>CIFAR-10 Architecture Design</h3>
-<p>CIFAR-10 has 32x32 RGB images across 10 classes. Modern approaches use: (1) aggressive data augmentation, (2) BatchNorm after every conv, (3) residual connections, (4) SGD + cosine annealing.</p>
+  theory: `<h3>The HuggingFace Ecosystem Overview</h3>
+<p>HuggingFace provides the de facto standard APIs for working with transformer models. The ecosystem has four pillars: <strong>Hub</strong> (model hosting), <strong>Transformers</strong> (model API), <strong>Datasets</strong> (data loading), and <strong>PEFT/TRL</strong> (efficient fine-tuning).</p>
 
-<pre><code class="language-python">import tensorflow as tf
-from tensorflow import keras
-import numpy as np
-import math
+<h3>1. Pipelines — Instant Inference</h3>
+<pre><code class="language-python">from transformers import pipeline
 
-# ─── DATA ─────────────────────────────────────────────────────
-(x_tr, y_tr), (x_te, y_te) = keras.datasets.cifar10.load_data()
-y_tr, y_te = y_tr.squeeze(), y_te.squeeze()
+# Text classification
+clf = pipeline("text-classification", model="cardiffnlp/twitter-roberta-base-sentiment-latest")
+result = clf("PyTorch and HuggingFace make AI engineering enjoyable!")
+print(result)  # [{'label': 'POSITIVE', 'score': 0.987}]
 
-CLASSES = ["airplane", "automobile", "bird", "cat", "deer",
-           "dog", "frog", "horse", "ship", "truck"]
+# Named Entity Recognition
+ner = pipeline("ner", model="dslim/bert-base-NER", aggregation_strategy="simple")
+entities = ner("Elon Musk founded SpaceX in Hawthorne, California.")
+for e in entities: print(f"{e['word']} → {e['entity_group']} ({e['score']:.2f})")
 
-CIFAR_MEAN = tf.constant([0.4914, 0.4822, 0.4465])
-CIFAR_STD  = tf.constant([0.2471, 0.2435, 0.2616])
+# Summarisation
+summariser = pipeline("summarisation", model="facebook/bart-large-cnn", device=0)
+text = "..." * 500  # long article
+summary = summariser(text, max_length=150, min_length=40, do_sample=False)
+print(summary[0]["summary_text"])
 
-def normalize(x, y):
-    x = tf.cast(x, tf.float32) / 255.0
-    x = (x - CIFAR_MEAN) / CIFAR_STD
-    return x, y
+# Translation
+translator = pipeline("translation", model="Helsinki-NLP/opus-mt-en-de")
+print(translator("HuggingFace makes state-of-the-art NLP accessible."))</code></pre>
 
-def augment(x, y):
-    x = tf.image.random_flip_left_right(x)
-    # Random crop: pad 4 pixels then crop back to 32x32
-    x = tf.pad(x, [[4, 4], [4, 4], [0, 0]], mode="REFLECT")
-    x = tf.image.random_crop(x, size=[32, 32, 3])
-    x = tf.image.random_brightness(x, 0.1)
-    x = tf.image.random_contrast(x, 0.9, 1.1)
-    return x, y
+<h3>2. Datasets API — Efficient Data Loading</h3>
+<pre><code class="language-python">from datasets import load_dataset, Dataset
+import pandas as pd
 
-BATCH = 128
-train_ds = (tf.data.Dataset.from_tensor_slices((x_tr, y_tr))
-    .shuffle(50000)
-    .map(augment, num_parallel_calls=tf.data.AUTOTUNE)
-    .map(normalize, num_parallel_calls=tf.data.AUTOTUNE)
-    .batch(BATCH, drop_remainder=True)
-    .prefetch(tf.data.AUTOTUNE))
+# Load from Hub
+ds = load_dataset("imdb")                             # Download IMDB
+print(ds)  # DatasetDict with train/test splits
+print(ds["train"].features)                           # {'text': Value, 'label': ClassLabel}
 
-val_ds = (tf.data.Dataset.from_tensor_slices((x_te, y_te))
-    .map(normalize, num_parallel_calls=tf.data.AUTOTUNE)
-    .cache()
-    .batch(256)
-    .prefetch(tf.data.AUTOTUNE))
+# Map transformations (runs in parallel with multiprocessing)
+from transformers import AutoTokenizer
+tok = AutoTokenizer.from_pretrained("bert-base-uncased")
 
-# ─── MODEL ────────────────────────────────────────────────────
-def conv_bn_relu(x, filters, kernel=3, strides=1, name_prefix=""):
-    x = keras.layers.Conv2D(filters, kernel, strides=strides, padding="same",
-        use_bias=False, name=f"{name_prefix}_conv")(x)
-    x = keras.layers.BatchNormalization(name=f"{name_prefix}_bn")(x)
-    return keras.layers.Activation("relu", name=f"{name_prefix}_relu")(x)
+def tokenise(batch):
+    return tok(batch["text"], truncation=True, max_length=512, padding="max_length")
 
-def residual_block(x, filters, downsample=False, name="block"):
-    strides = 2 if downsample else 1
-    residual = x
+ds_tokenised = ds.map(tokenise, batched=True, num_proc=4)
+ds_tokenised.set_format(type="torch", columns=["input_ids","attention_mask","label"])
 
-    x = conv_bn_relu(x, filters, strides=strides, name_prefix=f"{name}_1")
-    x = conv_bn_relu(x, filters, name_prefix=f"{name}_2")
+# From local data
+df = pd.read_csv("my_data.csv")
+local_ds = Dataset.from_pandas(df)
+local_ds = local_ds.train_test_split(test_size=0.1, seed=42)</code></pre>
 
-    if downsample or residual.shape[-1] != filters:
-        residual = keras.layers.Conv2D(filters, 1, strides=strides, padding="same", use_bias=False)(residual)
-        residual = keras.layers.BatchNormalization()(residual)
+<h3>3. Fine-Tuning with AutoModel + PEFT LoRA</h3>
+<pre><code class="language-python">from transformers import AutoModelForSequenceClassification, AutoTokenizer, TrainingArguments, Trainer
+from peft import get_peft_model, LoraConfig, TaskType
+import evaluate
 
-    return keras.layers.Add()([x, residual])
+model_name = "distilbert-base-uncased"
+model = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=2)
 
-def build_cifar_net(num_classes=10) -> keras.Model:
-    inp = keras.Input(shape=(32, 32, 3), name="input")
-
-    # Stem
-    x = conv_bn_relu(inp, 64, name_prefix="stem")
-
-    # Stage 1: 64 filters
-    x = residual_block(x, 64, name="s1_b1")
-    x = residual_block(x, 64, name="s1_b2")
-
-    # Stage 2: 128 filters (downsample)
-    x = residual_block(x, 128, downsample=True, name="s2_b1")
-    x = residual_block(x, 128, name="s2_b2")
-    x = keras.layers.SpatialDropout2D(0.1)(x)
-
-    # Stage 3: 256 filters (downsample)
-    x = residual_block(x, 256, downsample=True, name="s3_b1")
-    x = residual_block(x, 256, name="s3_b2")
-    x = keras.layers.SpatialDropout2D(0.1)(x)
-
-    # Head
-    x = keras.layers.GlobalAveragePooling2D()(x)
-    x = keras.layers.Dense(256, activation="relu")(x)
-    x = keras.layers.Dropout(0.4)(x)
-    out = keras.layers.Dense(num_classes, activation="softmax")(x)
-
-    return keras.Model(inp, out, name="cifar_resnet")
-
-model = build_cifar_net()
-model.summary()
-print(f"Parameters: {model.count_params():,}")
-
-# ─── TRAINING ─────────────────────────────────────────────────
-EPOCHS = 100
-STEPS_PER_EPOCH = len(x_tr) // BATCH
-
-def cosine_schedule(epoch, lr):
-    return 0.1 * (1 + math.cos(math.pi * epoch / EPOCHS)) / 2
-
-model.compile(
-    optimizer=keras.optimizers.SGD(0.1, momentum=0.9, nesterov=True),
-    loss=keras.losses.SparseCategoricalCrossentropy(),
-    metrics=["accuracy"]
+# Apply LoRA — only train adapters (0.5% of params)
+lora_cfg = LoraConfig(
+    task_type=TaskType.SEQ_CLS,
+    r=16,              # Rank
+    lora_alpha=32,     # Scaling
+    lora_dropout=0.1,
+    target_modules=["q_lin", "v_lin"],  # Which layers to adapt
 )
+model = get_peft_model(model, lora_cfg)
+model.print_trainable_parameters()
+# trainable params: 147,456 || all params: 66,507,266 || trainable%: 0.22
 
-history = model.fit(
-    train_ds,
-    epochs=EPOCHS,
-    validation_data=val_ds,
-    callbacks=[
-        keras.callbacks.LearningRateScheduler(cosine_schedule),
-        keras.callbacks.ModelCheckpoint("best_cifar.keras", save_best_only=True, monitor="val_accuracy"),
-    ]
+accuracy = evaluate.load("accuracy")
+def compute_metrics(eval_pred):
+    logits, labels = eval_pred
+    preds = logits.argmax(-1)
+    return accuracy.compute(predictions=preds, references=labels)
+
+args = TrainingArguments(
+    output_dir="./imdb-lora", num_train_epochs=3,
+    per_device_train_batch_size=16, learning_rate=2e-4,
+    evaluation_strategy="epoch", save_strategy="epoch",
+    load_best_model_at_end=True, report_to="none",
 )
+trainer = Trainer(model=model, args=args,
+                  train_dataset=ds_tokenised["train"],
+                  eval_dataset=ds_tokenised["test"],
+                  compute_metrics=compute_metrics)
+trainer.train()</code></pre>
 
-# ─── EVALUATION ───────────────────────────────────────────────
-best = keras.models.load_model("best_cifar.keras")
-loss, acc = best.evaluate(val_ds, verbose=0)
-print(f"\\nBest Test Accuracy: {acc:.4f}")  # Target: > 85%
-
-# Per-class accuracy
-y_pred = np.argmax(best.predict(val_ds), axis=1)
-for i, cls in enumerate(CLASSES):
-    mask = y_te == i
-    cls_acc = np.mean(y_pred[mask] == y_te[mask])
-    print(f"  {cls:12s}: {cls_acc:.2%}")
-</code></pre>
-  `,
+<div class="info-box important">⚠️ <strong>LoRA Key Insight:</strong> Instead of updating all weights W, LoRA adds low-rank matrices W + BA where B and A have rank r &lt;&lt; d. This reduces trainable parameters from millions to thousands while achieving comparable fine-tuning quality.</div>`,,
 
   project: {
-    icon: "📸",
+    icon: "\ud83e\udd17",
     num: 8,
-    title: "CNN Image Classifier on CIFAR-10",
-    requirements: [
-      "CNN with at least 3 conv stages and residual connections",
-      "BatchNormalization after every convolutional layer",
-      "Data augmentation: random flip + random crop with padding",
-      "SGD with momentum + cosine learning rate annealing",
-      "Final test accuracy > 85%"
-    ],
-    deliverables: [
-      "Training script producing a saved best_cifar.keras model",
-      "Test accuracy > 85% (print to console)",
-      "Per-class accuracy table",
-      "3 example misclassified images with their predicted probabilities (matplotlib)",
-      "Training history plot (accuracy + loss)"
-    ],
-    steps: [
-      "Load CIFAR-10 and verify class distribution (should be balanced: 5000/class)",
-      "Build the augmentation + normalization tf.data pipeline",
-      "Design the CNN architecture with residual blocks",
-      "Compile with SGD + momentum and cosine schedule",
-      "Train for 100 epochs with ModelCheckpoint",
-      "Load best model and evaluate per-class accuracy",
-      "Visualize 3 misclassified examples with probability bars",
-      "Document: which classes have lowest accuracy and why?"
-    ]
-  },
+    title: "Deep Dive into the HuggingFace Ecosystem",
+    requirements: ["Use pipeline() for at least 3 different NLP tasks",
+        "Load and preprocess a HF dataset with map() + batched=True",
+        "Apply LoRA to a pre-trained model and print trainable parameter count",
+        "Run Trainer.train() and achieve >85% eval accuracy on IMDB"],
+    deliverables: ["Jupyter notebook or Python script with all 4 components",
+        "Training logs showing loss curve and eval accuracy",
+        "Saved LoRA adapter weights (adapter_model.bin)"],
+    steps: ["Install: uv pip install transformers datasets peft evaluate accelerate",
+        "Explore the HF Hub \u2014 download 'distilbert-base-uncased' config and inspect architecture",
+        "Run pipeline() demos for classification, NER, summarisation, and translation",
+        "Load IMDB, tokenize with map(batched=True, num_proc=4), set torch format",
+        "Apply LoRA config and print_trainable_parameters() to verify adapter insertion",
+        "Configure TrainingArguments and run Trainer.train() for 3 epochs",
+        "Evaluate on test set and save the adapter with trainer.save_model()"]
+  }
 
   resources: [
-    { title: "CIFAR-10 Dataset Overview", url: "https://www.cs.toronto.edu/~kriz/cifar.html", type: "official" },
-    { title: "Deep Residual Learning (He et al.)", url: "https://arxiv.org/abs/1512.03385", type: "article" },
-    { title: "Bag of Tricks for Image Classification", url: "https://arxiv.org/abs/1812.01187", type: "article" },
-    { title: "SGDR: Cosine Annealing (paper)", url: "https://arxiv.org/abs/1608.03983", type: "article" },
-    { title: "Spatial Dropout in Keras", url: "https://keras.io/api/layers/regularization_layers/spatial_dropout2d/", type: "official" }
+    { title: "HuggingFace Hub", url: "https://huggingface.co/", type: "official" },
+    { title: "Transformers Documentation", url: "https://huggingface.co/docs/transformers/index", type: "official" },
+    { title: "Datasets Documentation", url: "https://huggingface.co/docs/datasets/index", type: "official" },
+    { title: "PEFT Documentation", url: "https://huggingface.co/docs/peft/index", type: "official" },
+    { title: "HuggingFace NLP Course (Free)", url: "https://huggingface.co/learn/nlp-course/chapter1/1", type: "tutorial" },
+    { title: "Accelerate Documentation", url: "https://huggingface.co/docs/accelerate/index", type: "official" }
   ],
 
   exercises: [
-    {
-      title: "Compare Optimizers",
-      description: "Train 3 versions with identical architecture but different optimizers: (A) SGD+momentum, (B) Adam, (C) AdamW with weight_decay=1e-4. Use same cosine schedule for all. Report final accuracy and training speed.",
-      hint: "AdamW typically needs a lower initial LR than SGD: try lr=1e-3 for Adam/AdamW vs 0.1 for SGD."
-    },
-    {
-      title: "CutMix Augmentation",
-      description: "Implement CutMix augmentation: randomly cut a patch from one image and paste it into another, mixing labels proportionally to the patch area. Add it to the training pipeline and measure the accuracy improvement.",
-      hint: "Generate a random bounding box, cut that region from image_b, paste into image_a. New label = lambda * label_a + (1-lambda) * label_b where lambda = patch_area / total_area."
-    }
+    { title: "Zero-shot classification pipeline", description: "Use the zero-shot-classification pipeline with 'facebook/bart-large-mnli'. Classify 5 sentences from a tech article into labels ['finance','technology','sports','politics','science']. Print label + score for each.", hint: "pipeline('zero-shot-classification', model='facebook/bart-large-mnli')(text, candidate_labels=[...])" },
+    { title: "Dataset preprocessing pipeline", description: "Load the 'ag_news' dataset, tokenize with 'distilbert-base-uncased', apply map() with batched=True and num_proc=4, then set format to torch. Measure how long map() takes vs a non-batched version.", hint: "Use time.perf_counter() around the map() calls. batched=True + num_proc=4 should be 5-10x faster." }
   ],
 
-  aiCode: `
-<pre><code class="language-python"># AI-generated: SE (Squeeze-and-Excitation) block for channel attention
-import tensorflow as tf
-
-class SEBlock(tf.keras.layers.Layer):
-    """Squeeze-and-Excitation block — recalibrates channel features adaptively."""
-    def __init__(self, reduction_ratio=16, **kwargs):
-        super().__init__(**kwargs)
-        self.reduction_ratio = reduction_ratio
-        self.gap = tf.keras.layers.GlobalAveragePooling2D()
-
-    def build(self, input_shape):
-        c = input_shape[-1]
-        reduced = max(c // self.reduction_ratio, 1)
-        self.squeeze = tf.keras.layers.Dense(reduced, activation="relu")
-        self.excite  = tf.keras.layers.Dense(c, activation="sigmoid")
-        super().build(input_shape)
-
-    def call(self, x):
-        # Squeeze: global average pool to [B, C]
-        se = self.gap(x)                    # [B, C]
-        # Excitation: two FC layers
-        se = self.squeeze(se)               # [B, C/r]
-        se = self.excite(se)                # [B, C]
-        # Scale: multiply channel-wise
-        se = tf.reshape(se, [-1, 1, 1, tf.shape(se)[-1]])
-        return x * se                       # [B, H, W, C]
-</code></pre>
-<div class="info-box note">
-  <strong>AI Code Analysis — SE Blocks:</strong>
-  <ol>
-    <li>What does "Squeeze" do mathematically? What information does the global average capture?</li>
-    <li>The "Excitation" uses sigmoid — why not softmax? What does each output value mean?</li>
-    <li>How would you add this SE block into the residual_block() function from today?</li>
-    <li>The reduction_ratio defaults to 16 — what's the computational overhead vs no SE block?</li>
-    <li>Where in the residual block should you insert SE: before the skip connection add, or after?</li>
-  </ol>
-</div>
-  `,
-
   quiz: [
-    {
-      question: "Why does residual / skip connections help train very deep networks?",
-      options: [
-        "They reduce the total number of parameters",
-        "They allow gradients to flow directly through the skip path during backpropagation, mitigating the vanishing gradient problem in deep networks",
-        "They make the network wider, increasing capacity",
-        "They implement ensemble learning by combining two paths"
-      ],
-      answer: 1,
-      explanation: "Without skip connections, gradients must flow through every layer during backprop. In deep networks (50+ layers), gradients shrink exponentially (vanishing). Skip connections provide a 'highway' for gradients to flow unchanged. This is why ResNets enabled training networks with 100-1000+ layers."
-    }
+    { question: "What does LoRA's rank parameter `r` control?", options: ["The learning rate", "The dimension of the low-rank decomposition matrices \u2014 higher r means more parameters and expressiveness", "The number of attention heads", "The batch size"], answer: 1, explanation: "LoRA adds matrices B (d\u00d7r) and A (r\u00d7k). Rank r controls the 'width' of the bottleneck. r=4 is sufficient for many tasks; r=64 approaches full fine-tuning expressiveness." },
+    { question: "What advantage does `datasets.map(batched=True, num_proc=4)` provide?", options: ["It runs on GPU", "It applies tokenization in parallel using 4 CPU processes, dramatically speeding up preprocessing", "It reduces the dataset size", "It removes duplicate samples"], answer: 1, explanation: "The datasets library uses Apache Arrow for zero-copy data sharing between processes. batched=True + num_proc processes multiple samples simultaneously, achieving near-linear speedup." }
   ]
 };

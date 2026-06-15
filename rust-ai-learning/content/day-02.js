@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════
-// DAY 2 — Rust Ownership, Borrowing & the Borrow Checker
-// Date: Tuesday, June 9, 2026 | Phase 1, Week 1
+// DAY 2 — Restructured Lesson
+// Phase 1, Week 1
 // ═══════════════════════════════════════════════════════════════
 
 export default {
@@ -8,7 +8,7 @@ export default {
   date: "2026-06-09",
   phase: 1,
   week: 1,
-  weekday: "Tuesday",
+  weekday: "Monday",
   type: "lesson",
   title: "Rust Ownership, Borrowing & the Borrow Checker",
   shortTitle: "Ownership & Borrowing",

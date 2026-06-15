@@ -1,12 +1,14 @@
-// DAY 12 — Advanced Python: Decorators, Context Managers & Metaclasses
-// Date: Tuesday, June 23, 2026 | Phase 1, Week 3
+// ═══════════════════════════════════════════════════════════════
+// DAY 12 — Restructured Lesson
+// Phase 1, Week 3
+// ═══════════════════════════════════════════════════════════════
 
 export default {
   day: 12,
   date: "2026-06-23",
   phase: 1,
   week: 3,
-  weekday: "Tuesday",
+  weekday: "Monday",
   type: "lesson",
   title: "Advanced Python: Decorators, Context Managers & Metaclasses",
   shortTitle: "Python Deep Magic",

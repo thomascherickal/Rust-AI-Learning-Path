@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════
-// DAY 7 — Rust Iterators, Closures & Functional Patterns
-// Date: Tuesday, 2026-06-16 | Phase 1, Week 2
+// DAY 7 — Restructured Lesson
+// Phase 1, Week 2
 // ═══════════════════════════════════════════════════════════════
 
 export default {
@@ -8,7 +8,7 @@ export default {
   date: "2026-06-16",
   phase: 1,
   week: 2,
-  weekday: "Tuesday",
+  weekday: "Monday",
   type: "lesson",
   title: "Rust Iterators, Closures & Functional Patterns",
   shortTitle: "Iterators & Closures",

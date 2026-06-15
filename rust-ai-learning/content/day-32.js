@@ -1,172 +1,172 @@
+// ═══════════════════════════════════════════════════════════════
+// DAY 32 — Vector Databases Deep Dive: FAISS, ChromaDB & Pinecone
+// Phase 3, Week 7 | Monday | 4 hours
+// ═══════════════════════════════════════════════════════════════
+
 export default {
-  day: 32, date: "2026-07-21", phase: 2, week: 7, weekday: "Tuesday",
-  type: "lesson", title: "Rust WebAssembly: wasm-pack & wasm-bindgen",
-  shortTitle: "Rust + WASM", difficulty: "advanced",
-  estimatedTime: "3 hours", techPills: ["rust"],
-  topics: ["wasm", "wasm-pack", "wasm-bindgen", "browser", "js-interop", "performance"],
-  description: "Compile Rust to WebAssembly and run it in the browser at near-native speed — enabling fast computations in web AI applications.",
+  day: 32, phase: 3, week: 7,
+  weekday: "Monday",
+  type: "lesson",
+  title: "Vector Databases Deep Dive: FAISS, ChromaDB & Pinecone",
+  shortTitle: "Vector Databases",
+  description: "Master vector similarity search: understand ANN algorithms (HNSW, IVF), benchmark FAISS vs ChromaDB vs Pinecone, implement hybrid search, and choose the right vector store for production.",
+  topics: ["faiss", "chromadb", "pinecone", "hnsw", "ann", "similarity-search", "hybrid-search"],
+  estimatedTime: "4 hours",
+  difficulty: "advanced",
+  techPills: ["python", "ai"],
+
   objectives: [
-    "Compile Rust code to WASM using wasm-pack",
-    "Expose Rust functions to JavaScript with wasm-bindgen",
-    "Pass complex data (arrays, structs) between JS and WASM",
-    "Profile WASM performance vs pure JavaScript",
-    "Build a real browser AI feature: tokenization, preprocessing",
-    "Understand WASM memory model and limitations"
+    "Explain vector similarity search and the curse of dimensionality",
+    "Implement exact search and approximate nearest neighbour (ANN) with FAISS flat and IVF indexes",
+    "Build and query a ChromaDB collection with metadata filtering and hybrid search",
+    "Configure a Pinecone index and perform serverless vector search at scale",
+    "Benchmark FAISS, Chroma, and Pinecone on throughput, latency, and recall",
+    "Implement hybrid search combining dense vector similarity with sparse BM25 keyword matching"
   ],
-  theory: `
-<h3>Rust → WASM Pipeline</h3>
-<pre><code class="language-bash">cargo install wasm-pack
-wasm-pack new my-wasm-lib
-cd my-wasm-lib
-</code></pre>
-<pre><code class="language-toml">[lib]
-crate-type = ["cdylib"]
 
-[dependencies]
-wasm-bindgen = "0.2"
-wasm-bindgen-futures = "0.4"
-js-sys = "0.3"
-web-sys = { version = "0.3", features = ["Window", "Document", "HtmlCanvasElement", "CanvasRenderingContext2d"] }
-serde = { version = "1", features = ["derive"] }
-serde-wasm-bindgen = "0.6"
-getrandom = { version = "0.2", features = ["js"] }
-</code></pre>
+  theory: `<h3>Why Vector Databases?</h3>
+<p>Neural network embeddings convert text, images, and audio into dense vectors (typically 384-1536 dimensions). Finding the nearest neighbours in this high-dimensional space is the core operation of RAG, semantic search, and recommendation systems. Traditional SQL databases don't support this efficiently.</p>
 
-<pre><code class="language-rust">use wasm_bindgen::prelude::*;
-use serde::{Deserialize, Serialize};
+<table class="comparison-table">
+  <tr><th>Solution</th><th>Type</th><th>Scale</th><th>Best For</th></tr>
+  <tr><td>FAISS</td><td>Library (in-process)</td><td>Up to ~100M vectors</td><td>Research, offline batch</td></tr>
+  <tr><td>ChromaDB</td><td>Local/embedded DB</td><td>Up to ~1M vectors</td><td>Development, small prod</td></tr>
+  <tr><td>Pinecone</td><td>Managed cloud service</td><td>Billions of vectors</td><td>Production at scale</td></tr>
+  <tr><td>Weaviate</td><td>Open-source server</td><td>~100M+ vectors</td><td>Hybrid search, GraphQL</td></tr>
+</table>
 
-// ── Basic Function Export ─────────────────────────────────────
-#[wasm_bindgen]
-pub fn add(a: u32, b: u32) -> u32 { a + b }
+<h3>FAISS: Facebook AI Similarity Search</h3>
+<pre><code class="language-python">import faiss
+import numpy as np
+from sentence_transformers import SentenceTransformer
 
-#[wasm_bindgen]
-pub fn greet(name: &str) -> String {
-    format!("Hello from Rust, {}!", name)
-}
+model = SentenceTransformer("all-MiniLM-L6-v2")
+DIM = 384
 
-// ── Struct with JS interop ────────────────────────────────────
-#[wasm_bindgen]
-pub struct TextTokenizer {
-    vocab: std::collections::HashMap<String, u32>,
-}
+# ─── Index Types ─────────────────────────────────────────────────
 
-#[wasm_bindgen]
-impl TextTokenizer {
-    #[wasm_bindgen(constructor)]
-    pub fn new(vocab_json: &str) -> Self {
-        let vocab: std::collections::HashMap<String, u32> =
-            serde_json::from_str(vocab_json).unwrap_or_default();
-        Self { vocab }
-    }
+# 1. Flat L2 — exact brute force (use for &lt; 10K vectors)
+index_flat = faiss.IndexFlatL2(DIM)
 
-    pub fn tokenize(&self, text: &str) -> Vec<u32> {
-        text.split_whitespace()
-            .map(|w| *self.vocab.get(w).unwrap_or(&0))
-            .collect()
-    }
+# 2. IVF — inverted file index (fast for 100K-10M vectors)
+quantizer = faiss.IndexFlatL2(DIM)
+index_ivf = faiss.IndexIVFFlat(quantizer, DIM, nlist=100)
 
-    pub fn vocab_size(&self) -> usize { self.vocab.len() }
-}
+# 3. HNSW — hierarchical navigable small world (best recall/speed tradeoff)
+index_hnsw = faiss.IndexHNSWFlat(DIM, 32)  # M=32 neighbours
 
-// ── Serde types for complex data ──────────────────────────────
-#[derive(Serialize, Deserialize)]
-pub struct ImageStats {
-    mean: Vec<f32>,
-    std: Vec<f32>,
-    min: f32,
-    max: f32,
-}
+# ─── Build and Search ────────────────────────────────────────────
 
-#[wasm_bindgen]
-pub fn compute_image_stats(pixels: &[f32]) -> JsValue {
-    let n = pixels.len() as f32;
-    let mean = pixels.iter().sum::<f32>() / n;
-    let std = (pixels.iter().map(|&p| (p - mean).powi(2)).sum::<f32>() / n).sqrt();
+texts = ["Rust is a systems programming language.",
+         "Python is great for data science.",
+         "Docker containers simplify deployment.",
+         "Transformers revolutionised NLP."]
 
-    let stats = ImageStats {
-        mean: vec![mean],
-        std: vec![std],
-        min: pixels.iter().cloned().fold(f32::INFINITY, f32::min),
-        max: pixels.iter().cloned().fold(f32::NEG_INFINITY, f32::max),
-    };
-    serde_wasm_bindgen::to_value(&stats).unwrap()
-}
+vectors = model.encode(texts, normalize_embeddings=True).astype("float32")
 
-// ── Build and use from JS ─────────────────────────────────────
-// wasm-pack build --target web  (produces pkg/ directory)
-</code></pre>
+index_hnsw.add(vectors)
+print(f"Index size: {index_hnsw.ntotal} vectors")
 
-<pre><code class="language-javascript">// index.html / main.js
-import init, { add, greet, TextTokenizer, compute_image_stats } from './pkg/my_wasm_lib.js';
+# ID mapping (FAISS uses integer indices)
+id_to_text = {i: t for i, t in enumerate(texts)}
 
-await init();  // Initialize WASM module
+query = model.encode(["systems language"], normalize_embeddings=True).astype("float32")
+D, I = index_hnsw.search(query, k=3)  # Returns (distances, indices)
 
-// Call Rust from JS!
-console.log(add(40, 2));      // 42
-console.log(greet("Thomas")); // "Hello from Rust, Thomas!"
+print("Top 3 results:")
+for dist, idx in zip(D[0], I[0]):
+    print(f"  [{dist:.4f}] {id_to_text[idx]}")
 
-// Use Rust struct
-const tokenizer = new TextTokenizer(JSON.stringify({"hello": 1, "world": 2}));
-const tokens = tokenizer.tokenize("hello world");
-console.log(tokens);  // [1, 2]
+# Persist
+faiss.write_index(index_hnsw, "index.faiss")
+loaded = faiss.read_index("index.faiss")</code></pre>
 
-// Pass typed arrays for performance
-const pixels = new Float32Array(1000).fill(0.5);
-const stats = compute_image_stats(pixels);
-console.log(stats);  // {mean: [0.5], std: [0], min: 0.5, max: 0.5}
-</code></pre>
-  `,
+<h3>ChromaDB: Metadata Filtering and Hybrid Search</h3>
+<pre><code class="language-python">import chromadb
+from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction
+
+client = chromadb.PersistentClient(path="./chroma_store")
+ef = SentenceTransformerEmbeddingFunction("all-MiniLM-L6-v2")
+
+collection = client.get_or_create_collection(
+    name="docs",
+    embedding_function=ef,
+    metadata={"hnsw:space": "cosine"},  # Use cosine similarity
+)
+
+# Add documents with metadata
+collection.add(
+    ids=["doc1", "doc2", "doc3", "doc4"],
+    documents=texts,
+    metadatas=[
+        {"source": "rust-book", "chapter": 1, "language": "rust"},
+        {"source": "python-docs", "chapter": 5, "language": "python"},
+        {"source": "docker-guide", "chapter": 2, "language": "bash"},
+        {"source": "attention-paper", "chapter": 0, "language": "python"},
+    ]
+)
+
+# Query with metadata filter
+results = collection.query(
+    query_texts=["memory safety"],
+    n_results=3,
+    where={"language": "rust"},        # Metadata filter
+)
+print(results["documents"])
+
+# Batch query
+results = collection.query(
+    query_texts=["fast execution", "deep learning"],
+    n_results=2,
+)
+for i, (docs, dists) in enumerate(zip(results["documents"], results["distances"])):
+    print(f"Query {i+1}: {docs}")</code></pre>
+
+<h3>Hybrid Search: Dense + Sparse (BM25)</h3>
+<pre><code class="language-python">from langchain_community.retrievers import BM25Retriever
+from langchain.retrievers import EnsembleRetriever
+from langchain_community.vectorstores import Chroma
+from langchain_community.embeddings import HuggingFaceEmbeddings
+
+# Dense retriever (semantic)
+embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+vectorstore = Chroma.from_texts(texts, embeddings)
+dense_retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
+
+# Sparse retriever (BM25 keyword)
+from langchain_core.documents import Document
+docs_obj = [Document(page_content=t) for t in texts]
+bm25_retriever = BM25Retriever.from_documents(docs_obj)
+bm25_retriever.k = 3
+
+# Hybrid: 60% dense + 40% sparse
+ensemble = EnsembleRetriever(
+    retrievers=[dense_retriever, bm25_retriever],
+    weights=[0.6, 0.4]
+)
+
+results = ensemble.invoke("systems programming language")
+for doc in results:
+    print(doc.page_content)</code></pre>
+
+<div class="info-box tip">💡 <strong>HNSW vs IVF:</strong> HNSW (Hierarchical Navigable Small World) has better recall and doesn't require training, but uses more memory (~64 bytes/vector). IVF (Inverted File) requires a training phase but scales to hundreds of millions of vectors. For most RAG systems (&lt;1M chunks), HNSW is the right choice.</div>`,
+
   resources: [
-    { title: "wasm-pack Documentation", url: "https://rustwasm.github.io/wasm-pack/book/", type: "official" },
-    { title: "wasm-bindgen Book", url: "https://rustwasm.github.io/docs/wasm-bindgen/", type: "official" },
-    { title: "Rust + WASM Book", url: "https://rustwasm.github.io/docs/book/", type: "official" },
-    { title: "web-sys API Reference", url: "https://rustwasm.github.io/wasm-bindgen/api/web_sys/", type: "official" },
-    { title: "WASM Performance Tricks", url: "https://rustwasm.github.io/docs/book/reference/time-profiling.html", type: "official" }
+    { title: "FAISS Documentation", url: "https://faiss.ai/index.html", type: "official" },
+    { title: "FAISS GitHub Repository", url: "https://github.com/facebookresearch/faiss", type: "official" },
+    { title: "ChromaDB Documentation", url: "https://docs.trychroma.com/", type: "official" },
+    { title: "Pinecone Documentation", url: "https://docs.pinecone.io/", type: "official" },
+    { title: "ANN Benchmarks", url: "https://ann-benchmarks.com/", type: "article" },
+    { title: "BM25Retriever in LangChain", url: "https://python.langchain.com/docs/integrations/retrievers/bm25/", type: "official" }
   ],
+
   exercises: [
-    { title: "Image Convolution in WASM", description: "Implement a 2D convolution (Gaussian blur or edge detection) in Rust/WASM. Accept a canvas ImageData, apply the convolution, return the result. Compare performance vs a pure JavaScript implementation on a 1024x1024 image.", hint: "web-sys::ImageData for browser canvas. Use #[wasm_bindgen] on a function accepting &[u8] (RGBA pixel data)." },
-    { title: "BPE Tokenizer in WASM", description: "Port a simple Byte-Pair Encoding tokenizer to Rust/WASM. Expose tokenize(text, vocab_json) and detokenize(ids, vocab_json). This could be used in a browser-based LLM interface without sending text to a server.", hint: "Start with the tiktoken tokenizer source for reference. The merge rules are the core of BPE." }
+    { title: "FAISS index benchmark", description: "Generate 100,000 random 384-dim vectors. Build three FAISS indexes: IndexFlatL2, IndexIVFFlat (nlist=100), and IndexHNSWFlat (M=32). For 1000 queries, measure: average latency (ms), and recall@10 vs the exact flat index. Print a comparison table.", hint: "For recall: compare HNSW/IVF results against FlatL2 ground truth. recall@k = |ANN_results \u2229 exact_results| / k." },
+    { title: "ChromaDB metadata search", description: "Build a ChromaDB collection of 50 Python documentation snippets. Add metadata: module, version, type (class/function/method). Implement a search function that accepts both a query and optional metadata filters. Test 5 different query+filter combinations.", hint: "Use collection.query(where={'module': 'os', 'type': 'function'}) to combine semantic and metadata filtering." }
   ],
-  aiCode: `
-<pre><code class="language-rust">// AI-generated: WASM + Web Worker pattern for non-blocking computation
-use wasm_bindgen::prelude::*;
-use wasm_bindgen_futures::future_to_promise;
-use js_sys::Promise;
 
-#[wasm_bindgen]
-pub fn compute_embeddings_async(text: String) -> Promise {
-    future_to_promise(async move {
-        // Simulate heavy computation
-        let embedding: Vec<f32> = text.chars()
-            .enumerate()
-            .map(|(i, c)| (c as u32 as f32 + i as f32).sin())
-            .take(128)
-            .collect();
-
-        serde_wasm_bindgen::to_value(&embedding)
-            .map_err(|e| JsValue::from_str(&e.to_string()))
-    })
-}
-</code></pre>
-<div class="info-box note">
-  <strong>AI Code Analysis — Async WASM:</strong>
-  <ol>
-    <li>Why return Promise instead of Vec<f32> directly? What would happen if we blocked the main thread?</li>
-    <li>future_to_promise bridges Rust futures to JS Promises — what JavaScript pattern should you use to call this?</li>
-    <li>WASM modules run single-threaded by default. How would you offload truly heavy computation to a Web Worker?</li>
-    <li>The embedding here is nonsense (sin of character codes). What's the right approach for real text embeddings in browser?</li>
-  </ol>
-</div>
-  `,
-  quiz: [{
-    question: "What is the key performance difference between passing data to WASM via JSON vs typed arrays?",
-    options: [
-      "JSON is always faster — it's native to JavaScript",
-      "Typed arrays (Float32Array, Uint8Array) share memory directly with WASM's linear memory — zero copy. JSON must be serialized/deserialized — O(n) overhead for large data.",
-      "They are equivalent in performance",
-      "WASM can't accept typed arrays directly"
-    ],
-    answer: 1,
-    explanation: "WASM has a linear memory model — a flat byte array shared with JavaScript. TypedArrays can be created directly from WASM memory with zero copy. JSON requires: serialize to string in JS → parse in Rust, then serialize in Rust → parse in JS. For 1MB of image data, this can be 10-100x slower than typed arrays."
-  }]
+  quiz: [
+    { question: "What is the 'curse of dimensionality' in vector search?", options: ["It means high-dimensional data is slow to store", "In high dimensions, distances between random points become similar, making nearest-neighbour search increasingly difficult", "It prevents GPU acceleration", "It limits index size"], answer: 1, explanation: "As dimensionality increases, the ratio of max/min distances approaches 1 \u2014 all points appear equally distant. This is why ANN algorithms like HNSW use carefully designed graph structures rather than simple distance comparisons to maintain search quality." },
+    { question: "What advantage does hybrid search (dense + BM25) have over pure vector search?", options: ["It is always faster", "It combines semantic understanding with exact keyword matching, improving recall for both conceptually similar and lexically specific queries", "It reduces embedding model load", "It works without embeddings"], answer: 1, explanation: "Pure dense search may miss documents containing a specific keyword if the semantic match is weak (e.g., product IDs, names, codes). BM25 catches exact matches. Combining both ensures high recall for both types of queries." }
+  ]
 };

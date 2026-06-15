@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════
-// DAY 5 — Rust Traits, Generics & Trait Objects
-// Date: Friday, June 12, 2026 | Phase 1, Week 1
+// DAY 5 — Restructured Lesson
+// Phase 1, Week 1
 // ═══════════════════════════════════════════════════════════════
 
 export default {
@@ -8,7 +8,7 @@ export default {
   date: "2026-06-12",
   phase: 1,
   week: 1,
-  weekday: "Friday",
+  weekday: "Thursday",
   type: "lesson",
   title: "Rust Traits, Generics & Trait Objects",
   shortTitle: "Traits & Generics",

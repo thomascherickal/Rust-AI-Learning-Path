@@ -95,6 +95,9 @@ function setupNavigation() {
   document.getElementById('navPhase3')?.addEventListener('click', () => {
     window.location.hash = '/phase/3';
   });
+  document.getElementById('navPhase4')?.addEventListener('click', () => {
+    window.location.hash = '/phase/4';
+  });
   document.getElementById('navResources')?.addEventListener('click', () => {
     window.location.hash = '/resources';
   });
@@ -218,7 +221,7 @@ function renderActivityFeed() {
 function navigateToPhase(phaseNum) {
   currentView = 'phase';
   showView('phase');
-  const navIds = { 1: 'navPhase1', 2: 'navPhase2', 3: 'navPhase3' };
+  const navIds = { 1: 'navPhase1', 2: 'navPhase2', 3: 'navPhase3', 4: 'navPhase4' };
   setActiveNav(navIds[phaseNum] || 'navPhase1');
   setBreadcrumb('Curriculum', `Phase ${phaseNum}`);
   renderPhaseView(phaseNum);
@@ -297,7 +300,7 @@ async function navigateToDay(dayNum) {
     return;
   }
 
-  setActiveNav(dayMeta.phase === 1 ? 'navPhase1' : dayMeta.phase === 2 ? 'navPhase2' : 'navPhase3');
+  setActiveNav(dayMeta.phase === 1 ? 'navPhase1' : dayMeta.phase === 2 ? 'navPhase2' : dayMeta.phase === 3 ? 'navPhase3' : 'navPhase4');
   setBreadcrumb(`Phase ${dayMeta.phase}`, `Day ${dayNum}`, dayMeta.shortTitle);
   storage.logPageVisit(dayNum);
 
@@ -663,7 +666,7 @@ function escHtml(str) {
 
 // Expose for inline onclick attributes
 window.navigateToCategory = (pill) => {
-  const phaseMap = { rust:'1', python:'1', docker:'1', fastapi:'1', polars:'1', pytorch:'2', huggingface:'2', candle:'2', burn:'2', ai:'3', gcp:'3' };
+  const phaseMap = { rust:'1', python:'1', docker:'1', fastapi:'1', polars:'1', pytorch:'2', huggingface:'2', candle:'2', burn:'2', ai:'3', gcp:'3', algorithms:'4', devops:'4', dataops:'4', gitops:'4', security:'4', patterns:'4' };
   const phase = phaseMap[pill] || '1';
   window.location.hash = `/phase/${phase}`;
 };

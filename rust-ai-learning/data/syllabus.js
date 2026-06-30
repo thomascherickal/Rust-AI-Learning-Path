@@ -329,6 +329,168 @@ export const SYLLABUS = [
     techPills: ["rust", "python", "ai", "gcp"],
     topics: ["portfolio", "career-roadmap", "open-source", "interview-prep", "next-steps", "community"],
     description: "Review all 40 days, polish your 16-project portfolio, prepare for AI Engineering interviews, and chart your learning roadmap into research and production systems."
+  },
+
+  // ═══════════════ PHASE 4: OPERATIONS EXCELLENCE & DESIGN PATTERNS (Days 41–60) ═══════════════
+  {
+    day: 41, phase: 4, week: 9,
+    type: "lesson", title: "Algorithms & Data Structures: Core Patterns for Engineers",
+    shortTitle: "Algorithms & DS", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["rust", "python"],
+    topics: ["graphs", "dynamic-programming", "trees", "bfs-dfs", "binary-search", "sliding-window", "complexity-analysis"],
+    description: "Master essential algorithm patterns: graph traversal, dynamic programming, tree algorithms, sliding window, and complexity analysis — implemented in both Rust and Python."
+  },
+  {
+    day: 42, phase: 4, week: 9,
+    type: "project", title: "PROJECT 17: Graph & DP Algorithm Library in Rust",
+    shortTitle: "Rust Algorithms", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["rust"],
+    topics: ["dijkstra", "topological-sort", "union-find", "lru-cache", "memoization", "benchmarking"],
+    description: "Build a comprehensive graph algorithm library in Rust: Dijkstra's shortest path, topological sort, union-find, LRU cache, and benchmark against Python equivalents."
+  },
+  {
+    day: 43, phase: 4, week: 9,
+    type: "lesson", title: "System Design: Scalability, Distributed Patterns & CAP Theorem",
+    shortTitle: "System Design", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["rust", "python", "docker"],
+    topics: ["cap-theorem", "load-balancing", "caching", "database-sharding", "message-queues", "eventual-consistency", "rate-limiting"],
+    description: "Master system design fundamentals: CAP theorem trade-offs, horizontal scaling, caching strategies, database sharding, message queues, and distributed consensus."
+  },
+  {
+    day: 44, phase: 4, week: 9,
+    type: "project", title: "PROJECT 18: Design & Build a Distributed ML Serving System",
+    shortTitle: "Distributed ML System", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["rust", "python", "docker"],
+    topics: ["service-mesh", "load-balancer", "model-serving", "api-gateway", "health-checks", "circuit-breaker"],
+    description: "Design and implement a production ML serving system: Rust model server, Python gateway, Redis caching layer, circuit breaker pattern, and health monitoring."
+  },
+  {
+    day: 45, phase: 4, week: 9,
+    type: "lesson", title: "DevOps & CI/CD: GitHub Actions, Terraform & Infrastructure as Code",
+    shortTitle: "DevOps & CI/CD", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["docker", "python"],
+    topics: ["github-actions", "terraform", "iac", "blue-green-deployment", "canary-releases", "helm", "ansible"],
+    description: "Master DevOps automation: GitHub Actions multi-stage pipelines, Terraform IaC for cloud resources, Helm chart packaging, and blue-green/canary deployment strategies."
+  },
+  {
+    day: 46, phase: 4, week: 10,
+    type: "project", title: "PROJECT 19: Full CI/CD Pipeline for ML — GitHub Actions + Docker + Cloud",
+    shortTitle: "ML CI/CD Pipeline", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["docker", "python", "gcp"],
+    topics: ["github-actions", "docker-build", "pytest", "model-testing", "artifact-registry", "cloud-deploy"],
+    description: "Build an end-to-end CI/CD pipeline for ML: automated test suite, Docker multi-stage build, model validation gate, push to Artifact Registry, and deploy to Cloud Run."
+  },
+  {
+    day: 47, phase: 4, week: 10,
+    type: "lesson", title: "MLOps Deep Dive: Model Registry, Feature Stores & Drift Detection",
+    shortTitle: "MLOps Deep Dive", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["mlflow", "dvc", "feast", "evidently-ai", "model-drift", "data-drift", "retraining-triggers"],
+    description: "Master the MLOps lifecycle: version models and datasets with MLflow + DVC, serve features with Feast, detect data/model drift with Evidently AI, and automate retraining."
+  },
+  {
+    day: 48, phase: 4, week: 10,
+    type: "project", title: "PROJECT 20: End-to-End MLOps Pipeline with MLflow + DVC + Evidently",
+    shortTitle: "MLOps Pipeline", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["experiment-tracking", "model-versioning", "data-versioning", "drift-monitoring", "model-stage-transitions", "webhook-retraining"],
+    description: "Implement a complete MLOps pipeline: DVC data versioning, MLflow experiment tracking and model registry, automated drift monitoring with Evidently, and webhook-triggered retraining."
+  },
+  {
+    day: 49, phase: 4, week: 10,
+    type: "lesson", title: "AIOps & DataOps: AI-Driven Operations & Data Pipeline Engineering",
+    shortTitle: "AIOps & DataOps", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["aiops", "anomaly-detection", "log-intelligence", "airflow", "dbt", "great-expectations", "data-lineage"],
+    description: "Apply AI to IT operations (AIOps): anomaly detection in logs/metrics, intelligent alerting. Then master DataOps: Airflow DAGs, dbt transformations, and Great Expectations quality gates."
+  },
+  {
+    day: 50, phase: 4, week: 10,
+    type: "project", title: "PROJECT 21: DataOps Pipeline with Apache Airflow + dbt + Data Quality",
+    shortTitle: "DataOps Pipeline", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python"],
+    topics: ["airflow-dags", "dbt-models", "great-expectations-suites", "data-lineage", "sla-monitoring", "data-catalog"],
+    description: "Build a production DataOps pipeline: ingest raw data with Airflow DAGs, transform with dbt models, validate quality with Great Expectations, and document with a data catalog."
+  },
+  {
+    day: 51, phase: 4, week: 11,
+    type: "lesson", title: "GitOps & Platform Engineering: ArgoCD, Flux & Internal Developer Platforms",
+    shortTitle: "GitOps & Platform Eng", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["docker", "python"],
+    topics: ["gitops", "argocd", "flux", "backstage", "golden-paths", "idp", "kubernetes-operators"],
+    description: "Master GitOps: declarative deployments with ArgoCD and Flux, automated sync policies, and build an Internal Developer Platform with Backstage golden-path templates."
+  },
+  {
+    day: 52, phase: 4, week: 11,
+    type: "project", title: "PROJECT 22: GitOps Deployment Stack with ArgoCD & Kubernetes",
+    shortTitle: "GitOps Stack", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["docker", "python", "gcp"],
+    topics: ["argocd-setup", "kubernetes-manifests", "sync-policies", "automated-rollback", "multi-env", "progressive-delivery"],
+    description: "Deploy a multi-environment GitOps stack: configure ArgoCD applications, write Kubernetes manifests, implement automated rollback policies, and progressive delivery with Argo Rollouts."
+  },
+  {
+    day: 53, phase: 4, week: 11,
+    type: "lesson", title: "Cybersecurity & DevSecOps: Threat Modeling, SAST/DAST & Zero Trust",
+    shortTitle: "Security & DevSecOps", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["rust", "python", "docker"],
+    topics: ["stride-threat-modeling", "owasp-top-10", "sast", "dast", "zero-trust", "sbom", "secrets-management", "falco"],
+    description: "Apply security-first engineering: STRIDE threat modeling, OWASP Top 10 mitigations, SAST/DAST pipeline integration, zero trust architecture, SBOM generation, and runtime security with Falco."
+  },
+  {
+    day: 54, phase: 4, week: 11,
+    type: "project", title: "PROJECT 23: DevSecOps Pipeline — Trivy, Snyk & OWASP ZAP Integration",
+    shortTitle: "DevSecOps Pipeline", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["docker", "python", "rust"],
+    topics: ["trivy-scanning", "snyk-audit", "owasp-zap", "secrets-detection", "cosign-signing", "sbom-syft"],
+    description: "Build a complete DevSecOps pipeline: container scanning with Trivy, dependency auditing with Snyk, DAST testing with OWASP ZAP, image signing with Cosign, and SBOM with Syft."
+  },
+  {
+    day: 55, phase: 4, week: 12,
+    type: "lesson", title: "ML Design Patterns: Feature, Training, Serving & Reproducibility",
+    shortTitle: "ML Design Patterns", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["feature-store-pattern", "transform-pattern", "multimodal-input", "rebalancing", "checkpoints", "two-phase-predictions", "cascade"],
+    description: "Master 12 essential ML design patterns: Transform, Rebalancing, Feature Store, Multimodal Input, Cascade, Two-Phase Predictions, Checkpointing, and Reproducibility patterns."
+  },
+  {
+    day: 56, phase: 4, week: 12,
+    type: "project", title: "PROJECT 24: Feature Store + Model Registry + Serving Pattern Implementation",
+    shortTitle: "ML Patterns in Practice", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["feast-feature-store", "mlflow-registry", "two-phase-prediction", "canary-serving", "shadow-mode", "a-b-testing"],
+    description: "Implement three key ML design patterns end-to-end: a Feast feature store pipeline, MLflow model registry with stage gates, and a two-phase prediction serving system."
+  },
+  {
+    day: 57, phase: 4, week: 12,
+    type: "lesson", title: "AI Design Patterns: Prompt Engineering, RAG & Agentic Patterns",
+    shortTitle: "AI Design Patterns", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["prompt-chaining", "router-pattern", "fallback-pattern", "ensemble-llm", "self-critique", "rag-patterns", "guardrails", "structured-output"],
+    description: "Master production AI design patterns: Prompt Chaining, Router, Fallback, LLM Ensemble, Self-Critique, Retrieval-Augmented patterns, Guardrails, and Structured Output."
+  },
+  {
+    day: 58, phase: 4, week: 12,
+    type: "project", title: "PROJECT 25: Production AI Application with Multiple Design Patterns",
+    shortTitle: "AI Patterns in Practice", estimatedTime: "4 hours", difficulty: "expert",
+    techPills: ["python", "ai"],
+    topics: ["router-pattern-impl", "fallback-chain", "self-critique-loop", "guardrails-impl", "structured-output", "observability"],
+    description: "Build a production-grade AI application combining Router, Fallback, Self-Critique, and Guardrails patterns: a robust multi-model research assistant with full observability."
+  },
+  {
+    day: 59, phase: 4, week: 12,
+    type: "lesson", title: "Advanced Integration: Connecting Data to Model to Serve to Monitor to Secure",
+    shortTitle: "Full-Stack AI Integration", estimatedTime: "4 hours", difficulty: "expert",
+    techPills: ["rust", "python", "ai", "gcp", "docker"],
+    topics: ["end-to-end-architecture", "data-mesh", "feature-platform", "model-mesh", "observability-stack", "security-posture"],
+    description: "Synthesize all 60 days into a coherent full-stack AI system architecture: data mesh to feature platform to model mesh to serving to observability to GitOps to DevSecOps."
+  },
+  {
+    day: 60, phase: 4, week: 12,
+    type: "lesson", title: "Course Capstone: 60-Day Review, Portfolio Polish & Career Roadmap",
+    shortTitle: "Capstone & Roadmap", estimatedTime: "4 hours", difficulty: "beginner",
+    techPills: ["rust", "python", "ai", "gcp", "docker"],
+    topics: ["portfolio-review", "career-roadmap", "open-source-contributions", "interview-prep", "community", "next-steps"],
+    description: "Complete the 60-day journey: review all 25 projects, polish your portfolio, prepare for senior AI/ML engineering interviews, and chart your path into research and principal engineering."
   }
 ];
 
@@ -353,6 +515,13 @@ export const PHASES = {
     icon: "☁️", color: "var(--clr-cyan)", gradient: "var(--grad-quantum)",
     days: [29, 40],
     description: "Production AI Engineering: multi-document RAG, LangGraph agents, LLMOps, QLoRA fine-tuning, frontier research (DeepSeek, MiMo, Claude Code), and GCP Cloud Run deployment."
+  },
+  4: {
+    title: "Phase 4: Operations Excellence & Design Patterns",
+    subtitle: "Algorithms · System Design · DevOps · MLOps · AIOps · DataOps · GitOps · DevSecOps · ML/AI Patterns",
+    icon: "⚙️", color: "#f59e0b", gradient: "linear-gradient(135deg,#f59e0b,#ef4444)",
+    days: [41, 60],
+    description: "Master the full operational stack: algorithmic thinking in Rust, distributed system design, DevOps/MLOps automation, AIOps & DataOps pipelines, GitOps deployment, DevSecOps security hardening, and ML/AI design patterns — 20 days to engineering excellence."
   }
 };
 
@@ -366,7 +535,13 @@ export const TECH_CARDS = [
   { icon: "🕯️", name: "Candle & Burn", desc: "Rust-native ML frameworks, GGUF inference, WGPU training", accent: "linear-gradient(135deg,#10b981,#34d399)", pill: "candle" },
   { icon: "🤖", name: "AI Engineering", desc: "RAG, LangGraph agents, LLMOps, LiteLLM, RAGAS, QLoRA", accent: "var(--grad-ai)", pill: "ai" },
   { icon: "☁️", name: "GCP Cloud", desc: "Vertex AI, BigQuery ML, Cloud Run, Artifact Registry", accent: "linear-gradient(135deg,#00d4ff,#06b6d4)", pill: "gcp" },
-  { icon: "🔬", name: "Frontier Research", desc: "DeepSeek V4, MiMo AI, MiniMax M3, Claude Code, Diffusion LMs", accent: "linear-gradient(135deg,#8b5cf6,#a78bfa)", pill: "ai" }
+  { icon: "🔬", name: "Frontier Research", desc: "DeepSeek V4, MiMo AI, MiniMax M3, Claude Code, Diffusion LMs", accent: "linear-gradient(135deg,#8b5cf6,#a78bfa)", pill: "ai" },
+  { icon: "⚡", name: "Algorithms & System Design", desc: "Graphs, DP, CAP theorem, sharding, distributed ML systems", accent: "linear-gradient(135deg,#f59e0b,#ef4444)", pill: "algorithms" },
+  { icon: "🔄", name: "DevOps & MLOps", desc: "CI/CD, Terraform, MLflow, DVC, Evidently, Feast feature stores", accent: "linear-gradient(135deg,#22c55e,#16a34a)", pill: "devops" },
+  { icon: "🗄️", name: "AIOps & DataOps", desc: "Anomaly detection, Airflow DAGs, dbt models, Great Expectations", accent: "linear-gradient(135deg,#06b6d4,#0284c7)", pill: "dataops" },
+  { icon: "🔱", name: "GitOps & Platform Eng", desc: "ArgoCD, Flux, Backstage, golden paths, progressive delivery", accent: "linear-gradient(135deg,#a855f7,#7c3aed)", pill: "gitops" },
+  { icon: "🛡️", name: "DevSecOps", desc: "Trivy, Snyk, OWASP ZAP, SBOM, zero trust, Falco runtime", accent: "linear-gradient(135deg,#ef4444,#dc2626)", pill: "security" },
+  { icon: "🎨", name: "ML & AI Design Patterns", desc: "Feature stores, router/fallback/ensemble, guardrails, RAG patterns", accent: "linear-gradient(135deg,#8b5cf6,#ec4899)", pill: "patterns" }
 ];
 
 export const START_DATE = new Date("2026-07-01");

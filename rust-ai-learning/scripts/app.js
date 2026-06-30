@@ -279,7 +279,7 @@ function renderPhaseView(phaseNum) {
           </span>
           <span class="day-time">⏱ ${day.estimatedTime}</span>
           <span class="day-status">
-            ${done ? '✅' : today ? '🔥' : past ? '○' : '🔒'}
+            ${done ? '✅' : today ? '🔥' : '○'}
           </span>
         </div>
       </div>`;

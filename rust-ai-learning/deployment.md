@@ -1,4 +1,4 @@
-# 40-Day Rust + AI Engineering Mastery — Deployment Guide
+# 60-Day Rust + AI Engineering Mastery — Deployment Guide
 
 **Author:** Thomas Cherickal  
 **Project type:** Static Single-Page Application (SPA) — no build step, no backend  
@@ -23,7 +23,7 @@
 
 ## 1. Project Overview
 
-A zero-dependency browser-based learning platform that guides you through a curated 40-weekday curriculum covering:
+A zero-dependency browser-based learning platform that guides you through a curated 60-weekday curriculum covering:
 
 - **Rust** — ownership model, async/Tokio, Axum APIs, Polars, Candle, Burn, PyO3, WASM
 - **Python** — advanced metaprogramming, FastAPI, Pydantic v2, asyncio
@@ -33,6 +33,12 @@ A zero-dependency browser-based learning platform that guides you through a cura
 - **HuggingFace** — Transformers, Datasets, PEFT, TRL, Spaces, Gradio
 - **AI Engineering** — RAG, LangGraph agents, LLMOps, LiteLLM, RAGAS, QLoRA
 - **GCP** — Vertex AI, BigQuery ML, Cloud Run, Artifact Registry
+- **Algorithms & System Design** — Graphs, DP, CAP theorem, distributed ML systems
+- **DevOps & MLOps** — GitHub Actions, Terraform, MLflow, DVC, Feast, Evidently
+- **AIOps & DataOps** — Apache Airflow, dbt, Great Expectations, anomaly detection
+- **GitOps & Platform Engineering** — ArgoCD, Flux, Backstage, progressive delivery
+- **Cybersecurity & DevSecOps** — STRIDE, Trivy, Snyk, OWASP ZAP, Cosign, SBOM
+- **ML & AI Design Patterns** — Feature stores, Router/Fallback/Ensemble, Guardrails, RAG patterns
 
 The platform runs entirely in the browser. All progress (completed days, notes, quiz scores, streaks) is stored in `localStorage` — no server, no login, no account.
 
@@ -128,9 +134,9 @@ All state lives in `localStorage` under the prefix `rust_ai_60day_`:
 
 **Start date:** 2026-07-01 (Wednesday)  
 **Schedule:** Monday–Friday only (weekends skipped automatically)  
-**Duration:** 40 weekdays ≈ 8 calendar weeks  
+**Duration:** 60 weekdays ≈ 12 calendar weeks  
 **Daily commitment:** ~4 hours  
-**Projects:** 16 total (every Monday and Thursday)
+**Projects:** 25 total across all 4 phases
 
 ### Phase 1 — Foundations (Days 1–15)
 

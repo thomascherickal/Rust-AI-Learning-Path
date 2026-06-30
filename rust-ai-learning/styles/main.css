@@ -36,6 +36,7 @@
   --grad-ai:       linear-gradient(135deg, #8b5cf6, #00d4ff);
   --grad-quantum:  linear-gradient(135deg, #00d4ff, #10b981);
   --grad-blockchain: linear-gradient(135deg, #f59e0b, #ec4899);
+  --grad-ops:      linear-gradient(135deg, #f59e0b, #ef4444);
   --grad-card:     linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
 
   /* Text */
@@ -133,7 +134,8 @@ body::before {
   background:
     radial-gradient(ellipse 80% 60% at 20% 10%, rgba(247,76,0,0.08) 0%, transparent 60%),
     radial-gradient(ellipse 60% 50% at 80% 80%, rgba(139,92,246,0.08) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(0,212,255,0.04) 0%, transparent 70%);
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(0,212,255,0.04) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 30% at 90% 20%, rgba(245,158,11,0.05) 0%, transparent 60%);
   pointer-events: none;
   z-index: 0;
 }
@@ -332,6 +334,35 @@ body::before {
   border-color: var(--clr-rust);
   color: var(--clr-rust-light);
   box-shadow: inset 3px 0 0 var(--clr-rust), var(--shadow-rust);
+}
+
+/* Per-phase active accent colours */
+[data-phase="1"].phase-btn.active,
+[data-phase="dashboard"].phase-btn.active {
+  border-color: var(--clr-rust);
+  color: var(--clr-rust-light);
+  box-shadow: inset 3px 0 0 var(--clr-rust), var(--shadow-rust);
+}
+[data-phase="2"].phase-btn.active {
+  border-color: var(--clr-purple);
+  color: var(--clr-purple-light);
+  box-shadow: inset 3px 0 0 var(--clr-purple), var(--shadow-purple);
+}
+[data-phase="3"].phase-btn.active {
+  border-color: var(--clr-cyan);
+  color: var(--clr-cyan-light);
+  box-shadow: inset 3px 0 0 var(--clr-cyan), var(--shadow-cyan);
+}
+[data-phase="4"].phase-btn.active {
+  border-color: var(--clr-gold);
+  color: var(--clr-gold-light);
+  box-shadow: inset 3px 0 0 var(--clr-gold), 0 4px 30px rgba(245,158,11,0.2);
+}
+[data-phase="resources"].phase-btn.active,
+[data-phase="notes"].phase-btn.active {
+  border-color: var(--clr-green);
+  color: var(--clr-green-light);
+  box-shadow: inset 3px 0 0 var(--clr-green), 0 4px 30px rgba(16,185,129,0.2);
 }
 
 /* ── Today Badge ── */

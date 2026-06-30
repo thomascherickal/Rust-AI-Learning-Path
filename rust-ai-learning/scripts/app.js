@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Show welcome toast if first visit
   const lastVisit = storage.getLastVisit();
   if (!lastVisit) {
-    setTimeout(() => showToast('🦀 Welcome to your 40-Day Rust + AI journey! Start with Day 1!', 'success', 6000), 800);
+    setTimeout(() => showToast('🦀 Welcome to your 60-Day Rust + AI journey! Start with Day 1!', 'success', 6000), 800);
   }
 });
 
@@ -432,6 +432,83 @@ function renderResources() {
         { title: 'Python Performance Tips', url: 'https://wiki.python.org/moin/PythonSpeed/PerformanceTips', type: 'article' },
       ]
     },
+    {
+      title: '⚡ Algorithms & System Design Resources',
+      resources: [
+        { title: 'NeetCode — Algorithm Patterns (YouTube)', url: 'https://www.youtube.com/@NeetCode', type: 'video' },
+        { title: 'CP-Algorithms — Competitive Programming Reference', url: 'https://cp-algorithms.com/', type: 'article' },
+        { title: 'The Competitive Programmer\'s Handbook (Free PDF)', url: 'https://cses.fi/book/book.pdf', type: 'book' },
+        { title: 'Designing Data-Intensive Applications (Kleppmann)', url: 'https://dataintensive.net/', type: 'book' },
+        { title: 'System Design Interview Vol 1 & 2 (Alex Xu)', url: 'https://bytebytego.com/', type: 'book' },
+        { title: 'High Scalability Blog', url: 'http://highscalability.com/', type: 'article' },
+        { title: 'petgraph — Rust Graph Library', url: 'https://docs.rs/petgraph', type: 'official' },
+        { title: 'LeetCode — Practice Platform', url: 'https://leetcode.com/', type: 'tool' },
+      ]
+    },
+    {
+      title: '🔄 DevOps, CI/CD & MLOps Resources',
+      resources: [
+        { title: 'GitHub Actions Documentation', url: 'https://docs.github.com/en/actions', type: 'official' },
+        { title: 'Terraform Documentation', url: 'https://developer.hashicorp.com/terraform/docs', type: 'official' },
+        { title: 'Helm Documentation', url: 'https://helm.sh/docs/', type: 'official' },
+        { title: 'MLflow Documentation', url: 'https://mlflow.org/docs/latest/', type: 'official' },
+        { title: 'DVC — Data Version Control', url: 'https://dvc.org/doc', type: 'official' },
+        { title: 'Feast Feature Store Docs', url: 'https://docs.feast.dev/', type: 'official' },
+        { title: 'Evidently AI — Drift Monitoring', url: 'https://docs.evidentlyai.com/', type: 'official' },
+        { title: 'Designing Machine Learning Systems (Chip Huyen)', url: 'https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/', type: 'book' },
+        { title: 'Made With ML — MLOps Curriculum', url: 'https://madewithml.com/', type: 'course' },
+      ]
+    },
+    {
+      title: '🗄️ AIOps & DataOps Resources',
+      resources: [
+        { title: 'Apache Airflow Documentation', url: 'https://airflow.apache.org/docs/', type: 'official' },
+        { title: 'dbt Documentation', url: 'https://docs.getdbt.com/', type: 'official' },
+        { title: 'Great Expectations Documentation', url: 'https://docs.greatexpectations.io/', type: 'official' },
+        { title: 'OpenLineage Specification', url: 'https://openlineage.io/', type: 'official' },
+        { title: 'DataHub — Data Catalog', url: 'https://datahubproject.io/docs/', type: 'official' },
+        { title: 'Prophet — Forecasting Library by Meta', url: 'https://facebook.github.io/prophet/', type: 'official' },
+        { title: 'AIOps Community Resources', url: 'https://aiops.community/', type: 'article' },
+      ]
+    },
+    {
+      title: '🔱 GitOps & Platform Engineering Resources',
+      resources: [
+        { title: 'ArgoCD Documentation', url: 'https://argo-cd.readthedocs.io/', type: 'official' },
+        { title: 'Flux Documentation', url: 'https://fluxcd.io/flux/', type: 'official' },
+        { title: 'Argo Rollouts — Progressive Delivery', url: 'https://argoproj.github.io/rollouts/', type: 'official' },
+        { title: 'Backstage — Internal Developer Platform', url: 'https://backstage.io/docs/', type: 'official' },
+        { title: 'GitOps Working Group', url: 'https://opengitops.dev/', type: 'official' },
+        { title: 'kind — Local Kubernetes Clusters', url: 'https://kind.sigs.k8s.io/', type: 'tool' },
+        { title: 'Sealed Secrets — Kubernetes Secrets Management', url: 'https://sealed-secrets.netlify.app/', type: 'tool' },
+      ]
+    },
+    {
+      title: '🛡️ Cybersecurity & DevSecOps Resources',
+      resources: [
+        { title: 'OWASP Top 10', url: 'https://owasp.org/www-project-top-ten/', type: 'official' },
+        { title: 'Trivy — Container & Filesystem Scanner', url: 'https://triton.io/', type: 'tool' },
+        { title: 'Snyk — Developer Security Platform', url: 'https://docs.snyk.io/', type: 'tool' },
+        { title: 'OWASP ZAP — Dynamic Security Testing', url: 'https://www.zaproxy.org/', type: 'tool' },
+        { title: 'Cosign / Sigstore — Image Signing', url: 'https://docs.sigstore.dev/', type: 'official' },
+        { title: 'HashiCorp Vault Documentation', url: 'https://developer.hashicorp.com/vault/docs', type: 'official' },
+        { title: 'Falco — Runtime Security', url: 'https://falco.org/docs/', type: 'official' },
+        { title: 'NIST SBOM Guidance', url: 'https://www.nist.gov/itl/executive-order-14028-improving-nations-cybersecurity/software-security-supply-chains-software-1', type: 'official' },
+      ]
+    },
+    {
+      title: '🎨 ML & AI Design Patterns Resources',
+      resources: [
+        { title: 'ML Design Patterns (O\'Reilly — Lakshmanan et al.)', url: 'https://www.oreilly.com/library/view/machine-learning-design/9781098115777/', type: 'book' },
+        { title: 'Google Cloud ML Design Patterns Blog', url: 'https://cloud.google.com/blog/topics/developers-practitioners/ml-design-patterns', type: 'article' },
+        { title: 'LangChain Expression Language (LCEL) Docs', url: 'https://python.langchain.com/docs/expression_language/', type: 'official' },
+        { title: 'LiteLLM Router & Fallback Docs', url: 'https://docs.litellm.ai/docs/routing', type: 'official' },
+        { title: 'Guardrails AI Documentation', url: 'https://docs.guardrailsai.com/', type: 'official' },
+        { title: 'Instructor — Structured LLM Output', url: 'https://python.useinstructor.com/', type: 'tool' },
+        { title: 'Langfuse — LLM Observability', url: 'https://langfuse.com/docs', type: 'tool' },
+        { title: 'Prompt Engineering Guide (DAIR.AI)', url: 'https://www.promptingguide.ai/', type: 'article' },
+      ]
+    },
   ];
 
   container.innerHTML = `
@@ -439,7 +516,7 @@ function renderResources() {
       <h1 class="phase-title" style="background:var(--grad-hero);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
         📚 Resource Library
       </h1>
-      <p class="phase-description">All live links, books, tools, and references for the full 40-day curriculum. Click any link to open in a new tab.</p>
+      <p class="phase-description">All live links, books, tools, and references for the full 60-day curriculum across all 4 phases. Click any link to open in a new tab.</p>
     </div>
     ${categories.map(cat => `
       <div class="resource-category">
@@ -477,7 +554,7 @@ function renderNotes() {
       <h1 class="phase-title" style="background:var(--grad-ai);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
         📝 My Notes
       </h1>
-      <p class="phase-description">All your notes are saved locally in your browser. They persist across sessions.</p>
+      <p class="phase-description">All your notes are saved locally in your browser. They persist across sessions — across all 60 days.</p>
     </div>
 
     <div class="content-section" style="margin-bottom:2rem">

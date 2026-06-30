@@ -369,7 +369,7 @@ export const TECH_CARDS = [
   { icon: "🔬", name: "Frontier Research", desc: "DeepSeek V4, MiMo AI, MiniMax M3, Claude Code, Diffusion LMs", accent: "linear-gradient(135deg,#8b5cf6,#a78bfa)", pill: "ai" }
 ];
 
-export const START_DATE = new Date("2026-06-12");
+export const START_DATE = new Date("2026-07-01");
 
 (function() {
   const wdNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];

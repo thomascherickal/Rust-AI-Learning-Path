@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Show welcome toast if first visit
   const lastVisit = storage.getLastVisit();
   if (!lastVisit) {
-    setTimeout(() => showToast('🦀 Welcome to your 60-Day Rust + AI journey! Start with Day 1!', 'success', 6000), 800);
+    setTimeout(() => showToast('🦀 Welcome to your 90-Day Rust + AI journey! Learn any stage at any time!', 'success', 6000), 500);
   }
 });
 
@@ -97,6 +97,18 @@ function setupNavigation() {
   });
   document.getElementById('navPhase4')?.addEventListener('click', () => {
     window.location.hash = '/phase/4';
+  });
+  document.getElementById('navPhase5')?.addEventListener('click', () => {
+    window.location.hash = '/phase/5';
+  });
+  document.getElementById('navPhase6')?.addEventListener('click', () => {
+    window.location.hash = '/phase/6';
+  });
+  document.getElementById('navPhase7')?.addEventListener('click', () => {
+    window.location.hash = '/phase/7';
+  });
+  document.getElementById('navPhase8')?.addEventListener('click', () => {
+    window.location.hash = '/phase/8';
   });
   document.getElementById('navResources')?.addEventListener('click', () => {
     window.location.hash = '/resources';
@@ -221,7 +233,7 @@ function renderActivityFeed() {
 function navigateToPhase(phaseNum) {
   currentView = 'phase';
   showView('phase');
-  const navIds = { 1: 'navPhase1', 2: 'navPhase2', 3: 'navPhase3', 4: 'navPhase4' };
+  const navIds = { 1: 'navPhase1', 2: 'navPhase2', 3: 'navPhase3', 4: 'navPhase4', 5: 'navPhase5', 6: 'navPhase6', 7: 'navPhase7', 8: 'navPhase8' };
   setActiveNav(navIds[phaseNum] || 'navPhase1');
   setBreadcrumb('Curriculum', `Phase ${phaseNum}`);
   renderPhaseView(phaseNum);
@@ -300,17 +312,20 @@ async function navigateToDay(dayNum) {
     return;
   }
 
-  setActiveNav(dayMeta.phase === 1 ? 'navPhase1' : dayMeta.phase === 2 ? 'navPhase2' : dayMeta.phase === 3 ? 'navPhase3' : 'navPhase4');
+  setActiveNav(
+    dayMeta.phase === 1 ? 'navPhase1' :
+    dayMeta.phase === 2 ? 'navPhase2' :
+    dayMeta.phase === 3 ? 'navPhase3' :
+    dayMeta.phase === 4 ? 'navPhase4' :
+    dayMeta.phase === 5 ? 'navPhase5' :
+    dayMeta.phase === 6 ? 'navPhase6' :
+    dayMeta.phase === 7 ? 'navPhase7' : 'navPhase8'
+  );
   setBreadcrumb(`Phase ${dayMeta.phase}`, `Day ${dayNum}`, dayMeta.shortTitle);
   storage.logPageVisit(dayNum);
 
-  // Show loader
-  const loader = document.getElementById('dayLoader');
-  const area   = document.getElementById('dayContentArea');
-  if (loader) loader.removeAttribute('hidden');
-  if (area)   area.setAttribute('hidden', '');
-
-  // Load content
+  // Render immediately — no fake loading delay
+  const area = document.getElementById('dayContentArea');
   const content = await loadDayContent(dayNum);
 
   // Attach prev/next to content object
@@ -321,10 +336,7 @@ async function navigateToDay(dayNum) {
     content.nextDay = next ? { day: next.day, shortTitle: next.shortTitle } : null;
   }
 
-  // Render
-  if (loader) loader.setAttribute('hidden', '');
   if (area) {
-    area.removeAttribute('hidden');
     renderDayContent(content, area, storage);
   }
 
@@ -516,7 +528,7 @@ function renderResources() {
       <h1 class="phase-title" style="background:var(--grad-hero);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
         📚 Resource Library
       </h1>
-      <p class="phase-description">All live links, books, tools, and references for the full 60-day curriculum across all 4 phases. Click any link to open in a new tab.</p>
+      <p class="phase-description">All live links, books, tools, and references for the full 90-day curriculum across all 8 phases. Click any link to open in a new tab.</p>
     </div>
     ${categories.map(cat => `
       <div class="resource-category">
@@ -743,7 +755,16 @@ function escHtml(str) {
 
 // Expose for inline onclick attributes
 window.navigateToCategory = (pill) => {
-  const phaseMap = { rust:'1', python:'1', docker:'1', fastapi:'1', polars:'1', pytorch:'2', huggingface:'2', candle:'2', burn:'2', ai:'3', gcp:'3', algorithms:'4', devops:'4', dataops:'4', gitops:'4', security:'4', patterns:'4' };
+  const phaseMap = {
+    rust:'1', python:'1', docker:'1', fastapi:'1', polars:'1',
+    pytorch:'2', huggingface:'2', candle:'2', burn:'2',
+    ai:'3', gcp:'3',
+    algorithms:'4', devops:'4', dataops:'4', gitops:'4', security:'4', patterns:'4',
+    llm:'5',
+    slm:'6',
+    'local-llm':'7',
+    career:'8'
+  };
   const phase = phaseMap[pill] || '1';
   window.location.hash = `/phase/${phase}`;
 };

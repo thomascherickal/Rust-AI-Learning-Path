@@ -95,3 +95,25 @@
 127.0.0.1 - - [30/Jun/2026 22:32:14] "GET /styles/components.css HTTP/1.1" 304 -
 127.0.0.1 - - [30/Jun/2026 22:32:14] "GET /data/syllabus.js HTTP/1.1" 304 -
 127.0.0.1 - - [30/Jun/2026 22:32:21] "GET /content/day-41.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Jun/2026 22:37:01] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [30/Jun/2026 22:37:01] "GET /styles/main.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Jun/2026 22:37:01] "GET /styles/components.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Jun/2026 22:37:01] "GET /styles/animations.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Jun/2026 22:37:01] "GET /scripts/app.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Jun/2026 22:37:01] "GET /data/syllabus.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Jun/2026 22:37:01] "GET /scripts/storage.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Jun/2026 22:37:01] "GET /scripts/scheduler.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Jun/2026 22:37:01] "GET /scripts/ui.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Jun/2026 22:37:01] "GET /scripts/content-loader.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Jun/2026 22:37:01] "GET /content/day-02.js HTTP/1.1" 200 -
+2026-07-01 13:43:36  Server already on :8765 — opening browser
+2026-07-01 13:43:36  Opening http://localhost:8765
+2026-07-01 13:43:36  Done
+127.0.0.1 - - [01/Jul/2026 13:43:37] "GET / HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jul/2026 13:43:37] "GET /styles/main.css HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jul/2026 13:43:37] "GET /styles/components.css HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jul/2026 13:43:37] "GET /scripts/app.js HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jul/2026 13:43:38] "GET /data/syllabus.js HTTP/1.1" 304 -
+2026-07-01 14:04:16  Server already on :8765 — opening browser
+2026-07-01 14:04:16  Opening http://localhost:8765
+2026-07-01 14:04:16  Done

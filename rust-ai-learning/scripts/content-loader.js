@@ -225,7 +225,7 @@ export function renderDayContent(content, container, storage) {
           ← Day ${content.prevDay.day}: ${content.prevDay.shortTitle}
         </button>` : '<div></div>'}
       <div style="text-align:center">
-        <div style="font-size:var(--fs-xs);color:var(--txt-muted)">Day ${content.day} of 40</div>
+        <div style="font-size:var(--fs-xs);color:var(--txt-muted)">Day ${content.day} of 90</div>
       </div>
       ${content.nextDay ? `
         <button class="day-nav-btn" onclick="window.__navToDay(${content.nextDay.day})">

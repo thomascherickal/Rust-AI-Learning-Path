@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════
-// SYLLABUS DATA — 40-Day Intensive Curriculum
-// All 40 working days (Mon–Fri, excl. weekends)
+// SYLLABUS DATA — 90-Day Intensive Curriculum
+// Non-linear: every stage is accessible at any time
 // Projects every Monday & Thursday | 4 hours/day
 // ═══════════════════════════════════════════════════════════════
 
@@ -486,11 +486,259 @@ export const SYLLABUS = [
   },
   {
     day: 60, phase: 4, week: 12,
-    type: "lesson", title: "Course Capstone: 60-Day Review, Portfolio Polish & Career Roadmap",
+    type: "lesson", title: "Phase 1–4 Capstone: Review, Portfolio Polish & Career Roadmap",
     shortTitle: "Capstone & Roadmap", estimatedTime: "4 hours", difficulty: "beginner",
     techPills: ["rust", "python", "ai", "gcp", "docker"],
     topics: ["portfolio-review", "career-roadmap", "open-source-contributions", "interview-prep", "community", "next-steps"],
-    description: "Complete the 60-day journey: review all 25 projects, polish your portfolio, prepare for senior AI/ML engineering interviews, and chart your path into research and principal engineering."
+    description: "Complete the first 60 days: review all 25 projects, polish your portfolio, and chart your path into the advanced stages of LLM Engineering, SLM, Local AI, and career launch."
+  },
+
+  // ═══════════════ PHASE 5: LLM ENGINEERING (Days 61–70) ═══════════════
+  {
+    day: 61, phase: 5, week: 13,
+    type: "lesson", title: "LLM Engineering Foundations: Architecture, Tokenomics & API Design",
+    shortTitle: "LLM Foundations", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["python", "ai", "llm"],
+    topics: ["llm-architecture", "tokenomics", "context-windows", "openai-api", "anthropic-api", "gemini-api", "api-design"],
+    description: "Master LLM Engineering fundamentals: how large models differ architecturally from SLMs, tokenomics and cost modeling, context window management, and unified API design across OpenAI, Anthropic, and Gemini."
+  },
+  {
+    day: 62, phase: 5, week: 13,
+    type: "lesson", title: "Advanced Prompt Engineering: Chain-of-Thought, Few-Shot & Structured Output",
+    shortTitle: "Advanced Prompting", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["python", "ai", "llm"],
+    topics: ["chain-of-thought", "few-shot", "zero-shot", "structured-output", "json-mode", "function-calling", "system-prompts"],
+    description: "Master advanced prompting techniques: chain-of-thought reasoning, few-shot exemplars, structured JSON output via function calling, system prompt design, and prompt injection defense."
+  },
+  {
+    day: 63, phase: 5, week: 13,
+    type: "project", title: "PROJECT 26: Production Prompt Pipeline with LiteLLM + Guardrails",
+    shortTitle: "Prompt Pipeline", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai", "llm"],
+    topics: ["litellm-gateway", "guardrails-ai", "prompt-versioning", "fallback-chains", "rate-limiting", "cost-tracking"],
+    description: "Build a production-grade prompt pipeline: LiteLLM unified gateway with fallback chains, Guardrails AI validation, prompt versioning with Git, rate limiting, and per-request cost tracking."
+  },
+  {
+    day: 64, phase: 5, week: 13,
+    type: "lesson", title: "LLM Fine-Tuning Strategies: Full Fine-Tune, LoRA, QLoRA & DPO",
+    shortTitle: "LLM Fine-Tuning", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["pytorch", "python", "ai", "llm"],
+    topics: ["full-fine-tuning", "lora", "qlora", "dpo", "rpo", "sft", "orpo", "instruction-tuning"],
+    description: "Compare LLM fine-tuning strategies: when to use full fine-tuning vs. LoRA vs. QLoRA, implement DPO/ORPO preference alignment, and build instruction-following datasets from scratch."
+  },
+  {
+    day: 65, phase: 5, week: 14,
+    type: "project", title: "PROJECT 27: Fine-Tune LLaMA/Mistral with DPO + Deploy Inference API",
+    shortTitle: "LLM DPO Fine-Tune", estimatedTime: "4 hours", difficulty: "expert",
+    techPills: ["pytorch", "python", "ai", "llm"],
+    topics: ["llama-factory", "dpo-training", "preference-dataset", "trl-dpo", "vllm-serving", "openai-compatible-api"],
+    description: "Fine-tune a LLaMA-3 or Mistral model using DPO with LLaMA Factory, curate a preference dataset, and deploy the resulting model with vLLM behind an OpenAI-compatible FastAPI endpoint."
+  },
+  {
+    day: 66, phase: 5, week: 14,
+    type: "lesson", title: "LLM Evaluation: HELM, LM Eval Harness & Custom Benchmarks",
+    shortTitle: "LLM Evaluation", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai", "llm"],
+    topics: ["helm", "lm-eval-harness", "mmlu", "gsm8k", "custom-evals", "ragas", "faithfulness", "relevance"],
+    description: "Evaluate LLMs rigorously: run HELM and LM Evaluation Harness benchmarks, design custom domain-specific evals, measure RAG faithfulness and relevance with RAGAS, and report results."
+  },
+  {
+    day: 67, phase: 5, week: 14,
+    type: "lesson", title: "LLM Security: Prompt Injection, Jailbreaks & Red-Teaming",
+    shortTitle: "LLM Security", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai", "llm"],
+    topics: ["prompt-injection", "jailbreaking", "red-teaming", "nemo-guardrails", "llm-firewall", "content-moderation", "safety-layers"],
+    description: "Harden LLM deployments: understand prompt injection vectors, jailbreak taxonomies, implement NeMo Guardrails content policies, build an LLM firewall, and conduct systematic red-teaming."
+  },
+  {
+    day: 68, phase: 5, week: 14,
+    type: "project", title: "PROJECT 28: LLM Gateway with Auth, Rate Limits & Observability",
+    shortTitle: "LLM Gateway", estimatedTime: "4 hours", difficulty: "expert",
+    techPills: ["python", "ai", "llm", "docker"],
+    topics: ["llm-proxy", "jwt-auth", "rate-limiting", "langfuse-tracing", "cost-allocation", "multi-tenant", "request-logging"],
+    description: "Build an enterprise LLM gateway: JWT authentication, per-user rate limiting, multi-tenant cost allocation, full request/response logging with Langfuse, and fallback routing across providers."
+  },
+  {
+    day: 69, phase: 5, week: 15,
+    type: "lesson", title: "Multimodal LLMs: Vision, Audio & Code Understanding",
+    shortTitle: "Multimodal LLMs", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai", "llm"],
+    topics: ["gpt-4o", "gemini-pro-vision", "claude-3-vision", "image-understanding", "audio-llm", "code-llm", "multimodal-rag"],
+    description: "Harness multimodal LLMs: GPT-4o vision pipelines, Gemini Pro image understanding, Claude 3 document analysis, audio transcription with Whisper, and multimodal RAG systems."
+  },
+  {
+    day: 70, phase: 5, week: 15,
+    type: "project", title: "PROJECT 29: Production RAG + Multimodal LLM Application",
+    shortTitle: "Multimodal RAG App", estimatedTime: "4 hours", difficulty: "expert",
+    techPills: ["python", "ai", "llm", "docker"],
+    topics: ["multimodal-indexing", "image-embeddings", "pdf-extraction", "vision-llm", "hybrid-search", "streaming-response"],
+    description: "Ship a production multimodal RAG application: index PDFs and images, embed visual content, implement hybrid text+image search, and stream responses via a vision LLM backend."
+  },
+
+  // ═══════════════ PHASE 6: SLM ENGINEERING & DEPLOYMENT (Days 71–75) ═══════════════
+  {
+    day: 71, phase: 6, week: 15,
+    type: "lesson", title: "SLM Deep Dive: Phi-4, Gemma-3, Qwen-3 & SmolLM Architecture",
+    shortTitle: "SLM Architecture", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["pytorch", "python", "ai", "slm"],
+    topics: ["phi-4-mini", "gemma-3-2b", "qwen3-1b", "smollm", "grouped-query-attention", "sliding-window-attn", "model-merging"],
+    description: "Deep architectural analysis of modern SLMs: Phi-4-mini's curriculum training, Gemma-3 2B's multi-query attention, Qwen3-1B MoE, SmolLM2 design, and model merging with SLERP/TIES."
+  },
+  {
+    day: 72, phase: 6, week: 15,
+    type: "project", title: "PROJECT 30: SLM Fine-Tune with Unsloth + GGUF Export & Quantize",
+    shortTitle: "SLM Unsloth Fine-Tune", estimatedTime: "4 hours", difficulty: "expert",
+    techPills: ["pytorch", "python", "ai", "slm"],
+    topics: ["unsloth", "gguf-export", "q4-k-m-quantization", "llama-cpp", "benchmark-before-after", "task-specific-dataset"],
+    description: "Fine-tune a Phi-4-mini or Gemma-3 with Unsloth (2x faster than standard), export to GGUF format, apply Q4_K_M quantization, and benchmark quality vs. size tradeoffs."
+  },
+  {
+    day: 73, phase: 6, week: 16,
+    type: "lesson", title: "SLM Deployment: vLLM, TGI & Edge Serving Strategies",
+    shortTitle: "SLM Deployment", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai", "slm", "docker"],
+    topics: ["vllm", "tgi", "continuous-batching", "paged-attention", "speculative-decoding", "awq", "gptq", "edge-inference"],
+    description: "Deploy SLMs at scale: vLLM's PagedAttention and continuous batching, Text Generation Inference (TGI) on GPU, AWQ/GPTQ quantization for edge, and speculative decoding for 2x throughput."
+  },
+  {
+    day: 74, phase: 6, week: 16,
+    type: "lesson", title: "SLM Evaluation: Speed, Accuracy & Cost Benchmarking",
+    shortTitle: "SLM Benchmarking", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["python", "ai", "slm"],
+    topics: ["throughput-benchmarking", "latency-p50-p99", "quality-vs-size", "cost-per-token", "lm-eval", "task-specific-evals", "business-sla"],
+    description: "Benchmark SLMs systematically: measure tokens/second, P50/P99 latency, TTFT, cost per 1M tokens, run LM Eval Harness task benchmarks, and evaluate business SLA compliance."
+  },
+  {
+    day: 75, phase: 6, week: 16,
+    type: "project", title: "PROJECT 31: SLM-Powered Microservice — Fine-Tuned Model in Production",
+    shortTitle: "SLM Microservice", estimatedTime: "4 hours", difficulty: "expert",
+    techPills: ["python", "ai", "slm", "docker", "fastapi"],
+    topics: ["slm-microservice", "health-checks", "graceful-shutdown", "model-warmup", "prometheus-metrics", "docker-gpu", "kubernetes-deploy"],
+    description: "Package a fine-tuned SLM as a production microservice: FastAPI OpenAI-compatible endpoint, GPU Docker deployment, Prometheus metrics, graceful shutdown, and Kubernetes Helm chart."
+  },
+
+  // ═══════════════ PHASE 7: LOCAL LLM DEPLOYMENT (Days 76–80) ═══════════════
+  {
+    day: 76, phase: 7, week: 17,
+    type: "lesson", title: "Local LLM Ecosystem: Ollama, llama.cpp & LM Studio",
+    shortTitle: "Local LLM Tools", estimatedTime: "4 hours", difficulty: "beginner",
+    techPills: ["python", "ai", "local-llm"],
+    topics: ["ollama", "llama-cpp", "lm-studio", "model-management", "modelfile", "gpu-layers", "context-length"],
+    description: "Master the local LLM toolchain: install and manage models with Ollama, run llama.cpp directly for maximum control, use LM Studio for GUI-based experimentation, and tune GPU layers and context length."
+  },
+  {
+    day: 77, phase: 7, week: 17,
+    type: "lesson", title: "Open WebUI, AnythingLLM & Private AI Assistants",
+    shortTitle: "Private AI UI", estimatedTime: "4 hours", difficulty: "beginner",
+    techPills: ["python", "ai", "local-llm", "docker"],
+    topics: ["open-webui", "anythingllm", "private-rag", "document-upload", "conversation-history", "multi-user", "self-hosted"],
+    description: "Deploy self-hosted AI UIs: Open WebUI with multi-model switching, AnythingLLM for private document Q&A, team workspaces, conversation history, and RBAC for multi-user setups."
+  },
+  {
+    day: 78, phase: 7, week: 17,
+    type: "project", title: "PROJECT 32: Private Local RAG System with Ollama + ChromaDB",
+    shortTitle: "Private Local RAG", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai", "local-llm", "docker"],
+    topics: ["ollama-api", "chromadb-local", "nomic-embed", "private-documents", "docker-compose", "api-server", "data-privacy"],
+    description: "Build a 100% private RAG system: Ollama for local LLM inference, Nomic Embed for local embeddings, ChromaDB for local vector storage, and a FastAPI front-end — zero data leaves your machine."
+  },
+  {
+    day: 79, phase: 7, week: 17,
+    type: "lesson", title: "Local LLM Optimization: GGUF Quantization, Metal & CUDA Acceleration",
+    shortTitle: "Local LLM Optimization", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["python", "ai", "local-llm"],
+    topics: ["gguf-formats", "q4-k-m-q8", "metal-acceleration", "cuda-offload", "context-scaling", "flash-attention", "mlock"],
+    description: "Optimize local LLMs for your hardware: understand GGUF quantization formats (Q4_K_M vs Q8_0), enable Metal acceleration on Apple Silicon, configure CUDA layer offloading, and maximize context with flash attention."
+  },
+  {
+    day: 80, phase: 7, week: 18,
+    type: "project", title: "PROJECT 33: Local AI Dev Workspace — Code Assistant + Doc Q&A",
+    shortTitle: "Local AI Workspace", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai", "local-llm", "docker"],
+    topics: ["continue-dev", "code-llm-local", "codebase-indexing", "local-doc-qa", "vs-code-integration", "privacy-first", "offline-ai"],
+    description: "Build your own private AI development workspace: Continue.dev code assistant with a local CodeQwen model, indexed codebase search, local doc Q&A — fully offline, fully private."
+  },
+
+  // ═══════════════ PHASE 8: INTERVIEW PREP, PORTFOLIO & LINKEDIN (Days 81–90) ═══════════════
+  {
+    day: 81, phase: 8, week: 18,
+    type: "lesson", title: "AI Engineering Interview Landscape: Roles, Companies & Expectations",
+    shortTitle: "Interview Landscape", estimatedTime: "4 hours", difficulty: "beginner",
+    techPills: ["career"],
+    topics: ["ai-engineer-roles", "ml-engineer-roles", "company-tiers", "compensation-bands", "interview-stages", "job-boards", "networking"],
+    description: "Map the AI/ML engineering job market: understand the difference between AI Engineer, ML Engineer, and Applied Scientist roles, salary ranges by tier, interview stages at FAANG and startups, and where to find opportunities."
+  },
+  {
+    day: 82, phase: 8, week: 18,
+    type: "lesson", title: "ML System Design Interview: Framework, Patterns & Practice",
+    shortTitle: "ML System Design", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["career", "ai"],
+    topics: ["system-design-framework", "recommendation-systems", "search-ranking", "feed-ranking", "fraud-detection", "clarifying-questions", "trade-offs"],
+    description: "Master the ML system design interview: a repeatable framework (problem definition → data → features → model → serving → monitoring), practice on recommendation systems, search ranking, and fraud detection."
+  },
+  {
+    day: 83, phase: 8, week: 19,
+    type: "project", title: "PROJECT 34: Coding Interview Prep — LeetCode Patterns in Rust & Python",
+    shortTitle: "Coding Interview Prep", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["rust", "python", "career"],
+    topics: ["two-pointers", "sliding-window", "trees-graphs", "dynamic-programming", "backtracking", "heap-priority-queue", "time-complexity"],
+    description: "Systematically master the 14 essential LeetCode patterns — Two Pointers, Sliding Window, Trees, DP, Backtracking, Heaps — with clean implementations in both Rust and Python, and time complexity analysis."
+  },
+  {
+    day: 84, phase: 8, week: 19,
+    type: "lesson", title: "Behavioral Interviews: STAR Method, Leadership Principles & Stories",
+    shortTitle: "Behavioral Interviews", estimatedTime: "4 hours", difficulty: "beginner",
+    techPills: ["career"],
+    topics: ["star-method", "leadership-principles", "amazon-lp", "conflict-resolution", "failure-stories", "impact-metrics", "stakeholder-management"],
+    description: "Ace behavioral interviews: master the STAR method, prepare 15 flexible story templates aligned with Amazon Leadership Principles and Google's competencies, and quantify impact with real metrics."
+  },
+  {
+    day: 85, phase: 8, week: 19,
+    type: "project", title: "PROJECT 35: Portfolio Website — Deploy 33 Projects on GitHub Pages",
+    shortTitle: "Portfolio Deploy", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["python", "rust", "career", "docker"],
+    topics: ["github-pages", "portfolio-site", "project-showcase", "readme-templates", "demo-videos", "live-demos", "seo-portfolio"],
+    description: "Build and deploy a stunning portfolio website showcasing all 33+ projects: polished READMEs with architecture diagrams, video demos, live HuggingFace Spaces demos, and SEO-optimized GitHub Pages site."
+  },
+  {
+    day: 86, phase: 8, week: 19,
+    type: "lesson", title: "LinkedIn Strategy: Profile Optimization, Content & Networking",
+    shortTitle: "LinkedIn Strategy", estimatedTime: "4 hours", difficulty: "beginner",
+    techPills: ["career"],
+    topics: ["linkedin-headline", "about-section", "featured-section", "skill-endorsements", "content-strategy", "connection-requests", "recruiter-outreach"],
+    description: "Transform your LinkedIn into an inbound magnet: craft a magnetic headline and about section, curate the featured section with your best projects, develop a content strategy for AI/ML, and build a targeted connection strategy."
+  },
+  {
+    day: 87, phase: 8, week: 20,
+    type: "lesson", title: "Open Source Contributions: Finding Issues, PRs & Building Reputation",
+    shortTitle: "Open Source Strategy", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["rust", "python", "career"],
+    topics: ["oss-contribution-strategy", "good-first-issues", "pr-etiquette", "code-review", "documentation-prs", "maintainer-relationships", "personal-projects"],
+    description: "Build your open source reputation: find and tackle good-first-issues in HuggingFace, LangChain, Candle, and Burn; craft clean PRs; engage with maintainers; and start a personal OSS project that attracts stars."
+  },
+  {
+    day: 88, phase: 8, week: 20,
+    type: "project", title: "PROJECT 36: Mock Interview Simulation — 3 Full Interview Loops",
+    shortTitle: "Mock Interviews", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["career", "ai"],
+    topics: ["mock-coding-interview", "mock-system-design", "mock-behavioral", "feedback-loop", "whiteboard-coding", "verbal-explanation", "time-management"],
+    description: "Simulate 3 complete interview loops: a timed LeetCode coding round (45 min), an ML system design presentation (60 min), and a behavioral panel — with self-critique and targeted improvement plan."
+  },
+  {
+    day: 89, phase: 8, week: 20,
+    type: "lesson", title: "Offer Evaluation, Negotiation & Compensation Deep Dive",
+    shortTitle: "Offers & Negotiation", estimatedTime: "4 hours", difficulty: "beginner",
+    techPills: ["career"],
+    topics: ["base-salary", "equity-rsu-iso", "signing-bonus", "total-compensation", "competing-offers", "negotiation-scripts", "counter-offer", "offer-timing"],
+    description: "Negotiate confidently: understand all components of an offer (base, RSUs, bonus, benefits), use competing offers as leverage, learn negotiation scripts that work, and evaluate equity at startups vs. public companies."
+  },
+  {
+    day: 90, phase: 8, week: 20,
+    type: "project", title: "PROJECT 37: 90-Day Capstone — Publish, Launch & Land the Role",
+    shortTitle: "90-Day Capstone", estimatedTime: "4 hours", difficulty: "beginner",
+    techPills: ["rust", "python", "ai", "career"],
+    topics: ["portfolio-launch", "linkedin-launch", "job-applications", "referral-network", "technical-blog", "community-presence", "what-next"],
+    description: "Complete your 90-day transformation: launch your portfolio publicly, post your capstone story on LinkedIn, submit your first 10 applications, activate your referral network, publish a technical blog post, and chart your next 90-day roadmap."
   }
 ];
 
@@ -522,6 +770,34 @@ export const PHASES = {
     icon: "⚙️", color: "#f59e0b", gradient: "linear-gradient(135deg,#f59e0b,#ef4444)",
     days: [41, 60],
     description: "Master the full operational stack: algorithmic thinking in Rust, distributed system design, DevOps/MLOps automation, AIOps & DataOps pipelines, GitOps deployment, DevSecOps security hardening, and ML/AI design patterns — 20 days to engineering excellence."
+  },
+  5: {
+    title: "Phase 5: LLM Engineering",
+    subtitle: "Prompt Engineering · Fine-Tuning · DPO · Evaluation · Security · Multimodal LLMs",
+    icon: "🧠", color: "#8b5cf6", gradient: "linear-gradient(135deg,#8b5cf6,#c084fc)",
+    days: [61, 70],
+    description: "Engineer production LLM systems from the ground up: advanced prompt engineering, DPO fine-tuning, rigorous evaluation with HELM, LLM security hardening, enterprise LLM gateways, and multimodal vision+text applications — 10 days of pure LLM mastery."
+  },
+  6: {
+    title: "Phase 6: SLM Engineering & Deployment",
+    subtitle: "Phi-4 · Gemma-3 · Qwen-3 · Unsloth · vLLM · TGI · Benchmarking",
+    icon: "⚡", color: "#06b6d4", gradient: "linear-gradient(135deg,#06b6d4,#0ea5e9)",
+    days: [71, 75],
+    description: "Master the full SLM stack: deep-dive architectures of Phi-4, Gemma-3, Qwen-3, fine-tune with Unsloth for 2x speed, export to GGUF, benchmark systematically, and deploy production SLM microservices with GPU acceleration — 5 focused days."
+  },
+  7: {
+    title: "Phase 7: Local LLM Deployment",
+    subtitle: "Ollama · llama.cpp · Open WebUI · Private RAG · GGUF Optimization",
+    icon: "🏠", color: "#10b981", gradient: "linear-gradient(135deg,#10b981,#34d399)",
+    days: [76, 80],
+    description: "Run powerful AI completely on your own hardware: master Ollama, llama.cpp, and LM Studio, deploy private AI UIs with Open WebUI and AnythingLLM, build a 100% private RAG system, optimize GGUF quantization for your hardware, and create a local AI developer workspace — 5 days, zero cloud."
+  },
+  8: {
+    title: "Phase 8: Interview Prep, Portfolio & LinkedIn",
+    subtitle: "System Design · Coding Patterns · Behavioral · Portfolio · LinkedIn · Offers",
+    icon: "🚀", color: "#f59e0b", gradient: "linear-gradient(135deg,#f59e0b,#ef4444)",
+    days: [81, 90],
+    description: "Launch your AI engineering career: master ML system design interviews, solve 14 coding interview patterns in Rust & Python, ace behavioral rounds with STAR stories, build a stunning portfolio site, optimize LinkedIn for inbound recruiting, contribute to open source, practice mock interviews, and negotiate offers confidently — 10 days to career launch."
   }
 };
 
@@ -541,7 +817,11 @@ export const TECH_CARDS = [
   { icon: "🗄️", name: "AIOps & DataOps", desc: "Anomaly detection, Airflow DAGs, dbt models, Great Expectations", accent: "linear-gradient(135deg,#06b6d4,#0284c7)", pill: "dataops" },
   { icon: "🔱", name: "GitOps & Platform Eng", desc: "ArgoCD, Flux, Backstage, golden paths, progressive delivery", accent: "linear-gradient(135deg,#a855f7,#7c3aed)", pill: "gitops" },
   { icon: "🛡️", name: "DevSecOps", desc: "Trivy, Snyk, OWASP ZAP, SBOM, zero trust, Falco runtime", accent: "linear-gradient(135deg,#ef4444,#dc2626)", pill: "security" },
-  { icon: "🎨", name: "ML & AI Design Patterns", desc: "Feature stores, router/fallback/ensemble, guardrails, RAG patterns", accent: "linear-gradient(135deg,#8b5cf6,#ec4899)", pill: "patterns" }
+  { icon: "🎨", name: "ML & AI Design Patterns", desc: "Feature stores, router/fallback/ensemble, guardrails, RAG patterns", accent: "linear-gradient(135deg,#8b5cf6,#ec4899)", pill: "patterns" },
+  { icon: "🧠", name: "LLM Engineering", desc: "DPO fine-tuning, prompt pipelines, evaluation, security, multimodal", accent: "linear-gradient(135deg,#8b5cf6,#c084fc)", pill: "llm" },
+  { icon: "⚡", name: "SLM Engineering", desc: "Phi-4, Gemma-3, Qwen-3, Unsloth, vLLM, TGI, GGUF", accent: "linear-gradient(135deg,#06b6d4,#0ea5e9)", pill: "slm" },
+  { icon: "🏠", name: "Local LLM Deployment", desc: "Ollama, llama.cpp, Open WebUI, private RAG, GGUF optimization", accent: "linear-gradient(135deg,#10b981,#34d399)", pill: "local-llm" },
+  { icon: "🚀", name: "Career Launch", desc: "Interview prep, portfolio, LinkedIn strategy, offer negotiation", accent: "linear-gradient(135deg,#f59e0b,#ef4444)", pill: "career" }
 ];
 
 export const START_DATE = new Date("2026-07-01");

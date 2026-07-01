@@ -366,39 +366,69 @@ function renderResources() {
         { title: 'Rustlings Exercises', url: 'https://github.com/rust-lang/rustlings', type: 'tool' },
         { title: 'The Async Book', url: 'https://rust-lang.github.io/async-book/', type: 'official' },
         { title: 'The Rustonomicon (Unsafe Rust)', url: 'https://doc.rust-lang.org/nomicon/', type: 'official' },
-        { title: 'Rust Reference', url: 'https://doc.rust-lang.org/reference/', type: 'official' },
         { title: 'Tokio Tutorial', url: 'https://tokio.rs/tokio/tutorial', type: 'official' },
         { title: 'Axum Documentation', url: 'https://docs.rs/axum/latest/axum/', type: 'official' },
         { title: 'Zero To Production In Rust (Book)', url: 'https://www.zero2prod.com/', type: 'book' },
         { title: 'Jon Gjengset — Rust Deep Dives (YouTube)', url: 'https://www.youtube.com/@jonhoo', type: 'video' },
+        { title: 'HuggingFace Candle — Rust ML Framework', url: 'https://github.com/huggingface/candle', type: 'official' },
+        { title: 'mistral.rs — Rust Inference Engine', url: 'https://github.com/EricLBuehler/mistral.rs', type: 'official' },
       ]
     },
     {
-      title: '🤖 AI Engineering Resources',
+      title: '🤖 AI Engineering & LLM Resources',
       resources: [
         { title: 'LangChain Documentation', url: 'https://python.langchain.com/docs/', type: 'official' },
         { title: 'LangGraph Documentation', url: 'https://langchain-ai.github.io/langgraph/', type: 'official' },
-        { title: 'Hugging Face Course', url: 'https://huggingface.co/learn/nlp-course', type: 'course' },
+        { title: 'LiteLLM — Unified LLM Router', url: 'https://docs.litellm.ai/', type: 'official' },
         { title: 'RAGAS — RAG Evaluation Framework', url: 'https://docs.ragas.io/', type: 'official' },
+        { title: 'Langfuse — LLM Observability', url: 'https://langfuse.com/docs', type: 'tool' },
+        { title: 'Guardrails AI Documentation', url: 'https://docs.guardrailsai.com/', type: 'official' },
+        { title: 'Instructor — Structured LLM Output', url: 'https://python.useinstructor.com/', type: 'tool' },
+        { title: 'Prompt Engineering Guide (DAIR.AI)', url: 'https://www.promptingguide.ai/', type: 'article' },
         { title: 'Andrej Karpathy — Neural Networks: Zero to Hero', url: 'https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ', type: 'video' },
-        { title: 'Sebastian Raschka — LLM Courses', url: 'https://github.com/rasbt', type: 'article' },
+        { title: 'Chip Huyen — Designing ML Systems', url: 'https://huyenchip.com/', type: 'book' },
         { title: 'The Full Stack LLM Bootcamp', url: 'https://fullstackdeeplearning.com/llm-bootcamp/', type: 'course' },
-        { title: 'Weaviate Vector Database Docs', url: 'https://weaviate.io/developers/weaviate', type: 'official' },
-        { title: 'ChromaDB Documentation', url: 'https://docs.trychroma.com/', type: 'official' },
       ]
     },
     {
-      title: '🔥 PyTorch Resources',
+      title: '🧠 SLM Engineering & Fine-Tuning Resources',
+      resources: [
+        { title: 'Hugging Face PEFT Documentation', url: 'https://huggingface.co/docs/peft', type: 'official' },
+        { title: 'TRL — Transformer Reinforcement Learning', url: 'https://huggingface.co/docs/trl', type: 'official' },
+        { title: 'Unsloth — 2x Faster Fine-Tuning', url: 'https://github.com/unslothai/unsloth', type: 'tool' },
+        { title: 'vLLM — PagedAttention Serving', url: 'https://docs.vllm.ai/', type: 'official' },
+        { title: 'Text Generation Inference (TGI)', url: 'https://huggingface.co/docs/text-generation-inference', type: 'official' },
+        { title: 'LM Evaluation Harness — EleutherAI', url: 'https://github.com/EleutherAI/lm-evaluation-harness', type: 'tool' },
+        { title: 'HELM — Stanford Evaluation Framework', url: 'https://crfm.stanford.edu/helm/', type: 'official' },
+        { title: 'Hugging Face Open LLM Leaderboard', url: 'https://huggingface.co/open-llm-leaderboard', type: 'tool' },
+        { title: 'AutoAWQ — Quantization Library', url: 'https://github.com/casparai/AutoAWQ', type: 'tool' },
+        { title: 'GGUF Format Specification', url: 'https://github.com/ggerganov/llama.cpp/blob/master/docs/gguf.md', type: 'official' },
+      ]
+    },
+    {
+      title: '🏠 Local LLM Resources',
+      resources: [
+        { title: 'Ollama Official Documentation', url: 'https://ollama.com/docs', type: 'official' },
+        { title: 'llama.cpp — C/C++ Inference Engine', url: 'https://github.com/ggerganov/llama.cpp', type: 'official' },
+        { title: 'LM Studio — Local Model GUI', url: 'https://lmstudio.ai/', type: 'tool' },
+        { title: 'Open WebUI — Self-Hosted Chat UI', url: 'https://docs.openwebui.com/', type: 'official' },
+        { title: 'AnythingLLM — Private Document Q&A', url: 'https://anythingllm.com/', type: 'tool' },
+        { title: 'nomic-embed-text — Local Embeddings', url: 'https://www.nomic.ai/blog/posts/nomic-embed-text-v1', type: 'article' },
+        { title: 'ChromaDB Documentation', url: 'https://docs.trychroma.com/', type: 'official' },
+        { title: 'WebLLM — In-Browser LLM Inference', url: 'https://webllm.mlc.ai/', type: 'official' },
+        { title: 'LocalLLaMA Subreddit', url: 'https://www.reddit.com/r/LocalLLaMA/', type: 'article' },
+        { title: 'Continue.dev — Local AI Code Assistant', url: 'https://docs.continue.dev/', type: 'official' },
+      ]
+    },
+    {
+      title: '🔥 PyTorch & Deep Learning Resources',
       resources: [
         { title: 'PyTorch Official Tutorials', url: 'https://pytorch.org/tutorials/', type: 'official' },
-        { title: 'PyTorch Documentation', url: 'https://pytorch.org/docs/stable/', type: 'official' },
         { title: 'PyTorch Lightning Docs', url: 'https://lightning.ai/docs/pytorch/stable/', type: 'official' },
         { title: 'Hugging Face Transformers Docs', url: 'https://huggingface.co/docs/transformers', type: 'official' },
-        { title: 'PEFT (Parameter-Efficient Fine-Tuning)', url: 'https://huggingface.co/docs/peft', type: 'official' },
-        { title: 'TRL — Transformer Reinforcement Learning', url: 'https://huggingface.co/docs/trl', type: 'official' },
-        { title: 'Triton — GPU Programming in Python', url: 'https://triton-lang.org/', type: 'official' },
         { title: 'fast.ai Practical Deep Learning', url: 'https://course.fast.ai/', type: 'course' },
-        { title: 'PyTorch 2.0 Overview', url: 'https://pytorch.org/get-started/pytorch-2.0/', type: 'article' },
+        { title: 'Triton — GPU Programming in Python', url: 'https://triton-lang.org/', type: 'official' },
+        { title: 'Sebastian Raschka — LLM Courses (GitHub)', url: 'https://github.com/rasbt', type: 'article' },
       ]
     },
     {
@@ -407,30 +437,7 @@ function renderResources() {
         { title: 'TensorFlow Official Tutorials', url: 'https://www.tensorflow.org/tutorials', type: 'official' },
         { title: 'Keras Documentation', url: 'https://keras.io/', type: 'official' },
         { title: 'TFX — TensorFlow Extended', url: 'https://www.tensorflow.org/tfx', type: 'official' },
-        { title: 'TensorFlow Data (tf.data) Guide', url: 'https://www.tensorflow.org/guide/data', type: 'official' },
         { title: 'Machine Learning Crash Course (Google)', url: 'https://developers.google.com/machine-learning/crash-course', type: 'course' },
-      ]
-    },
-    {
-      title: '⛓️ Blockchain (Solana/Substrate) Resources',
-      resources: [
-        { title: 'Solana Developer Docs', url: 'https://docs.solana.com/', type: 'official' },
-        { title: 'Anchor Framework Book', url: 'https://www.anchor-lang.com/', type: 'official' },
-        { title: 'Solana Cookbook', url: 'https://solanacookbook.com/', type: 'article' },
-        { title: 'Substrate Developer Hub', url: 'https://docs.substrate.io/', type: 'official' },
-        { title: 'Polkadot Wiki', url: 'https://wiki.polkadot.network/', type: 'official' },
-        { title: 'buildspace — Solana Course', url: 'https://buildspace.so/', type: 'course' },
-      ]
-    },
-    {
-      title: '⚛️ Quantum Computing Resources',
-      resources: [
-        { title: 'Qiskit Documentation', url: 'https://docs.quantum.ibm.com/', type: 'official' },
-        { title: 'Qiskit Textbook', url: 'https://qiskit.org/learn/', type: 'official' },
-        { title: 'PennyLane Quantum ML', url: 'https://pennylane.ai/', type: 'official' },
-        { title: 'IBM Quantum Learning', url: 'https://learning.quantum.ibm.com/', type: 'course' },
-        { title: 'Quantum Country (Spaced Repetition)', url: 'https://quantum.country/', type: 'article' },
-        { title: 'Quirk — Quantum Circuit Simulator', url: 'https://algassert.com/quirk', type: 'tool' },
       ]
     },
     {
@@ -440,8 +447,8 @@ function renderResources() {
         { title: 'Real Python — Advanced Topics', url: 'https://realpython.com/', type: 'article' },
         { title: 'Python Asyncio Docs', url: 'https://docs.python.org/3/library/asyncio.html', type: 'official' },
         { title: 'mypy Type Checker', url: 'https://mypy.readthedocs.io/', type: 'tool' },
+        { title: 'Pydantic v2 Documentation', url: 'https://docs.pydantic.dev/', type: 'official' },
         { title: 'Fluent Python (Book)', url: 'https://www.oreilly.com/library/view/fluent-python-2nd/9781492056348/', type: 'book' },
-        { title: 'Python Performance Tips', url: 'https://wiki.python.org/moin/PythonSpeed/PerformanceTips', type: 'article' },
       ]
     },
     {
@@ -452,9 +459,8 @@ function renderResources() {
         { title: 'The Competitive Programmer\'s Handbook (Free PDF)', url: 'https://cses.fi/book/book.pdf', type: 'book' },
         { title: 'Designing Data-Intensive Applications (Kleppmann)', url: 'https://dataintensive.net/', type: 'book' },
         { title: 'System Design Interview Vol 1 & 2 (Alex Xu)', url: 'https://bytebytego.com/', type: 'book' },
-        { title: 'High Scalability Blog', url: 'http://highscalability.com/', type: 'article' },
-        { title: 'petgraph — Rust Graph Library', url: 'https://docs.rs/petgraph', type: 'official' },
         { title: 'LeetCode — Practice Platform', url: 'https://leetcode.com/', type: 'tool' },
+        { title: 'petgraph — Rust Graph Library', url: 'https://docs.rs/petgraph', type: 'official' },
       ]
     },
     {
@@ -462,12 +468,10 @@ function renderResources() {
       resources: [
         { title: 'GitHub Actions Documentation', url: 'https://docs.github.com/en/actions', type: 'official' },
         { title: 'Terraform Documentation', url: 'https://developer.hashicorp.com/terraform/docs', type: 'official' },
-        { title: 'Helm Documentation', url: 'https://helm.sh/docs/', type: 'official' },
         { title: 'MLflow Documentation', url: 'https://mlflow.org/docs/latest/', type: 'official' },
         { title: 'DVC — Data Version Control', url: 'https://dvc.org/doc', type: 'official' },
         { title: 'Feast Feature Store Docs', url: 'https://docs.feast.dev/', type: 'official' },
         { title: 'Evidently AI — Drift Monitoring', url: 'https://docs.evidentlyai.com/', type: 'official' },
-        { title: 'Designing Machine Learning Systems (Chip Huyen)', url: 'https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/', type: 'book' },
         { title: 'Made With ML — MLOps Curriculum', url: 'https://madewithml.com/', type: 'course' },
       ]
     },
@@ -477,10 +481,8 @@ function renderResources() {
         { title: 'Apache Airflow Documentation', url: 'https://airflow.apache.org/docs/', type: 'official' },
         { title: 'dbt Documentation', url: 'https://docs.getdbt.com/', type: 'official' },
         { title: 'Great Expectations Documentation', url: 'https://docs.greatexpectations.io/', type: 'official' },
-        { title: 'OpenLineage Specification', url: 'https://openlineage.io/', type: 'official' },
         { title: 'DataHub — Data Catalog', url: 'https://datahubproject.io/docs/', type: 'official' },
         { title: 'Prophet — Forecasting Library by Meta', url: 'https://facebook.github.io/prophet/', type: 'official' },
-        { title: 'AIOps Community Resources', url: 'https://aiops.community/', type: 'article' },
       ]
     },
     {
@@ -490,38 +492,49 @@ function renderResources() {
         { title: 'Flux Documentation', url: 'https://fluxcd.io/flux/', type: 'official' },
         { title: 'Argo Rollouts — Progressive Delivery', url: 'https://argoproj.github.io/rollouts/', type: 'official' },
         { title: 'Backstage — Internal Developer Platform', url: 'https://backstage.io/docs/', type: 'official' },
-        { title: 'GitOps Working Group', url: 'https://opengitops.dev/', type: 'official' },
         { title: 'kind — Local Kubernetes Clusters', url: 'https://kind.sigs.k8s.io/', type: 'tool' },
-        { title: 'Sealed Secrets — Kubernetes Secrets Management', url: 'https://sealed-secrets.netlify.app/', type: 'tool' },
       ]
     },
     {
       title: '🛡️ Cybersecurity & DevSecOps Resources',
       resources: [
         { title: 'OWASP Top 10', url: 'https://owasp.org/www-project-top-ten/', type: 'official' },
-        { title: 'Trivy — Container & Filesystem Scanner', url: 'https://triton.io/', type: 'tool' },
+        { title: 'Trivy — Container & Filesystem Scanner', url: 'https://aquasecurity.github.io/trivy/', type: 'tool' },
         { title: 'Snyk — Developer Security Platform', url: 'https://docs.snyk.io/', type: 'tool' },
         { title: 'OWASP ZAP — Dynamic Security Testing', url: 'https://www.zaproxy.org/', type: 'tool' },
         { title: 'Cosign / Sigstore — Image Signing', url: 'https://docs.sigstore.dev/', type: 'official' },
         { title: 'HashiCorp Vault Documentation', url: 'https://developer.hashicorp.com/vault/docs', type: 'official' },
         { title: 'Falco — Runtime Security', url: 'https://falco.org/docs/', type: 'official' },
-        { title: 'NIST SBOM Guidance', url: 'https://www.nist.gov/itl/executive-order-14028-improving-nations-cybersecurity/software-security-supply-chains-software-1', type: 'official' },
       ]
     },
     {
       title: '🎨 ML & AI Design Patterns Resources',
       resources: [
-        { title: 'ML Design Patterns (O\'Reilly — Lakshmanan et al.)', url: 'https://www.oreilly.com/library/view/machine-learning-design/9781098115777/', type: 'book' },
+        { title: "ML Design Patterns (O'Reilly — Lakshmanan et al.)", url: 'https://www.oreilly.com/library/view/machine-learning-design/9781098115777/', type: 'book' },
         { title: 'Google Cloud ML Design Patterns Blog', url: 'https://cloud.google.com/blog/topics/developers-practitioners/ml-design-patterns', type: 'article' },
         { title: 'LangChain Expression Language (LCEL) Docs', url: 'https://python.langchain.com/docs/expression_language/', type: 'official' },
         { title: 'LiteLLM Router & Fallback Docs', url: 'https://docs.litellm.ai/docs/routing', type: 'official' },
-        { title: 'Guardrails AI Documentation', url: 'https://docs.guardrailsai.com/', type: 'official' },
-        { title: 'Instructor — Structured LLM Output', url: 'https://python.useinstructor.com/', type: 'tool' },
-        { title: 'Langfuse — LLM Observability', url: 'https://langfuse.com/docs', type: 'tool' },
-        { title: 'Prompt Engineering Guide (DAIR.AI)', url: 'https://www.promptingguide.ai/', type: 'article' },
+      ]
+    },
+    {
+      title: '🚀 Career Launch Resources',
+      resources: [
+        { title: 'ML Interview Handbook — Chip Huyen (free)', url: 'https://huyenchip.com/ml-interviews-book/', type: 'book' },
+        { title: 'Levels.fyi — Compensation Benchmarking', url: 'https://www.levels.fyi/', type: 'tool' },
+        { title: 'Pramp — Free Mock Technical Interviews', url: 'https://www.pramp.com/', type: 'tool' },
+        { title: 'Interviewing.io — Anonymous Mock Interviews', url: 'https://interviewing.io/', type: 'tool' },
+        { title: 'Glassdoor — Salary & Interview Reviews', url: 'https://www.glassdoor.com/', type: 'tool' },
+        { title: 'Patrick McKenzie on Salary Negotiation', url: 'https://www.kalzumeus.com/2012/01/23/salary-negotiation/', type: 'article' },
+        { title: 'The Tech Resume — Gergely Orosz', url: 'https://thetechresume.com/', type: 'book' },
+        { title: 'GitHub Pages Documentation', url: 'https://docs.github.com/en/pages', type: 'official' },
+        { title: 'Hashnode — Technical Blogging Platform', url: 'https://hashnode.com/', type: 'tool' },
+        { title: 'Hugging Face Spaces — Free AI Demo Hosting', url: 'https://huggingface.co/docs/hub/spaces', type: 'official' },
+        { title: 'AI Engineer Summit — Annual Conference', url: 'https://www.ai.engineer/', type: 'official' },
+        { title: 'Eugene Yan — ML in Production Blog', url: 'https://eugeneyan.com/', type: 'article' },
       ]
     },
   ];
+
 
   container.innerHTML = `
     <div class="phase-header">
@@ -566,7 +579,7 @@ function renderNotes() {
       <h1 class="phase-title" style="background:var(--grad-ai);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
         📝 My Notes
       </h1>
-      <p class="phase-description">All your notes are saved locally in your browser. They persist across sessions — across all 60 days.</p>
+      <p class="phase-description">All your notes are saved locally in your browser. They persist across sessions — across all 90 days.</p>
     </div>
 
     <div class="content-section" style="margin-bottom:2rem">
@@ -760,8 +773,7 @@ window.navigateToCategory = (pill) => {
     pytorch:'2', huggingface:'2', candle:'2', burn:'2',
     ai:'3', gcp:'3',
     algorithms:'4', devops:'4', dataops:'4', gitops:'4', security:'4', patterns:'4',
-    llm:'5',
-    slm:'6',
+    llm:'5', slm:'6',
     'local-llm':'7',
     career:'8'
   };

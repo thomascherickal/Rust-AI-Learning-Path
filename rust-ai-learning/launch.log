@@ -117,3 +117,15 @@
 2026-07-01 14:04:16  Server already on :8765 — opening browser
 2026-07-01 14:04:16  Opening http://localhost:8765
 2026-07-01 14:04:16  Done
+127.0.0.1 - - [01/Jul/2026 15:09:17] "HEAD / HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jul/2026 15:09:17] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jul/2026 15:09:17] "GET /styles/main.css HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jul/2026 15:09:17] "GET /styles/components.css HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jul/2026 15:09:17] "GET /scripts/app.js HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jul/2026 15:09:17] "GET /styles/animations.css HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jul/2026 15:09:17] "GET /scripts/content-loader.js HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jul/2026 15:09:17] "GET /scripts/scheduler.js HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jul/2026 15:09:17] "GET /scripts/storage.js HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jul/2026 15:09:17] "GET /data/syllabus.js HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jul/2026 15:09:17] "GET /scripts/ui.js HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jul/2026 15:09:17] "GET /assets/favicon.svg HTTP/1.1" 200 -

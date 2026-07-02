@@ -111,7 +111,12 @@ open("model.tflite", "wb").write(tflite_model)</code></pre>
     { title: "TensorFlow Guide \u2014 Custom Training", url: "https://www.tensorflow.org/guide/advanced_autodiff", type: "official" },
     { title: "TensorFlow \u2014 SavedModel Guide", url: "https://www.tensorflow.org/guide/saved_model", type: "official" },
     { title: "TF-Serving Documentation", url: "https://www.tensorflow.org/tfx/guide/serving", type: "official" },
-    { title: "TensorFlow Data Pipeline (tf.data)", url: "https://www.tensorflow.org/guide/data", type: "official" }
+    { title: "TensorFlow Data Pipeline (tf.data)", url: "https://www.tensorflow.org/guide/data", type: "official" },
+    { title: "Keras Functional API Guide", url: "https://keras.io/guides/functional_api/", type: "official" },
+    { title: "Keras Callbacks API", url: "https://keras.io/api/callbacks/", type: "official" },
+    { title: "Writing a Training Loop From Scratch (Keras Guide)", url: "https://keras.io/guides/writing_a_training_loop_from_scratch/", type: "official" },
+    { title: "TensorFlow Lite Guide", url: "https://www.tensorflow.org/lite/guide", type: "official" },
+    { title: "TensorFlow.js Guide", url: "https://www.tensorflow.org/js/guide", type: "official" }
   ],
 
   exercises: [

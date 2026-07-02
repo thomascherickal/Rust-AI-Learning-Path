@@ -140,7 +140,11 @@ BUILDERS:
     { title: "DPO Paper — Rafailov et al.", url: "https://arxiv.org/abs/2305.18290", type: "article" },
     { title: "RAG Paper — Lewis et al.", url: "https://arxiv.org/abs/2005.11401", type: "article" },
     { title: "Scaling Laws for Neural LMs — Kaplan et al.", url: "https://arxiv.org/abs/2001.08361", type: "article" },
-    { title: "AI Engineer Summit — Annual Conference", url: "https://www.ai.engineer/", type: "official" }
+    { title: "AI Engineer Summit — Annual Conference", url: "https://www.ai.engineer/", type: "official" },
+    { title: "r/LocalLLaMA — Community", url: "https://www.reddit.com/r/LocalLLaMA/", type: "article" },
+    { title: "Latent Space — AI Engineer Newsletter/Podcast", url: "https://www.latent.space/", type: "article" },
+    { title: "Hacker News — Ask HN: Career Advice Threads", url: "https://hn.algolia.com/?q=career+advice+ai+engineer", type: "article" },
+    { title: "GitHub — Awesome AI/ML Resources List", url: "https://github.com/josephmisiti/awesome-machine-learning", type: "github" }
   ],
 
   quiz: [

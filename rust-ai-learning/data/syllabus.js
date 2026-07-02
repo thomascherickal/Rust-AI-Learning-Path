@@ -739,6 +739,130 @@ export const SYLLABUS = [
     techPills: [],
     topics: ["reflection", "career-launch", "continuous-learning", "ai-engineer-roadmap"],
     description: "Celebrate 90 days: complete a self-assessment across all 8 phases, review your portfolio, build your 90-day post-graduation action plan, and take stock of what you can now build."
+  },
+
+  // ═══════════════ PHASE 9: AI AGENTS (Days 91–100) ═══════════════
+  {
+    day: 91, phase: 9, week: 19,
+    type: "lesson", title: "AI Agent Foundations: Architectures, ReAct & Planning Loops",
+    shortTitle: "Agent Foundations", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["agent-architectures", "react-pattern", "planning-loops", "perception-action-cycle", "tool-use", "agent-taxonomy"],
+    description: "Build a rigorous mental model of AI agents: the perceive-plan-act-reflect loop, ReAct prompting, planning strategies (linear, tree, graph), and a taxonomy of agent architectures used in production."
+  },
+  {
+    day: 92, phase: 9, week: 19,
+    type: "lesson", title: "Agent Memory Systems: Short-Term, Long-Term & Episodic Memory",
+    shortTitle: "Agent Memory Systems", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["working-memory", "episodic-memory", "long-term-memory", "vector-memory", "memory-consolidation", "context-compression"],
+    description: "Design agent memory architectures: working memory buffers, episodic memory for past trajectories, long-term vector memory, and memory consolidation/summarisation strategies for long-running agents."
+  },
+  {
+    day: 93, phase: 9, week: 19,
+    type: "project", title: "PROJECT 35: Multi-Tool Autonomous Research Agent",
+    shortTitle: "Research Agent", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["web-search-tool", "code-execution-tool", "citation-tracking", "structured-reporting", "tool-routing"],
+    description: "Build an autonomous research agent from scratch: web search, code execution, and document retrieval tools, a planning loop with self-correction, and a structured, cited final report."
+  },
+  {
+    day: 94, phase: 9, week: 19,
+    type: "lesson", title: "Multi-Agent Orchestration: CrewAI, AutoGen & Swarm Patterns",
+    shortTitle: "Multi-Agent Orchestration", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["crewai", "autogen", "swarm-pattern", "role-based-agents", "agent-handoffs", "supervisor-pattern"],
+    description: "Coordinate teams of specialised agents: role-based crews with CrewAI, conversable agents with AutoGen, supervisor/worker hierarchies, and lightweight handoff patterns for agent swarms."
+  },
+  {
+    day: 95, phase: 9, week: 19,
+    type: "project", title: "PROJECT 36: Multi-Agent Collaborative System with Handoffs",
+    shortTitle: "Multi-Agent System", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["crewai-crew", "agent-handoffs", "shared-state", "task-delegation", "conflict-resolution"],
+    description: "Build a collaborative multi-agent system: a supervisor agent that delegates to specialist researcher, coder, and reviewer agents, with shared state and explicit handoff protocols."
+  },
+  {
+    day: 96, phase: 9, week: 20,
+    type: "lesson", title: "Agent Evaluation & Observability: Tracing, Benchmarks & Failure Analysis",
+    shortTitle: "Agent Evaluation", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["agent-tracing", "trajectory-evaluation", "agentbench", "gaia-benchmark", "failure-taxonomy", "langfuse-agents"],
+    description: "Evaluate agents rigorously: instrument full trajectories with tracing, benchmark against AgentBench/GAIA-style tasks, and build a failure taxonomy to diagnose planning vs. tool-use vs. reasoning errors."
+  },
+  {
+    day: 97, phase: 9, week: 20,
+    type: "project", title: "PROJECT 37: Agent Evaluation Harness with Trajectory Scoring",
+    shortTitle: "Agent Eval Harness", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["trajectory-scoring", "llm-as-judge", "regression-suite", "trace-visualization", "eval-dashboard"],
+    description: "Build an evaluation harness for your agents: an LLM-as-judge trajectory scorer, a regression test suite of tasks, trace visualisation, and a dashboard tracking success rate over time."
+  },
+  {
+    day: 98, phase: 9, week: 20,
+    type: "lesson", title: "Advanced Agent Patterns: Reflection, Self-Correction & Tree-of-Thought Planning",
+    shortTitle: "Advanced Agent Patterns", estimatedTime: "4 hours", difficulty: "expert",
+    techPills: ["python", "ai"],
+    topics: ["reflexion", "self-correction", "tree-of-thought", "monte-carlo-planning", "critic-agent", "voting-ensembles"],
+    description: "Master advanced reasoning patterns: Reflexion-style self-correction loops, Tree-of-Thought planning with backtracking, critic agents, and voting ensembles for higher-reliability decisions."
+  },
+  {
+    day: 99, phase: 9, week: 20,
+    type: "lesson", title: "Agentic RAG & Computer-Use Agents: Browsing, GUI Automation & Tool Synthesis",
+    shortTitle: "Agentic RAG & Computer-Use", estimatedTime: "4 hours", difficulty: "expert",
+    techPills: ["python", "ai"],
+    topics: ["agentic-rag", "computer-use", "browser-automation", "playwright-agents", "dynamic-tool-synthesis", "gui-grounding"],
+    description: "Extend agents beyond text: agentic RAG that plans its own retrieval steps, computer-use agents that browse and operate GUIs with Playwright, and agents that synthesise new tools on the fly."
+  },
+  {
+    day: 100, phase: 9, week: 20,
+    type: "project", title: "PROJECT 38: Capstone — Production-Grade Autonomous Agent Platform",
+    shortTitle: "Agent Platform Capstone", estimatedTime: "5 hours", difficulty: "expert",
+    techPills: ["python", "ai", "docker"],
+    topics: ["agent-platform", "multi-agent-orchestration", "memory-store", "eval-harness", "observability", "deployment"],
+    description: "Synthesise Days 91–99 into a deployable agent platform: multi-agent orchestration, persistent memory, tool registry, tracing/observability, an evaluation harness, and a Dockerised deployment."
+  },
+
+  // ═══════════════ PHASE 10: CLAUDE CODE (Days 101–105) ═══════════════
+  {
+    day: 101, phase: 10, week: 21,
+    type: "lesson", title: "Claude Code Fundamentals: CLI, Subagents, Tools & the Permission Model",
+    shortTitle: "Claude Code Fundamentals", estimatedTime: "3 hours", difficulty: "intermediate",
+    techPills: ["python", "ai"],
+    topics: ["claude-code-cli", "subagents", "tool-permissions", "plan-mode", "context-management", "claude-md"],
+    description: "Set up and master Claude Code as a daily agentic coding driver: the CLI workflow, subagents, the tool permission model, plan mode, context/compaction behaviour, and effective CLAUDE.md files."
+  },
+  {
+    day: 102, phase: 10, week: 21,
+    type: "lesson", title: "Claude Code Skills, Hooks & MCP Servers: Extending the Agent",
+    shortTitle: "Skills, Hooks & MCP", estimatedTime: "3 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["claude-code-skills", "hooks", "mcp-servers", "slash-commands", "custom-agents", "settings-json"],
+    description: "Extend Claude Code's capabilities: author reusable Skills, wire up lifecycle hooks for guardrails and automation, connect MCP servers for external tools, and design custom subagents and slash commands."
+  },
+  {
+    day: 103, phase: 10, week: 21,
+    type: "project", title: "PROJECT 39: Build a Custom Claude Code Skill & Subagent Workflow",
+    shortTitle: "Custom Skill & Subagent", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["skill-authoring", "subagent-design", "hook-scripting", "workflow-automation", "team-conventions"],
+    description: "Author a complete custom Skill for a real workflow (e.g. code review or test scaffolding), pair it with a purpose-built subagent, and add hooks that enforce your team's conventions automatically."
+  },
+  {
+    day: 104, phase: 10, week: 21,
+    type: "lesson", title: "Loop Engineering: Autonomous Loops, Scheduled Agents & Self-Pacing Workflows",
+    shortTitle: "Loop Engineering", estimatedTime: "3 hours", difficulty: "advanced",
+    techPills: ["python", "ai"],
+    topics: ["autonomous-loops", "self-pacing", "cron-agents", "wakeup-scheduling", "long-running-agents", "guardrails-for-loops"],
+    description: "Engineer autonomous agent loops: dynamic self-pacing vs. fixed-interval loops, scheduled/cron-driven agents, safe long-running workflows, and the guardrails that keep unattended loops from running away."
+  },
+  {
+    day: 105, phase: 10, week: 21,
+    type: "project", title: "PROJECT 40: Capstone — Autonomous Development Loop with Claude Code",
+    shortTitle: "Autonomous Loop Capstone", estimatedTime: "5 hours", difficulty: "expert",
+    techPills: ["python", "ai", "docker"],
+    topics: ["end-to-end-loop", "scheduled-agent", "custom-skills", "hooks", "observability", "final-capstone"],
+    description: "Ship a complete autonomous development loop: a scheduled Claude Code agent running a custom Skill and subagent pipeline, with hooks for safety, logging for observability, and a final course capstone write-up."
   }
 ];
 
@@ -798,6 +922,20 @@ export const PHASES = {
     icon: "🚀", color: "#f59e0b", gradient: "linear-gradient(135deg,#f59e0b,#ef4444)",
     days: [81, 90],
     description: "Launch your AI engineering career: master ML system design interviews with a 6-section framework, implement key ML algorithms (attention, beam search, BM25) from scratch, build a GitHub portfolio and HuggingFace Spaces demos, optimise LinkedIn for inbound recruiting, start a technical blog, contribute to open source, negotiate compensation confidently, deploy a portfolio website, build your final capstone, and graduate with a 90-day job search plan — 10 days to career launch."
+  },
+  9: {
+    title: "Phase 9: AI Agents",
+    subtitle: "Architectures · Memory · Multi-Agent Orchestration · Evaluation · Computer-Use Agents",
+    icon: "🕸️", color: "#22c55e", gradient: "linear-gradient(135deg,#22c55e,#0ea5e9)",
+    days: [91, 100],
+    description: "A comprehensive, hands-on deep dive into AI agents: perceive-plan-act architectures, memory systems, CrewAI/AutoGen multi-agent orchestration, rigorous evaluation and observability, advanced reasoning patterns, and computer-use/agentic RAG — culminating in a production-grade agent platform."
+  },
+  10: {
+    title: "Phase 10: Claude Code",
+    subtitle: "CLI Mastery · Skills · Hooks · MCP · Subagents · Autonomous Loops",
+    icon: "🌀", color: "#a855f7", gradient: "linear-gradient(135deg,#a855f7,#6366f1)",
+    days: [101, 105],
+    description: "Go deep on Claude Code as an agentic engineering tool: the CLI workflow and permission model, authoring Skills/hooks/MCP servers/subagents, and Loop Engineering — building safe, self-pacing autonomous development loops — culminating in a final capstone."
   }
 };
 
@@ -821,7 +959,9 @@ export const TECH_CARDS = [
   { icon: "🧠", name: "LLM Engineering", desc: "DPO fine-tuning, prompt pipelines, evaluation, security, multimodal", accent: "linear-gradient(135deg,#8b5cf6,#c084fc)", pill: "llm" },
   { icon: "⚡", name: "SLM Engineering", desc: "Phi-4, Gemma-3, Qwen-3, Unsloth, vLLM, TGI, GGUF", accent: "linear-gradient(135deg,#06b6d4,#0ea5e9)", pill: "slm" },
   { icon: "🏠", name: "Local LLM Deployment", desc: "Ollama, llama.cpp, Open WebUI, private RAG, GGUF optimization", accent: "linear-gradient(135deg,#10b981,#34d399)", pill: "local-llm" },
-  { icon: "🚀", name: "Career Launch", desc: "Interview prep, portfolio, LinkedIn strategy, offer negotiation", accent: "linear-gradient(135deg,#f59e0b,#ef4444)", pill: "career" }
+  { icon: "🚀", name: "Career Launch", desc: "Interview prep, portfolio, LinkedIn strategy, offer negotiation", accent: "linear-gradient(135deg,#f59e0b,#ef4444)", pill: "career" },
+  { icon: "🕸️", name: "AI Agents", desc: "Agent architectures, memory, CrewAI/AutoGen, evaluation, computer-use", accent: "linear-gradient(135deg,#22c55e,#0ea5e9)", pill: "ai" },
+  { icon: "🌀", name: "Claude Code", desc: "CLI mastery, Skills, hooks, MCP servers, subagents, autonomous loops", accent: "linear-gradient(135deg,#a855f7,#6366f1)", pill: "ai" }
 ];
 
 export const START_DATE = new Date("2026-07-01");

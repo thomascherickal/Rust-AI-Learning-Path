@@ -129,7 +129,7 @@ def code_correctness_scorer(response: str) -> float:
     import re, subprocess, ast
     
     # Extract code block
-    code_match = re.search(r'```python\n(.*?)\n```', response, re.DOTALL)
+    code_match = re.search(r'\`\`\`python\n(.*?)\n\`\`\`', response, re.DOTALL)
     if not code_match:
         return 0.0   # No code block found
     
@@ -251,7 +251,11 @@ print(result.to_pandas())
     { title: "HELM — Holistic Evaluation of LMs", url: "https://crfm.stanford.edu/helm/", type: "official" },
     { title: "MT-Bench — Multi-Turn Evaluation", url: "https://github.com/lm-sys/FastChat/tree/main/fastchat/llm_judge", type: "tool" },
     { title: "Judging LLM-as-a-Judge (Zheng et al. 2023)", url: "https://arxiv.org/abs/2306.05685", type: "article" },
-    { title: "Evals — OpenAI Evaluation Framework", url: "https://github.com/openai/evals", type: "tool" }
+    { title: "Evals — OpenAI Evaluation Framework", url: "https://github.com/openai/evals", type: "tool" },
+    { title: "Measuring Massive Multitask Language Understanding (MMLU Paper)", url: "https://arxiv.org/abs/2009.03300", type: "article" },
+    { title: "Training Verifiers to Solve Math Word Problems (GSM8K Paper)", url: "https://arxiv.org/abs/2110.14168", type: "article" },
+    { title: "Open LLM Leaderboard — HuggingFace", url: "https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard", type: "tool" },
+    { title: "RAGAS Metrics — Faithfulness & Answer Relevance", url: "https://docs.ragas.io/en/latest/concepts/metrics/index.html", type: "official" }
   ],
 
   quiz: [

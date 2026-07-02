@@ -157,7 +157,11 @@ for doc in results:
     { title: "ChromaDB Documentation", url: "https://docs.trychroma.com/", type: "official" },
     { title: "Pinecone Documentation", url: "https://docs.pinecone.io/", type: "official" },
     { title: "ANN Benchmarks", url: "https://ann-benchmarks.com/", type: "article" },
-    { title: "BM25Retriever in LangChain", url: "https://python.langchain.com/docs/integrations/retrievers/bm25/", type: "official" }
+    { title: "BM25Retriever in LangChain", url: "https://python.langchain.com/docs/integrations/retrievers/bm25/", type: "official" },
+    { title: "HNSW Paper (Malkov & Yashunin 2016)", url: "https://arxiv.org/abs/1603.09320", type: "paper" },
+    { title: "Pinecone Learning Center: Vector Similarity Search", url: "https://www.pinecone.io/learn/vector-similarity/", type: "article" },
+    { title: "Qdrant Documentation", url: "https://qdrant.tech/documentation/", type: "official" },
+    { title: "Weaviate Documentation", url: "https://weaviate.io/developers/weaviate", type: "official" }
   ],
 
   exercises: [

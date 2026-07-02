@@ -157,7 +157,11 @@ resp = router.completion(model="fast", messages=[{"role":"user","content":"Hi"}]
     { title: "LlamaIndex Documentation", url: "https://docs.llamaindex.ai/en/stable/", type: "official" },
     { title: "LiteLLM Documentation", url: "https://docs.litellm.ai/docs/", type: "official" },
     { title: "LangSmith \u2014 LLM Observability", url: "https://www.langchain.com/langsmith", type: "tool" },
-    { title: "Ollama \u2014 Run LLMs Locally", url: "https://ollama.com/", type: "tool" }
+    { title: "Ollama \u2014 Run LLMs Locally", url: "https://ollama.com/", type: "tool" },
+    { title: "LangChain GitHub Repository", url: "https://github.com/langchain-ai/langchain", type: "github" },
+    { title: "LlamaIndex GitHub Repository", url: "https://github.com/run-llama/llama_index", type: "github" },
+    { title: "LiteLLM GitHub Repository", url: "https://github.com/BerriAI/litellm", type: "github" },
+    { title: "Pydantic Documentation", url: "https://docs.pydantic.dev/latest/", type: "official" }
   ],
 
   exercises: [

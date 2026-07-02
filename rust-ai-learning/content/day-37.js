@@ -182,7 +182,11 @@ print(ab.significance_test())</code></pre>
     { title: "LangSmith Documentation", url: "https://docs.smith.langchain.com/", type: "official" },
     { title: "Grafana Dashboard for LLMs", url: "https://grafana.com/grafana/dashboards/", type: "tool" },
     { title: "Statistical Testing for A/B Tests", url: "https://www.statsig.com/blog/ab-testing-guide", type: "article" },
-    { title: "MLflow LLM Evaluation", url: "https://mlflow.org/docs/latest/llms/llm-evaluate/index.html", type: "official" }
+    { title: "MLflow LLM Evaluation", url: "https://mlflow.org/docs/latest/llms/llm-evaluate/index.html", type: "official" },
+    { title: "Prometheus Documentation", url: "https://prometheus.io/docs/introduction/overview/", type: "official" },
+    { title: "Grafana Documentation", url: "https://grafana.com/docs/grafana/latest/", type: "official" },
+    { title: "Evidently AI — Open-Source ML/LLM Monitoring", url: "https://docs.evidentlyai.com/", type: "official" },
+    { title: "Langfuse — Open-Source LLM Observability", url: "https://langfuse.com/docs", type: "official" }
   ],
 
   exercises: [

@@ -425,7 +425,11 @@ git commit -m "feat: add sealed database credentials for prod"
     { title: "Sealed Secrets GitHub Repository", url: "https://github.com/bitnami-labs/sealed-secrets", type: "tool" },
     { title: "Argo Rollouts — Getting Started", url: "https://argoproj.github.io/rollouts/getting-started/", type: "official" },
     { title: "GitOps Working Group — CNCF", url: "https://github.com/cncf/tag-app-delivery/tree/main/gitops-wg", type: "article" },
-    { title: "Flux Multi-Tenancy Guide", url: "https://fluxcd.io/flux/guides/repository-structure/", type: "official" }
+    { title: "Flux Multi-Tenancy Guide", url: "https://fluxcd.io/flux/guides/repository-structure/", type: "official" },
+    { title: "Argo Rollouts — Canary Deployment Strategy", url: "https://argoproj.github.io/rollouts/features/canary/", type: "official" },
+    { title: "cert-manager Documentation", url: "https://cert-manager.io/docs/", type: "official" },
+    { title: "Ingress-NGINX Controller Documentation", url: "https://kubernetes.github.io/ingress-nginx/", type: "official" },
+    { title: "ArgoCD — ApplicationSet Controller Documentation", url: "https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/", type: "official" }
   ],
 
   quiz: [

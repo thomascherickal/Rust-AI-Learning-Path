@@ -149,7 +149,12 @@ console.log(\`JavaScript: \${performance.now()-t1:.2f}ms, result=\${js_result}\`
     { title: "wasm-bindgen Documentation", url: "https://rustwasm.github.io/docs/wasm-bindgen/", type: "official" },
     { title: "Rust WASM Book", url: "https://rustwasm.github.io/docs/book/", type: "official" },
     { title: "web-sys API Docs", url: "https://rustwasm.github.io/wasm-bindgen/api/web_sys/", type: "official" },
-    { title: "wasm-pack GitHub", url: "https://github.com/rustwasm/wasm-pack", type: "official" }
+    { title: "wasm-pack GitHub", url: "https://github.com/rustwasm/wasm-pack", type: "official" },
+    { title: "MDN — WebAssembly Documentation", url: "https://developer.mozilla.org/en-US/docs/WebAssembly", type: "doc" },
+    { title: "js-sys crate documentation", url: "https://docs.rs/js-sys/latest/js_sys/", type: "official" },
+    { title: "web-sys crate documentation (docs.rs)", url: "https://docs.rs/web-sys/latest/web_sys/", type: "official" },
+    { title: "wasm-bindgen GitHub Repository", url: "https://github.com/rustwasm/wasm-bindgen", type: "github" },
+    { title: "WebAssembly.org — Official Site", url: "https://webassembly.org/", type: "doc" }
   ],
 
   exercises: [

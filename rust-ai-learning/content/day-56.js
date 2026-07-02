@@ -322,8 +322,12 @@ def predict_ab(req: PredictRequest):
     { title: "MLflow Model Registry Guide", url: "https://mlflow.org/docs/latest/model-registry.html", type: "official" },
     { title: "FastAPI Background Tasks", url: "https://fastapi.tiangolo.com/tutorial/background-tasks/", type: "official" },
     { title: "sklearn Calibrated Classifier", url: "https://scikit-learn.org/stable/modules/calibration.html", type: "official" },
-    { title: "Designing Machine Learning Systems — Chip Huyen", url: "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/", type: "book" },
-    { title: "Feature Store Comparison: Feast vs Tecton vs Hopsworks", url: "https://www.featurestore.org/", type: "article" }
+    { title: "Feature Store Comparison: Feast vs Tecton vs Hopsworks", url: "https://www.featurestore.org/", type: "article" },
+    { title: "Feast — Quickstart Guide", url: "https://docs.feast.dev/getting-started/quickstart", type: "official" },
+    { title: "MLflow Tracking — Quickstart Tutorial", url: "https://mlflow.org/docs/latest/getting-started/intro-quickstart/index.html", type: "official" },
+    { title: "Canary Release — Martin Fowler", url: "https://martinfowler.com/bliki/CanaryRelease.html", type: "article" },
+    { title: "Dark Launching (Shadow Testing) — Martin Fowler", url: "https://martinfowler.com/bliki/DarkLaunching.html", type: "article" },
+    { title: "Google Cloud — ML Design Patterns Blog Series", url: "https://cloud.google.com/blog/topics/developers-practitioners/ml-design-patterns", type: "article" }
   ],
 
   quiz: [

@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Show welcome toast if first visit
   const lastVisit = storage.getLastVisit();
   if (!lastVisit) {
-    setTimeout(() => showToast('🦀 Welcome to your 90-Day Rust + AI journey! Learn any stage at any time!', 'success', 6000), 500);
+    setTimeout(() => showToast('🦀 Welcome to your 105-Day Rust + AI journey! Learn any stage at any time!', 'success', 6000), 500);
   }
 });
 
@@ -116,6 +116,12 @@ function setupNavigation() {
   });
   document.getElementById('navPhase8')?.addEventListener('click', () => {
     window.location.hash = '/phase/8';
+  });
+  document.getElementById('navPhase9')?.addEventListener('click', () => {
+    window.location.hash = '/phase/9';
+  });
+  document.getElementById('navPhase10')?.addEventListener('click', () => {
+    window.location.hash = '/phase/10';
   });
   document.getElementById('navResources')?.addEventListener('click', () => {
     window.location.hash = '/resources';
@@ -240,7 +246,7 @@ function renderActivityFeed() {
 function navigateToPhase(phaseNum) {
   currentView = 'phase';
   showView('phase');
-  const navIds = { 1: 'navPhase1', 2: 'navPhase2', 3: 'navPhase3', 4: 'navPhase4', 5: 'navPhase5', 6: 'navPhase6', 7: 'navPhase7', 8: 'navPhase8' };
+  const navIds = { 1: 'navPhase1', 2: 'navPhase2', 3: 'navPhase3', 4: 'navPhase4', 5: 'navPhase5', 6: 'navPhase6', 7: 'navPhase7', 8: 'navPhase8', 9: 'navPhase9', 10: 'navPhase10' };
   setActiveNav(navIds[phaseNum] || 'navPhase1');
   setBreadcrumb('Curriculum', `Phase ${phaseNum}`);
   renderPhaseView(phaseNum);
@@ -326,7 +332,9 @@ async function navigateToDay(dayNum) {
     dayMeta.phase === 4 ? 'navPhase4' :
     dayMeta.phase === 5 ? 'navPhase5' :
     dayMeta.phase === 6 ? 'navPhase6' :
-    dayMeta.phase === 7 ? 'navPhase7' : 'navPhase8'
+    dayMeta.phase === 7 ? 'navPhase7' :
+    dayMeta.phase === 8 ? 'navPhase8' :
+    dayMeta.phase === 9 ? 'navPhase9' : 'navPhase10'
   );
   setBreadcrumb(`Phase ${dayMeta.phase}`, `Day ${dayNum}`, dayMeta.shortTitle);
   storage.logPageVisit(dayNum);
@@ -540,6 +548,36 @@ function renderResources() {
         { title: 'Eugene Yan — ML in Production Blog', url: 'https://eugeneyan.com/', type: 'article' },
       ]
     },
+    {
+      title: '🕸️ AI Agents Resources',
+      resources: [
+        { title: 'ReAct: Synergizing Reasoning and Acting in LLMs (Paper)', url: 'https://arxiv.org/abs/2210.03629', type: 'article' },
+        { title: 'Reflexion: Verbal Reinforcement Learning (Paper)', url: 'https://arxiv.org/abs/2303.11366', type: 'article' },
+        { title: 'Tree of Thoughts: Deliberate Problem Solving (Paper)', url: 'https://arxiv.org/abs/2305.10601', type: 'article' },
+        { title: 'CrewAI Documentation', url: 'https://docs.crewai.com/', type: 'official' },
+        { title: 'AutoGen — Microsoft Multi-Agent Framework', url: 'https://microsoft.github.io/autogen/', type: 'official' },
+        { title: 'LangGraph — Stateful Multi-Actor Applications', url: 'https://langchain-ai.github.io/langgraph/', type: 'official' },
+        { title: 'Cognitive Architectures for Language Agents (CoALA)', url: 'https://arxiv.org/abs/2309.02427', type: 'article' },
+        { title: 'Langfuse — Agent Tracing & Observability', url: 'https://langfuse.com/docs', type: 'official' },
+        { title: 'Playwright Documentation — Browser Automation', url: 'https://playwright.dev/docs/intro', type: 'official' },
+        { title: 'Anthropic — Building Effective Agents', url: 'https://www.anthropic.com/research/building-effective-agents', type: 'article' },
+      ]
+    },
+    {
+      title: '🌀 Claude Code & Loop Engineering Resources',
+      resources: [
+        { title: 'Claude Code Overview — Official Docs', url: 'https://docs.claude.com/en/docs/claude-code/overview', type: 'official' },
+        { title: 'Claude Code Subagents', url: 'https://docs.claude.com/en/docs/claude-code/sub-agents', type: 'official' },
+        { title: 'Claude Code Skills', url: 'https://docs.claude.com/en/docs/claude-code/skills', type: 'official' },
+        { title: 'Claude Code Hooks Reference', url: 'https://docs.claude.com/en/docs/claude-code/hooks', type: 'official' },
+        { title: 'Claude Code Settings Reference', url: 'https://docs.claude.com/en/docs/claude-code/settings', type: 'official' },
+        { title: 'Claude Code CLI Reference', url: 'https://docs.claude.com/en/docs/claude-code/cli-reference', type: 'official' },
+        { title: 'Model Context Protocol — Specification', url: 'https://modelcontextprotocol.io/introduction', type: 'official' },
+        { title: 'GitHub MCP Server — Official Repo', url: 'https://github.com/github/github-mcp-server', type: 'tool' },
+        { title: 'anthropics/claude-code — GitHub Repository', url: 'https://github.com/anthropics/claude-code', type: 'official' },
+        { title: 'Anthropic Engineering Blog', url: 'https://www.anthropic.com/engineering', type: 'article' },
+      ]
+    },
   ];
 
 
@@ -548,7 +586,7 @@ function renderResources() {
       <h1 class="phase-title" style="background:var(--grad-hero);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
         📚 Resource Library
       </h1>
-      <p class="phase-description">All live links, books, tools, and references for the full 90-day curriculum across all 8 phases. Click any link to open in a new tab.</p>
+      <p class="phase-description">All live links, books, tools, and references for the full 105-day curriculum across all 10 phases. Click any link to open in a new tab.</p>
     </div>
     ${categories.map(cat => `
       <div class="resource-category">
@@ -586,7 +624,7 @@ function renderNotes() {
       <h1 class="phase-title" style="background:var(--grad-ai);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
         📝 My Notes
       </h1>
-      <p class="phase-description">All your notes are saved locally in your browser. They persist across sessions — across all 90 days.</p>
+      <p class="phase-description">All your notes are saved locally in your browser. They persist across sessions — across all 105 days.</p>
     </div>
 
     <div class="content-section" style="margin-bottom:2rem">
@@ -838,12 +876,12 @@ function setupScheduleModal() {
     const day1  = base;
     const day30 = addWeekdays(base, 29);
     const day60 = addWeekdays(base, 59);
-    const day90 = addWeekdays(base, 89);
+    const day105 = addWeekdays(base, 104);
 
     document.getElementById('prevDay1').textContent  = fmtDate(day1);
     document.getElementById('prevDay30').textContent = fmtDate(day30);
     document.getElementById('prevDay60').textContent = fmtDate(day60);
-    document.getElementById('prevDay90').textContent = fmtDate(day90);
+    document.getElementById('prevDay105').textContent = fmtDate(day105);
 
     // Update CLI snippet
     if (cliCmd) cliCmd.textContent = `python3 update_dates.py --start ${toYMD(day1)}`;

@@ -2,7 +2,7 @@
 """
 update_dates.py — Rust + AI Learning Platform Schedule Updater
 ================================================================
-Rewrites the START_DATE constant in data/syllabus.js so all 90
+Rewrites the START_DATE constant in data/syllabus.js so all 105
 curriculum days are recalculated from a new starting date.
 
 Usage:
@@ -28,10 +28,10 @@ def next_weekday(d: date) -> date:
 
 
 def compute_dates(start: date) -> list[dict]:
-    """Return list of {day, date_str, weekday} for 90 curriculum days."""
+    """Return list of {day, date_str, weekday} for 105 curriculum days."""
     entries = []
     curr = next_weekday(start)
-    for day_num in range(1, 91):
+    for day_num in range(1, 106):
         entries.append({
             "day": day_num,
             "date_str": curr.strftime("%Y-%m-%d"),
@@ -58,23 +58,23 @@ def rewrite_syllabus(syllabus_path: Path, start: date, preview: bool) -> None:
 
     if preview:
         entries = compute_dates(start)
-        print(f"\n📅 Preview — 90-day schedule starting {new_start_str}:")
+        print(f"\n📅 Preview — 105-day schedule starting {new_start_str}:")
         print(f"   Day 1  → {entries[0]['date_str']} ({entries[0]['weekday']})")
         print(f"   Day 10 → {entries[9]['date_str']} ({entries[9]['weekday']})")
         print(f"   Day 30 → {entries[29]['date_str']} ({entries[29]['weekday']})")
         print(f"   Day 60 → {entries[59]['date_str']} ({entries[59]['weekday']})")
-        print(f"   Day 90 → {entries[89]['date_str']} ({entries[89]['weekday']})")
-        course_end = entries[89]["date_str"]
+        print(f"   Day 105 → {entries[104]['date_str']} ({entries[104]['weekday']})")
+        course_end = entries[104]["date_str"]
         print(f"\n   Course ends: {course_end}")
         print("\nRun without --preview to apply these changes.\n")
         return
 
     syllabus_path.write_text(updated, encoding="utf-8")
     entries = compute_dates(start)
-    course_end = entries[89]["date_str"]
+    course_end = entries[104]["date_str"]
     print(f"✅ START_DATE updated to {new_start_str} in {syllabus_path}")
     print(f"   Course spans {new_start_str} → {course_end} (weekdays only)")
-    print(f"   Day 90 (Graduation): {entries[89]['date_str']} ({entries[89]['weekday']})")
+    print(f"   Day 105 (Graduation): {entries[104]['date_str']} ({entries[104]['weekday']})")
     print("\n   Refresh the app in your browser to see the new schedule.")
 
 

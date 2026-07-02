@@ -331,7 +331,11 @@ services:
     { title: "Nginx Upstream Load Balancing", url: "https://nginx.org/en/docs/http/ngx_http_upstream_module.html", type: "official" },
     { title: "Locust Load Testing Documentation", url: "https://docs.locust.io/en/stable/", type: "official" },
     { title: "tenacity — Python Retry Library", url: "https://tenacity.readthedocs.io/en/latest/", type: "tool" },
-    { title: "Axum — Rust Web Framework", url: "https://docs.rs/axum/latest/axum/", type: "official" }
+    { title: "Axum — Rust Web Framework", url: "https://docs.rs/axum/latest/axum/", type: "official" },
+    { title: "Envoy Proxy Documentation", url: "https://www.envoyproxy.io/docs/envoy/latest/", type: "official" },
+    { title: "gRPC Documentation", url: "https://grpc.io/docs/", type: "official" },
+    { title: "Health Check Response Format for HTTP APIs (IETF Draft)", url: "https://datatracker.ietf.org/doc/html/draft-inadarei-api-health-check", type: "article" },
+    { title: "Istio Service Mesh Architecture", url: "https://istio.io/latest/docs/ops/deployment/architecture/", type: "official" }
   ],
 
   quiz: [

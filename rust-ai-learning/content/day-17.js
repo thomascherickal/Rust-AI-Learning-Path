@@ -115,7 +115,13 @@ text_loader = DataLoader(text_ds, batch_size=32, collate_fn=text_collate_fn)</co
     { title: "PyTorch Dataset & DataLoader Tutorial", url: "https://pytorch.org/tutorials/beginner/basics/data_tutorial.html", type: "official" },
     { title: "torchvision.transforms.v2 Reference", url: "https://pytorch.org/vision/stable/transforms.html", type: "official" },
     { title: "PyTorch Performance Tuning \u2014 DataLoader", url: "https://pytorch.org/tutorials/recipes/recipes/tuning_guide.html#dataloader", type: "official" },
-    { title: "WeightedRandomSampler Docs", url: "https://pytorch.org/docs/stable/data.html#torch.utils.data.WeightedRandomSampler", type: "official" }
+    { title: "WeightedRandomSampler Docs", url: "https://pytorch.org/docs/stable/data.html#torch.utils.data.WeightedRandomSampler", type: "official" },
+    { title: "torch.utils.data Full Reference", url: "https://pytorch.org/docs/stable/data.html", type: "official" },
+    { title: "Writing Custom Datasets, DataLoaders and Transforms", url: "https://pytorch.org/tutorials/beginner/data_loading_tutorial.html", type: "official" },
+    { title: "torchvision transforms v2 Getting Started", url: "https://pytorch.org/vision/stable/auto_examples/transforms/plot_transforms_getting_started.html", type: "official" },
+    { title: "pad_sequence Docs", url: "https://pytorch.org/docs/stable/generated/torch.nn.utils.rnn.pad_sequence.html", type: "official" },
+    { title: "torch.utils.benchmark Docs", url: "https://pytorch.org/docs/stable/benchmark_utils.html", type: "official" },
+    { title: "NVIDIA DALI Documentation", url: "https://docs.nvidia.com/deeplearning/dali/user-guide/docs/", type: "official" }
   ],
 
   exercises: [

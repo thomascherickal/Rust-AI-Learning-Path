@@ -139,7 +139,12 @@ async fn compute_embeddings(sentences: &amp;[&amp;str]) -&gt; anyhow::Result&lt;
     { title: "Candle Official Examples", url: "https://github.com/huggingface/candle/tree/main/candle-examples", type: "official" },
     { title: "hf-hub Crate Documentation", url: "https://docs.rs/hf-hub/latest/hf_hub/", type: "official" },
     { title: "Safetensors Format Specification", url: "https://huggingface.co/docs/safetensors/index", type: "official" },
-    { title: "Candle \u2014 Running LLaMA 3 Example", url: "https://github.com/huggingface/candle/tree/main/candle-examples/examples/llama", type: "official" }
+    { title: "Candle \u2014 Running LLaMA 3 Example", url: "https://github.com/huggingface/candle/tree/main/candle-examples/examples/llama", type: "official" },
+    { title: "GGUF File Format Specification", url: "https://github.com/ggerganov/ggml/blob/master/docs/gguf.md", type: "doc" },
+    { title: "candle-core Crate Documentation", url: "https://docs.rs/candle-core/latest/candle_core/", type: "official" },
+    { title: "HuggingFace Hub Documentation", url: "https://huggingface.co/docs/hub/index", type: "official" },
+    { title: "HuggingFace tokenizers GitHub Repository", url: "https://github.com/huggingface/tokenizers", type: "github" },
+    { title: "sentence-transformers/all-MiniLM-L6-v2 Model Card", url: "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2", type: "doc" }
   ],
 
   exercises: [

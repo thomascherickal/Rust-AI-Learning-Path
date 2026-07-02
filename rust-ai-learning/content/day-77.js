@@ -271,7 +271,11 @@ impl BrowserInference {
     { title: "wasm-pack — WebAssembly Packaging Tool", url: "https://rustwasm.github.io/docs/wasm-pack/", type: "official" },
     { title: "cargo-flamegraph — Rust Profiling", url: "https://github.com/flamegraph-rs/flamegraph", type: "tool" },
     { title: "Axum — Ergonomic Async Rust Web Framework", url: "https://docs.rs/axum/latest/axum/", type: "official" },
-    { title: "tokenizers — HuggingFace Tokenizers Rust Library", url: "https://docs.rs/tokenizers/latest/tokenizers/", type: "official" }
+    { title: "tokenizers — HuggingFace Tokenizers Rust Library", url: "https://docs.rs/tokenizers/latest/tokenizers/", type: "official" },
+    { title: "wasm-bindgen Guide", url: "https://rustwasm.github.io/docs/wasm-bindgen/", type: "official" },
+    { title: "The Rust Performance Book", url: "https://nnethercote.github.io/perf-book/", type: "article" },
+    { title: "Tonic — Rust gRPC Implementation", url: "https://docs.rs/tonic/latest/tonic/", type: "official" },
+    { title: "candle-transformers — Model Implementations", url: "https://github.com/huggingface/candle/tree/main/candle-transformers", type: "github" }
   ],
 
   quiz: [

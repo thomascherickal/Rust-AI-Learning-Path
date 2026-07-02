@@ -319,7 +319,10 @@ print(summary.confidence)    # float between 0 and 1, guaranteed</code></pre>`,
     { title: "instructor Library — Structured LLM Output", url: "https://python.useinstructor.com/", type: "tool" },
     { title: "Prompt Engineering Guide — DAIR.AI", url: "https://www.promptingguide.ai/", type: "article" },
     { title: "Anthropic Constitutional AI Paper", url: "https://arxiv.org/abs/2212.08073", type: "paper" },
-    { title: "LlamaIndex Advanced RAG Guide", url: "https://docs.llamaindex.ai/en/stable/optimizing/advanced_retrieval/", type: "official" }
+    { title: "LlamaIndex Advanced RAG Guide", url: "https://docs.llamaindex.ai/en/stable/optimizing/advanced_retrieval/", type: "official" },
+    { title: "ReAct: Synergizing Reasoning and Acting in Language Models (arXiv)", url: "https://arxiv.org/abs/2210.03629", type: "paper" },
+    { title: "Chain-of-Thought Prompting Elicits Reasoning (arXiv)", url: "https://arxiv.org/abs/2201.11903", type: "paper" },
+    { title: "OpenAI Cookbook — Prompting Techniques (GitHub)", url: "https://github.com/openai/openai-cookbook", type: "tool" }
   ],
 
   quiz: [

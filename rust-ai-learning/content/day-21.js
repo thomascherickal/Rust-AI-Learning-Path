@@ -127,7 +127,12 @@ json.dump(history, open("run_log.json", "w"), indent=2)</code></pre>
     { title: "PyTorch Optim Documentation", url: "https://pytorch.org/docs/stable/optim.html", type: "official" },
     { title: "OneCycleLR Paper (Smith & Topin)", url: "https://arxiv.org/abs/1708.07120", type: "paper" },
     { title: "Gradient Accumulation Explained", url: "https://huggingface.co/docs/accelerate/usage_guides/gradient_accumulation", type: "article" },
-    { title: "tqdm Documentation", url: "https://tqdm.github.io/", type: "tool" }
+    { title: "tqdm Documentation", url: "https://tqdm.github.io/", type: "tool" },
+    { title: "PyTorch AMP Recipe Tutorial", url: "https://pytorch.org/tutorials/recipes/recipes/amp_recipe.html", type: "tutorial" },
+    { title: "PyTorch Gradient Clipping Docs", url: "https://pytorch.org/docs/stable/generated/torch.nn.utils.clip_grad_norm_.html", type: "official" },
+    { title: "CosineAnnealingLR Documentation", url: "https://pytorch.org/docs/stable/generated/torch.optim.lr_scheduler.CosineAnnealingLR.html", type: "official" },
+    { title: "ReduceLROnPlateau Documentation", url: "https://pytorch.org/docs/stable/generated/torch.optim.lr_scheduler.ReduceLROnPlateau.html", type: "official" },
+    { title: "Saving and Loading Models Tutorial", url: "https://pytorch.org/tutorials/beginner/saving_loading_models.html", type: "tutorial" }
   ],
 
   exercises: [

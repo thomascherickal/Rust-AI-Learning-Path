@@ -110,7 +110,12 @@ print(f"Tokenized {len(texts):,} sequences in {time.perf_counter()-t0:.2f}s")</c
     { title: "HuggingFace Tokenizers Python Quickstart", url: "https://huggingface.co/docs/tokenizers/quicktour", type: "official" },
     { title: "tokenizers Rust Crate (crates.io)", url: "https://crates.io/crates/tokenizers", type: "official" },
     { title: "BPE Algorithm Explained \u2014 HF NLP Course", url: "https://huggingface.co/learn/nlp-course/chapter6/5", type: "tutorial" },
-    { title: "Tiktoken (OpenAI BPE Tokenizer)", url: "https://github.com/openai/tiktoken", type: "tool" }
+    { title: "Tiktoken (OpenAI BPE Tokenizer)", url: "https://github.com/openai/tiktoken", type: "tool" },
+    { title: "SentencePiece (Google) GitHub", url: "https://github.com/google/sentencepiece", type: "github" },
+    { title: "WordPiece Algorithm — HF NLP Course", url: "https://huggingface.co/learn/nlp-course/chapter6/6", type: "tutorial" },
+    { title: "Neural Machine Translation of Rare Words with Subword Units (BPE Paper)", url: "https://arxiv.org/abs/1508.07909", type: "paper" },
+    { title: "tokenizers Rust Crate Docs (docs.rs)", url: "https://docs.rs/tokenizers/latest/tokenizers/", type: "official" },
+    { title: "HuggingFace NLP Course — Chapter 6 Intro", url: "https://huggingface.co/learn/nlp-course/chapter6/1", type: "tutorial" }
   ],
 
   exercises: [

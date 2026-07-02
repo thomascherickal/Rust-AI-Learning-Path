@@ -146,7 +146,7 @@ fn bad_example() {
     let mut s = String::from("hello");
 
     let r1 = &s;       // shared borrow starts
-    let r2 = &mut s;   // ❌ COMPILE ERROR: cannot borrow `s` as mutable
+    let r2 = &mut s;   // ❌ COMPILE ERROR: cannot borrow \`s\` as mutable
                        //    because it is also borrowed as immutable
     println!("{} {}", r1, r2);
     // The borrow checker PREVENTS data races — guaranteed at compile time!
@@ -263,6 +263,19 @@ fn main() {
       description: "Create a function `build_sentence(words: &[&str]) -> String` that takes a slice of string slices and joins them with spaces. Return a new owned String. Test with: `build_sentence(&[\"Rust\", \"is\", \"amazing\"])`",
       hint: "Use `words.join(\" \")` or manually iterate with a String buffer and `.push_str()`."
     }
+  ],
+
+  resources: [
+    { title: "The Rust Book — What is Ownership?", url: "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html", type: "official" },
+    { title: "The Rust Book — References and Borrowing", url: "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html", type: "official" },
+    { title: "The Rust Book — The Slice Type", url: "https://doc.rust-lang.org/book/ch04-03-slices.html", type: "official" },
+    { title: "The Rust Book — Validating References with Lifetimes", url: "https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html", type: "official" },
+    { title: "Rust by Example — Ownership and Moves", url: "https://doc.rust-lang.org/rust-by-example/scope/move.html", type: "official" },
+    { title: "Rust by Example — Borrowing", url: "https://doc.rust-lang.org/rust-by-example/scope/borrow.html", type: "official" },
+    { title: "Rust by Example — Lifetimes", url: "https://doc.rust-lang.org/rust-by-example/scope/lifetime.html", type: "official" },
+    { title: "The Rustonomicon — Ownership and Lifetimes", url: "https://doc.rust-lang.org/nomicon/ownership.html", type: "official" },
+    { title: "The Rust Reference — Variables", url: "https://doc.rust-lang.org/reference/variables.html", type: "official" },
+    { title: "Learn Rust With Entirely Too Many Linked Lists", url: "https://rust-unofficial.github.io/too-many-lists/", type: "article" }
   ],
 
   quiz: [

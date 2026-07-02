@@ -209,7 +209,11 @@ def rate_limited_complete(user_id: str, prompt: str) -> dict:
     { title: "Langfuse Python SDK", url: "https://langfuse.com/docs/sdk/python", type: "official" },
     { title: "Redis Token Bucket Pattern", url: "https://redis.io/glossary/rate-limiting/", type: "article" },
     { title: "Promptfoo — Prompt Testing Framework", url: "https://www.promptfoo.dev/docs/", type: "tool" },
-    { title: "FastAPI Security — OAuth2 + JWT", url: "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/", type: "official" }
+    { title: "FastAPI Security — OAuth2 + JWT", url: "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/", type: "official" },
+    { title: "Guardrails AI — GitHub Repository & Hub", url: "https://github.com/guardrails-ai/guardrails", type: "tool" },
+    { title: "LiteLLM Fallbacks & Retries Documentation", url: "https://docs.litellm.ai/docs/routing#fallbacks", type: "official" },
+    { title: "NeMo Guardrails — NVIDIA", url: "https://github.com/NVIDIA/NeMo-Guardrails", type: "tool" },
+    { title: "LiteLLM Cost Tracking Documentation", url: "https://docs.litellm.ai/docs/proxy/cost_tracking", type: "official" }
   ],
 
   quiz: [

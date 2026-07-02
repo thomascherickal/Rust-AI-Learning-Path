@@ -200,7 +200,12 @@ print("\nFollow-up:", result2["messages"][-1].content)
     { title: "LangGraph Tutorials", url: "https://langchain-ai.github.io/langgraph/tutorials/", type: "official" },
     { title: "LangGraph Concepts", url: "https://langchain-ai.github.io/langgraph/concepts/", type: "official" },
     { title: "Tavily Search API (for real search)", url: "https://tavily.com/", type: "tool" },
-    { title: "Multi-Agent Systems with LangGraph", url: "https://langchain-ai.github.io/langgraph/concepts/multi_agent/", type: "official" }
+    { title: "Multi-Agent Systems with LangGraph", url: "https://langchain-ai.github.io/langgraph/concepts/multi_agent/", type: "official" },
+    { title: "LangGraph: Memory Concepts", url: "https://langchain-ai.github.io/langgraph/concepts/memory/", type: "official" },
+    { title: "ReAct: Synergizing Reasoning and Acting in Language Models", url: "https://arxiv.org/abs/2210.03629", type: "paper" },
+    { title: "LangGraph GitHub Repository", url: "https://github.com/langchain-ai/langgraph", type: "github" },
+    { title: "LangChain Agents Guide", url: "https://python.langchain.com/docs/modules/agents/", type: "official" },
+    { title: "LangGraph: Low-Level Concepts", url: "https://langchain-ai.github.io/langgraph/concepts/low_level/", type: "official" }
   ],
 
   aiCode: `

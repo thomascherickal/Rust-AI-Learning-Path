@@ -175,7 +175,7 @@ jobs:
           toolchain: \${{ matrix.rust }}
       - run: cargo test --all-features</code></pre>
 
-<p><strong>Secrets:</strong> Store API keys in GitHub Settings → Secrets → Actions. Access as <code>${{ secrets.MY_SECRET }}</code>. They are redacted in logs automatically. Never hard-code secrets or commit them to the repository.</p>
+<p><strong>Secrets:</strong> Store API keys in GitHub Settings → Secrets → Actions. Access as <code>\${{ secrets.MY_SECRET }}</code>. They are redacted in logs automatically. Never hard-code secrets or commit them to the repository.</p>
 
 <p><strong>Environment protection rules:</strong> In Settings → Environments → production, add required reviewers so production deployments require a manual approval step. This prevents accidental auto-deployment to production on every push.</p>
 
@@ -404,7 +404,10 @@ spec:
     { title: "HashiCorp Learn — Terraform Tutorials", url: "https://developer.hashicorp.com/terraform/tutorials", type: "course" },
     { title: "Ansible Documentation", url: "https://docs.ansible.com/ansible/latest/index.html", type: "official" },
     { title: "Argo Rollouts — Canary Deployments", url: "https://argo-rollouts.readthedocs.io/en/stable/", type: "tool" },
-    { title: "dtolnay/rust-toolchain GitHub Action", url: "https://github.com/dtolnay/rust-toolchain", type: "tool" }
+    { title: "dtolnay/rust-toolchain GitHub Action", url: "https://github.com/dtolnay/rust-toolchain", type: "tool" },
+    { title: "Terraform — Official Documentation", url: "https://developer.hashicorp.com/terraform/docs", type: "official" },
+    { title: "GitHub Actions — Workflow Syntax Reference", url: "https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions", type: "official" },
+    { title: "Martin Fowler — Blue-Green Deployment", url: "https://martinfowler.com/bliki/BlueGreenDeployment.html", type: "article" }
   ],
 
   quiz: [

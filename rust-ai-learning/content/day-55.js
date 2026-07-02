@@ -552,12 +552,16 @@ with mlflow.start_run():
   ],
 
   resources: [
-    { title: "Machine Learning Design Patterns — O'Reilly (Lakshmanan, Robinson, Munn)", url: "https://www.oreilly.com/library/view/machine-learning-design/9781098115777/", type: "book" },
     { title: "Google Cloud ML Design Patterns Blog Series", url: "https://cloud.google.com/architecture/ml-on-gcp-best-practices", type: "article" },
     { title: "Feast Feature Store Documentation", url: "https://docs.feast.dev/", type: "official" },
     { title: "scikit-learn Pipeline Documentation", url: "https://scikit-learn.org/stable/modules/pipeline.html", type: "official" },
     { title: "PyTorch Lightning Checkpointing Guide", url: "https://lightning.ai/docs/pytorch/stable/common/checkpointing.html", type: "official" },
-    { title: "imbalanced-learn — SMOTE and Resampling", url: "https://imbalanced-learn.org/stable/", type: "tool" }
+    { title: "imbalanced-learn — SMOTE and Resampling", url: "https://imbalanced-learn.org/stable/", type: "tool" },
+    { title: "ML Design Patterns — Reference Code (GitHub)", url: "https://github.com/GoogleCloudPlatform/ml-design-patterns", type: "tool" },
+    { title: "MLflow Model Registry — Workflow Guide", url: "https://mlflow.org/docs/latest/model-registry.html", type: "official" },
+    { title: "scikit-learn — Model Persistence Documentation", url: "https://scikit-learn.org/stable/model_persistence.html", type: "official" },
+    { title: "DVC Documentation — Get Started", url: "https://dvc.org/doc/start", type: "official" },
+    { title: "Great Expectations Documentation", url: "https://docs.greatexpectations.io/docs/", type: "official" }
   ],
 
   quiz: [

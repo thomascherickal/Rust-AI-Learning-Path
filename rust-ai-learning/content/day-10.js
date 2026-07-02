@@ -96,12 +96,16 @@ async fn main() {
 `,
 
   resources: [
+    { title: "Tokio Official Site", url: "https://tokio.rs/", type: "official" },
+    { title: "Tokio Tutorial", url: "https://tokio.rs/tokio/tutorial", type: "official" },
+    { title: "Asynchronous Programming in Rust (The Async Book)", url: "https://rust-lang.github.io/async-book/", type: "official" },
+    { title: "tokio::select! Macro Documentation", url: "https://docs.rs/tokio/latest/tokio/macro.select.html", type: "official" },
+    { title: "tokio::join! Macro Documentation", url: "https://docs.rs/tokio/latest/tokio/macro.join.html", type: "official" },
+    { title: "futures Crate Documentation", url: "https://docs.rs/futures/latest/futures/", type: "official" },
     { title: "The Rust Book", url: "https://doc.rust-lang.org/book/", type: "official" },
     { title: "Rust by Example", url: "https://doc.rust-lang.org/rust-by-example/", type: "official" },
-    { title: "docs.rs — Rust Crate Documentation", url: "https://docs.rs/", type: "official" },
-    { title: "Rustlings Exercises", url: "https://github.com/rust-lang/rustlings", type: "tool" },
-    { title: "Jon Gjengset YouTube Channel", url: "https://www.youtube.com/@jonhoo", type: "video" },
-    { title: "This Week in Rust", url: "https://this-week-in-rust.org/", type: "article" }
+    { title: "Tokio GitHub Repository", url: "https://github.com/tokio-rs/tokio", type: "tool" },
+    { title: "Jon Gjengset YouTube Channel", url: "https://www.youtube.com/@jonhoo", type: "video" }
   ],
 
   exercises: [

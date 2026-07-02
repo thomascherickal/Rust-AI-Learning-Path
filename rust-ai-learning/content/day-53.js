@@ -379,7 +379,9 @@ db_password = response.payload.data.decode("UTF-8")</code></pre>
     { title: "Syft — SBOM Generator (GitHub)", url: "https://github.com/anchore/syft", type: "tool" },
     { title: "cargo-audit — Rust Dependency Auditing", url: "https://rustsec.org/", type: "tool" },
     { title: "NIST SBOM — Minimum Elements Guidance", url: "https://www.nist.gov/system/files/documents/2021/10/08/what-sbom.pdf", type: "article" },
-    { title: "truffleHog — Secret Scanning (GitHub)", url: "https://github.com/trufflesecurity/trufflehog", type: "tool" }
+    { title: "truffleHog — Secret Scanning (GitHub)", url: "https://github.com/trufflesecurity/trufflehog", type: "tool" },
+    { title: "OWASP Threat Dragon — Threat Modeling Tool", url: "https://owasp.org/www-project-threat-dragon/", type: "official" },
+    { title: "MITRE ATT&CK Framework", url: "https://attack.mitre.org/", type: "official" }
   ],
 
   quiz: [

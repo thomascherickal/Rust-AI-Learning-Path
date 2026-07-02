@@ -184,7 +184,7 @@ echo "API available at: $GATEWAY_URL"
 # Test end-to-end
 curl -X POST "$GATEWAY_URL/ask"   -H "Authorization: Bearer $(generate_jwt)"   -H "Content-Type: application/json"   -d '{"question": "What is Rust ownership?"}'</code></pre>
 
-<div class="info-box tip">💡 <strong>Service-to-Service Auth:</strong> For Cloud Run services calling each other privately, use a service account with the <code>roles/run.invoker</code> role. The calling service attaches a Google-signed OIDC token to each request. This is more secure than API keys and rotates automatically.</div>`,,
+<div class="info-box tip">💡 <strong>Service-to-Service Auth:</strong> For Cloud Run services calling each other privately, use a service account with the <code>roles/run.invoker</code> role. The calling service attaches a Google-signed OIDC token to each request. This is more secure than API keys and rotates automatically.</div>`,
 
   project: {
     icon: "\ud83d\ude80",
@@ -213,7 +213,7 @@ curl -X POST "$GATEWAY_URL/ask"   -H "Authorization: Bearer $(generate_jwt)"   -
         "Deploy Python backend (private) then Rust gateway (public) to Cloud Run",
         "Verify end-to-end in production with JWT tokens",
         "Set up Prometheus scraping and Grafana dashboard"]
-  }
+  },
 
   resources: [
     { title: "Axum Documentation", url: "https://docs.rs/axum/latest/axum/", type: "official" },
@@ -221,7 +221,11 @@ curl -X POST "$GATEWAY_URL/ask"   -H "Authorization: Bearer $(generate_jwt)"   -
     { title: "Docker Compose Reference", url: "https://docs.docker.com/compose/compose-file/", type: "official" },
     { title: "Redis Caching Patterns", url: "https://redis.io/docs/manual/patterns/", type: "official" },
     { title: "Prometheus + Grafana Setup", url: "https://prometheus.io/docs/visualization/grafana/", type: "official" },
-    { title: "Google Secret Manager", url: "https://cloud.google.com/secret-manager/docs", type: "official" }
+    { title: "Google Secret Manager", url: "https://cloud.google.com/secret-manager/docs", type: "official" },
+    { title: "Tokio — Async Runtime for Rust", url: "https://tokio.rs/tokio/tutorial", type: "official" },
+    { title: "FastAPI Official Tutorial", url: "https://fastapi.tiangolo.com/tutorial/", type: "official" },
+    { title: "Cloud Run — Container Contract", url: "https://cloud.google.com/run/docs/container-contract", type: "official" },
+    { title: "Reqwest — Rust HTTP Client", url: "https://docs.rs/reqwest/latest/reqwest/", type: "official" }
   ],
 
   exercises: [

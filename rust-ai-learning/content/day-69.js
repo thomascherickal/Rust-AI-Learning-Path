@@ -277,7 +277,11 @@ def get_obligations(tier: EUAIActRiskTier) -> list[str]:
     { title: "Giskard — AI Testing for ML Bias & Safety", url: "https://docs.giskard.ai/en/stable/", type: "official" },
     { title: "EU AI Act Full Text", url: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689", type: "official" },
     { title: "HuggingFace Model Card Template", url: "https://huggingface.co/docs/hub/model-card-annotated", type: "official" },
-    { title: "JailbreakBench — LLM Jailbreak Evaluation", url: "https://jailbreakbench.github.io/", type: "tool" }
+    { title: "JailbreakBench — LLM Jailbreak Evaluation", url: "https://jailbreakbench.github.io/", type: "tool" },
+    { title: "NIST AI Risk Management Framework", url: "https://www.nist.gov/itl/ai-risk-management-framework", type: "official" },
+    { title: "Prompt Injection — Simon Willison's Explainer", url: "https://simonwillison.net/series/prompt-injection/", type: "article" },
+    { title: "NeMo Guardrails Documentation", url: "https://docs.nvidia.com/nemo/guardrails/", type: "official" },
+    { title: "Anthropic — Responsible Scaling Policy", url: "https://www.anthropic.com/rsp", type: "official" }
   ],
 
   quiz: [

@@ -321,7 +321,10 @@ async def research_handler(query: str, user_id: str) -> ResearchResponse:
     { title: "RAGAS — Retrieval Augmented Generation Assessment", url: "https://docs.ragas.io/en/latest/", type: "tool" },
     { title: "instructor Library", url: "https://python.useinstructor.com/", type: "tool" },
     { title: "ChromaDB Quickstart", url: "https://docs.trychroma.com/getting-started", type: "official" },
-    { title: "FastAPI Background Tasks", url: "https://fastapi.tiangolo.com/tutorial/background-tasks/", type: "official" }
+    { title: "FastAPI Background Tasks", url: "https://fastapi.tiangolo.com/tutorial/background-tasks/", type: "official" },
+    { title: "OpenTelemetry Python Documentation", url: "https://opentelemetry.io/docs/languages/python/", type: "official" },
+    { title: "Pydantic Documentation — Data Validation", url: "https://docs.pydantic.dev/latest/", type: "official" },
+    { title: "Guardrails AI Documentation", url: "https://docs.guardrailsai.com/", type: "official" }
   ],
 
   quiz: [

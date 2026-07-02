@@ -300,10 +300,12 @@ if drifted_fraction > DRIFT_THRESHOLD:
     { title: "DVC Documentation — Get Started", url: "https://dvc.org/doc/start", type: "official" },
     { title: "Feast Feature Store Documentation", url: "https://docs.feast.dev/", type: "official" },
     { title: "Evidently AI Documentation", url: "https://docs.evidentlyai.com/", type: "official" },
-    { title: "Designing Machine Learning Systems — Chip Huyen (O'Reilly)", url: "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/", type: "book" },
     { title: "Google MLOps Whitepaper: Practitioners Guide", url: "https://cloud.google.com/resources/mlops-whitepaper", type: "article" },
     { title: "Made With ML — MLOps Course", url: "https://madewithml.com/", type: "course" },
-    { title: "MLflow Model Registry — Workflow Guide", url: "https://mlflow.org/docs/latest/model-registry.html", type: "official" }
+    { title: "MLflow Model Registry — Workflow Guide", url: "https://mlflow.org/docs/latest/model-registry.html", type: "official" },
+    { title: "Evidently AI — Get Started Tutorial", url: "https://docs.evidentlyai.com/get-started/tutorial", type: "official" },
+    { title: "Feast — Quickstart Guide", url: "https://docs.feast.dev/getting-started/quickstart", type: "official" },
+    { title: "DVC — Data Pipelines Get Started", url: "https://dvc.org/doc/start/data-pipelines", type: "official" }
   ],
 
   quiz: [

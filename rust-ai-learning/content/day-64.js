@@ -245,7 +245,11 @@ dpo_trainer.train()</code></pre>`,
     { title: "DPO Paper — Direct Preference Optimization (Rafailov et al.)", url: "https://arxiv.org/abs/2305.18290", type: "article" },
     { title: "TRL — Transformer Reinforcement Learning Library", url: "https://huggingface.co/docs/trl", type: "official" },
     { title: "PEFT — Parameter-Efficient Fine-Tuning (HuggingFace)", url: "https://huggingface.co/docs/peft", type: "official" },
-    { title: "Unsloth — 2x Faster QLoRA Fine-Tuning", url: "https://github.com/unslothai/unsloth", type: "tool" }
+    { title: "Unsloth — 2x Faster QLoRA Fine-Tuning", url: "https://github.com/unslothai/unsloth", type: "tool" },
+    { title: "ORPO: Monolithic Preference Optimization without Reference Model", url: "https://arxiv.org/abs/2403.07691", type: "article" },
+    { title: "Iterative Reasoning Preference Optimization (RPO)", url: "https://arxiv.org/abs/2404.19733", type: "article" },
+    { title: "Training Language Models to Follow Instructions (InstructGPT)", url: "https://arxiv.org/abs/2203.02155", type: "article" },
+    { title: "HuggingFace SFTTrainer Documentation", url: "https://huggingface.co/docs/trl/sft_trainer", type: "official" }
   ],
 
   quiz: [

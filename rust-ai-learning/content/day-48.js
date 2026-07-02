@@ -349,7 +349,11 @@ clean:
     { title: "Evidently AI — Getting Started", url: "https://docs.evidentlyai.com/get-started/tutorial", type: "official" },
     { title: "Chip Huyen Blog — Real-time Machine Learning Challenges", url: "https://huyenchip.com/2022/01/02/real-time-machine-learning-challenges-and-solutions.html", type: "article" },
     { title: "neptune.ai MLOps Guide", url: "https://neptune.ai/blog/mlops", type: "article" },
-    { title: "Weights & Biases — A Guide to MLOps", url: "https://wandb.ai/site/solutions/mlops", type: "course" }
+    { title: "Weights & Biases — A Guide to MLOps", url: "https://wandb.ai/site/solutions/mlops", type: "course" },
+    { title: "MLflow Model Registry — Workflow Guide", url: "https://mlflow.org/docs/latest/model-registry.html", type: "official" },
+    { title: "DVC Documentation — Get Started", url: "https://dvc.org/doc/start", type: "official" },
+    { title: "Continuous Delivery for Machine Learning (CD4ML)", url: "https://martinfowler.com/articles/cd4ml.html", type: "article" },
+    { title: "Great Expectations Documentation", url: "https://docs.greatexpectations.io/docs/", type: "official" }
   ],
 
   quiz: [

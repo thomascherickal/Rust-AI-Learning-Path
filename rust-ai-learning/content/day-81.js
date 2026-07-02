@@ -169,11 +169,15 @@ print(f"Output shape: {output.shape}")   # (2, 10, 64)</code></pre>
 
   resources: [
     { title: "Chip Huyen's ML Interview Book (free PDF)", url: "https://huyenchip.com/ml-interviews-book/", type: "book" },
-    { title: "Designing ML Systems — Chip Huyen", url: "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/", type: "book" },
-    { title: "ML Systems Design Interview Handbook", url: "https://www.educative.io/courses/machine-learning-system-design", type: "article" },
     { title: "LeetCode ML Interview Questions", url: "https://leetcode.com/tag/array/", type: "tool" },
-    { title: "Grokking ML Design Interviews", url: "https://www.educative.io/courses/grokking-the-machine-learning-interview", type: "article" },
-    { title: "ML Interview Resources — Eugene Yan", url: "https://eugeneyan.com/writing/ml-interviews/", type: "article" }
+    { title: "ML Interview Resources — Eugene Yan", url: "https://eugeneyan.com/writing/ml-interviews/", type: "article" },
+    { title: "Chip Huyen — Designing Machine Learning Systems (free chapter excerpts)", url: "https://huyenchip.com/machine-learning-systems-design/toc.html", type: "article" },
+    { title: "Attention Is All You Need — Original Transformer Paper", url: "https://arxiv.org/abs/1706.03762", type: "article" },
+    { title: "STAR Method — Interview Answer Framework (Indeed Guide)", url: "https://www.indeed.com/career-advice/interviewing/how-to-use-the-star-interview-response-technique", type: "article" },
+    { title: "Google — Rules of Machine Learning (Best Practices)", url: "https://developers.google.com/machine-learning/guides/rules-of-ml", type: "official" },
+    { title: "MLOps Community — Free Resources & Talks", url: "https://mlops.community/", type: "article" },
+    { title: "BM25 Algorithm Explained — Wikipedia", url: "https://en.wikipedia.org/wiki/Okapi_BM25", type: "article" },
+    { title: "NeetCode — System Design Playlist", url: "https://www.youtube.com/@NeetCode", type: "video" }
   ],
 
   quiz: [

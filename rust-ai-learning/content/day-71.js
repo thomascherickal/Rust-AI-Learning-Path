@@ -249,7 +249,11 @@ print(select_slm(Requirements(
     { title: "Speculative Decoding Paper (Leviathan et al.)", url: "https://arxiv.org/abs/2211.17192", type: "article" },
     { title: "Flash Attention 2 Paper", url: "https://arxiv.org/abs/2307.08691", type: "article" },
     { title: "Knowledge Distillation Survey", url: "https://arxiv.org/abs/2006.05525", type: "article" },
-    { title: "Open LLM Leaderboard — HuggingFace", url: "https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard", type: "tool" }
+    { title: "Open LLM Leaderboard — HuggingFace", url: "https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard", type: "tool" },
+    { title: "Qwen3 Technical Report", url: "https://arxiv.org/abs/2505.09388", type: "article" },
+    { title: "SmolLM2 — HuggingFace Blog", url: "https://huggingface.co/blog/smollm", type: "article" },
+    { title: "Grouped-Query Attention Paper", url: "https://arxiv.org/abs/2305.13245", type: "article" },
+    { title: "Model Merging (TIES/SLERP) — mergekit", url: "https://github.com/arcee-ai/mergekit", type: "tool" }
   ],
 
   quiz: [

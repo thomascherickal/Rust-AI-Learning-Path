@@ -107,12 +107,16 @@ async fn main() -> Result&lt;()&gt; {
 `,
 
   resources: [
+    { title: "reqwest Documentation", url: "https://docs.rs/reqwest/latest/reqwest/", type: "official" },
+    { title: "Tokio Documentation", url: "https://docs.rs/tokio/latest/tokio/", type: "official" },
+    { title: "scraper Crate Documentation", url: "https://docs.rs/scraper/latest/scraper/", type: "official" },
+    { title: "Tokio Official Site", url: "https://tokio.rs/", type: "official" },
+    { title: "Tokio Tutorial", url: "https://tokio.rs/tokio/tutorial", type: "official" },
+    { title: "tokio::sync::Semaphore Documentation", url: "https://docs.rs/tokio/latest/tokio/sync/struct.Semaphore.html", type: "official" },
     { title: "The Rust Book", url: "https://doc.rust-lang.org/book/", type: "official" },
     { title: "Rust by Example", url: "https://doc.rust-lang.org/rust-by-example/", type: "official" },
-    { title: "docs.rs — Rust Crate Documentation", url: "https://docs.rs/", type: "official" },
-    { title: "Rustlings Exercises", url: "https://github.com/rust-lang/rustlings", type: "tool" },
-    { title: "Jon Gjengset YouTube Channel", url: "https://www.youtube.com/@jonhoo", type: "video" },
-    { title: "This Week in Rust", url: "https://this-week-in-rust.org/", type: "article" }
+    { title: "reqwest GitHub Repository", url: "https://github.com/seanmonstar/reqwest", type: "tool" },
+    { title: "scraper GitHub Repository", url: "https://github.com/causal-agent/scraper", type: "tool" }
   ],
 
   exercises: [

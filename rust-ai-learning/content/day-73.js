@@ -216,7 +216,11 @@ services:
     { title: "A/B Testing for ML Models — Chip Huyen", url: "https://huyenchip.com/2022/01/02/real-time-machine-learning-challenges-and-solutions.html", type: "article" },
     { title: "nginx Weighted Load Balancing", url: "https://docs.nginx.com/nginx/admin-guide/load-balancer/http-load-balancer/", type: "official" },
     { title: "AutoAWQ GitHub", url: "https://github.com/casper-hansen/AutoAWQ", type: "tool" },
-    { title: "Canary Deployments for ML — Google SRE Book", url: "https://sre.google/sre-book/release-engineering/", type: "book" }
+    { title: "Canary Deployments for ML — Google SRE Book", url: "https://sre.google/sre-book/release-engineering/", type: "book" },
+    { title: "vLLM — PagedAttention Paper", url: "https://arxiv.org/abs/2309.06180", type: "article" },
+    { title: "HuggingFace Text Generation Inference (TGI) Docs", url: "https://huggingface.co/docs/text-generation-inference/index", type: "official" },
+    { title: "Speculative Decoding Paper (Leviathan et al.)", url: "https://arxiv.org/abs/2211.17192", type: "article" },
+    { title: "ONNX Runtime — Edge Deployment Docs", url: "https://onnxruntime.ai/docs/tutorials/mobile/", type: "official" }
   ],
 
   quiz: [

@@ -134,7 +134,11 @@ curl http://localhost:8000/v1/chat/completions   -H "Content-Type: application/j
     { title: "FlashAttention-2 Paper", url: "https://arxiv.org/abs/2307.08691", type: "paper" },
     { title: "Chinchilla Scaling Laws Paper", url: "https://arxiv.org/abs/2203.15556", type: "paper" },
     { title: "Burn: Rust Deep Learning Framework", url: "https://burn.dev/", type: "github" },
-    { title: "ML Engineering at HuggingFace Blog", url: "https://huggingface.co/blog", type: "article" }
+    { title: "ML Engineering at HuggingFace Blog", url: "https://huggingface.co/blog", type: "article" },
+    { title: "Chip Huyen — Designing Machine Learning Systems (blog excerpts)", url: "https://huyenchip.com/mlops/", type: "article" },
+    { title: "Papers with Code — Latest ML Research Trends", url: "https://paperswithcode.com/", type: "article" },
+    { title: "Google AI Blog / Research", url: "https://research.google/blog/", type: "article" },
+    { title: "Eugene Yan — Applied ML Writing", url: "https://eugeneyan.com/writing/", type: "article" }
   ],
 
   exercises: [

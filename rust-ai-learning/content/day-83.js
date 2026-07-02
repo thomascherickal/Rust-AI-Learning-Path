@@ -187,7 +187,11 @@ Thomas</code></pre>
     { title: "Buffer — Social Media Scheduling", url: "https://buffer.com/", type: "tool" },
     { title: "Carbon — Beautiful Code Screenshots", url: "https://carbon.now.sh/", type: "tool" },
     { title: "LinkedIn Creator Mode Guide", url: "https://www.linkedin.com/help/linkedin/answer/a726523/linkedin-creator-mode", type: "official" },
-    { title: "Technical Content Writing for Developers", url: "https://developers.google.com/tech-writing", type: "article" }
+    { title: "Technical Content Writing for Developers", url: "https://developers.google.com/tech-writing", type: "article" },
+    { title: "LinkedIn Algorithm Guide — Social Media Examiner", url: "https://www.socialmediaexaminer.com/linkedin-algorithm-how-it-works/", type: "article" },
+    { title: "How to Write a Cold Outreach Message — HubSpot Blog", url: "https://blog.hubspot.com/sales/cold-email-templates", type: "article" },
+    { title: "GitHub — Personal Branding for Developers", url: "https://github.blog/developer-skills/career-growth/", type: "article" },
+    { title: "freeCodeCamp — Personal Branding Guide", url: "https://www.freecodecamp.org/news/personal-branding-for-developers/", type: "article" }
   ],
 
   quiz: [

@@ -187,7 +187,11 @@ User Query
     { title: "Gradio Documentation", url: "https://www.gradio.app/docs/", type: "official" },
     { title: "Pydantic Settings — Configuration Management", url: "https://docs.pydantic.dev/latest/concepts/pydantic_settings/", type: "official" },
     { title: "pytest Documentation", url: "https://docs.pytest.org/en/stable/", type: "official" },
-    { title: "pre-commit — Git Hooks for Code Quality", url: "https://pre-commit.com/", type: "tool" }
+    { title: "pre-commit — Git Hooks for Code Quality", url: "https://pre-commit.com/", type: "tool" },
+    { title: "Docker Compose Documentation", url: "https://docs.docker.com/compose/", type: "official" },
+    { title: "GitHub Actions Documentation", url: "https://docs.github.com/en/actions", type: "official" },
+    { title: "FastAPI Documentation", url: "https://fastapi.tiangolo.com/", type: "official" },
+    { title: "Awesome README — Curated Examples", url: "https://github.com/matiassingers/awesome-readme", type: "github" }
   ],
 
   quiz: [

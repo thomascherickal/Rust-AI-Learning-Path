@@ -162,7 +162,11 @@ if __name__ == "__main__":
     { title: "Uvicorn ASGI Server", url: "https://www.uvicorn.org/", type: "official" },
     { title: "Postman API Documentation", url: "https://learning.postman.com/docs/getting-started/overview/", type: "tool" },
     { title: "FastAPI \u2014 SQL Databases Tutorial", url: "https://fastapi.tiangolo.com/tutorial/sql-databases/", type: "official" },
-    { title: "Python OAuth2 with JWT", url: "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/", type: "official" }
+    { title: "Python OAuth2 with JWT", url: "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/", type: "official" },
+    { title: "FastAPI \u2014 Dependencies Tutorial", url: "https://fastapi.tiangolo.com/tutorial/dependencies/", type: "official" },
+    { title: "FastAPI \u2014 Background Tasks", url: "https://fastapi.tiangolo.com/tutorial/background-tasks/", type: "official" },
+    { title: "FastAPI \u2014 CORS (Cross-Origin Resource Sharing)", url: "https://fastapi.tiangolo.com/tutorial/cors/", type: "official" },
+    { title: "Postman Learning Center \u2014 Writing Test Scripts", url: "https://learning.postman.com/docs/writing-scripts/test-scripts/", type: "tool" }
   ],
 
   exercises: [

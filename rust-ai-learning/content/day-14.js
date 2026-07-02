@@ -165,7 +165,7 @@ async def orchestrate(model_id: str):
     # Enrich with Python-side logic
     return {"model": data, "service": "python-orchestrator", "enriched": True}</code></pre>
 
-<div class="info-box important">⚠️ <strong>Multi-Stage Build Size:</strong> A naive Rust Docker image with the full build toolchain is ~2GB. Multi-stage builds produce a ~10MB runtime image with just the compiled binary. Always use multi-stage builds for production Rust containers.</div>`,,
+<div class="info-box important">⚠️ <strong>Multi-Stage Build Size:</strong> A naive Rust Docker image with the full build toolchain is ~2GB. Multi-stage builds produce a ~10MB runtime image with just the compiled binary. Always use multi-stage builds for production Rust containers.</div>`,
 
   project: {
     icon: "\ud83d\udc33",
@@ -191,7 +191,7 @@ async def orchestrate(model_id: str):
         "Measure image sizes and startup time",
         "Add inter-service HTTP call in FastAPI orchestrator using httpx",
         "Document the architecture in README.md with a diagram"]
-  }
+  },
 
   resources: [
     { title: "Docker Multi-Stage Build Docs", url: "https://docs.docker.com/build/building/multi-stage/", type: "official" },
@@ -199,7 +199,11 @@ async def orchestrate(model_id: str):
     { title: "Nginx Reverse Proxy Guide", url: "https://nginx.org/en/docs/beginners_guide.html", type: "official" },
     { title: "httpx Async HTTP Client", url: "https://www.python-httpx.org/", type: "official" },
     { title: "Docker Health Checks", url: "https://docs.docker.com/engine/reference/builder/#healthcheck", type: "official" },
-    { title: "cargo-chef \u2014 Docker Layer Caching for Rust", url: "https://github.com/LukeMathWalker/cargo-chef", type: "tool" }
+    { title: "cargo-chef \u2014 Docker Layer Caching for Rust", url: "https://github.com/LukeMathWalker/cargo-chef", type: "tool" },
+    { title: "FastAPI Official Documentation", url: "https://fastapi.tiangolo.com/", type: "official" },
+    { title: "Docker Networking Overview", url: "https://docs.docker.com/network/", type: "official" },
+    { title: "Awesome Compose \u2014 Sample Docker Compose Apps", url: "https://github.com/docker/awesome-compose", type: "tool" },
+    { title: "Docker Official Rust Image", url: "https://hub.docker.com/_/rust", type: "official" }
   ],
 
   exercises: [

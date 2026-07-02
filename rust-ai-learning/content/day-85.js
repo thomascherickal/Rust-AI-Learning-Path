@@ -161,7 +161,11 @@ WEEK 4 — Acceleration
     { title: "Levels.fyi — Compensation Benchmarking", url: "https://www.levels.fyi/", type: "tool" },
     { title: "Pramp — Free Mock Technical Interviews", url: "https://www.pramp.com/", type: "tool" },
     { title: "Interviewing.io — Anonymous Mock Interviews", url: "https://interviewing.io/", type: "tool" },
-    { title: "The ML Engineer's Handbook — Eugene Yan", url: "https://eugeneyan.com/writing/", type: "article" }
+    { title: "The ML Engineer's Handbook — Eugene Yan", url: "https://eugeneyan.com/writing/", type: "article" },
+    { title: "NeetCode — Mock Interview Practice", url: "https://neetcode.io/practice", type: "tool" },
+    { title: "STAR Method — Behavioral Interview Guide", url: "https://www.indeed.com/career-advice/interviewing/how-to-use-the-star-interview-response-technique", type: "article" },
+    { title: "Chip Huyen — ML Interviews Book, System Design Chapter", url: "https://huyenchip.com/ml-interviews-book/contents/8.1-overview.html", type: "book" },
+    { title: "Glassdoor — Interview Question Database", url: "https://www.glassdoor.com/Interview/index.htm", type: "tool" }
   ],
 
   quiz: [

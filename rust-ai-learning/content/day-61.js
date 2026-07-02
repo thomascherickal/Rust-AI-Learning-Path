@@ -66,9 +66,9 @@ def estimate_cost_openai(prompt: str, max_output_tokens: int = 500) -> dict:
     return {
         "input_tokens":    input_tokens,
         "max_output_tokens": max_output_tokens,
-        "estimated_input_cost":  f"${input_cost:.6f}",
-        "estimated_output_cost": f"${output_cost:.6f}",
-        "estimated_total":       f"${input_cost + output_cost:.6f}",
+        "estimated_input_cost":  f"\${input_cost:.6f}",
+        "estimated_output_cost": f"\${output_cost:.6f}",
+        "estimated_total":       f"\${input_cost + output_cost:.6f}",
     }
 
 # Pricing map across providers (per 1M tokens, as of mid-2025)
@@ -176,7 +176,7 @@ response = client.complete(
     system="You are a Rust expert. Give concise, accurate answers.",
     user="What is the difference between Box<T> and Rc<T> in Rust?",
 )
-print(f"[{response.provider}/{response.model}] Cost: ${response.cost_usd:.6f}")
+print(f"[{response.provider}/{response.model}] Cost: \${response.cost_usd:.6f}")
 print(response.content)</code></pre>
 
 <h3>4. Context Window Management</h3>
@@ -265,7 +265,11 @@ def priority_trim(messages: list[dict], max_tokens: int, model: str = "gpt-4o") 
     { title: "Google Gemini API Documentation", url: "https://ai.google.dev/gemini-api/docs", type: "official" },
     { title: "tiktoken — OpenAI Token Counter", url: "https://github.com/openai/tiktoken", type: "tool" },
     { title: "LiteLLM — Universal LLM API", url: "https://docs.litellm.ai/", type: "official" },
-    { title: "Chip Huyen — AI Engineering Book (2024)", url: "https://www.oreilly.com/library/view/ai-engineering/9781098166298/", type: "book" }
+    { title: "Chip Huyen — LLM Engineering (free blog post)", url: "https://huyenchip.com/2023/10/10/llm-engineering.html", type: "article" },
+    { title: "OpenAI Cookbook — Practical API Examples", url: "https://github.com/openai/openai-cookbook", type: "tool" },
+    { title: "Anthropic Cookbook — Claude API Examples", url: "https://github.com/anthropics/anthropic-cookbook", type: "tool" },
+    { title: "The Illustrated Transformer", url: "https://jalammar.github.io/illustrated-transformer/", type: "article" },
+    { title: "Attention Is All You Need (Vaswani et al. 2017)", url: "https://arxiv.org/abs/1706.03762", type: "article" }
   ],
 
   quiz: [

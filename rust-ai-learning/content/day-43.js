@@ -265,13 +265,16 @@ for i in range(60):
   ],
 
   resources: [
-    { title: "Designing Data-Intensive Applications (Kleppmann)", url: "https://dataintensive.net/", type: "book" },
-    { title: "System Design Interview Vol 1 & 2 (Alex Xu)", url: "https://www.amazon.com/System-Design-Interview-insiders-Second/dp/B08CMF2CQF", type: "book" },
     { title: "High Scalability Blog", url: "http://highscalability.com/", type: "article" },
     { title: "Martin Fowler — Patterns of Enterprise Application Architecture", url: "https://martinfowler.com/eaaCatalog/", type: "article" },
     { title: "AWS Architecture Blog", url: "https://aws.amazon.com/blogs/architecture/", type: "article" },
     { title: "Kafka Documentation — Exactly Once Semantics", url: "https://kafka.apache.org/documentation/#semantics", type: "official" },
-    { title: "Redis Documentation — Eviction Policies", url: "https://redis.io/docs/reference/eviction/", type: "official" }
+    { title: "Redis Documentation — Eviction Policies", url: "https://redis.io/docs/reference/eviction/", type: "official" },
+    { title: "Google SRE Book — Free Online", url: "https://sre.google/sre-book/table-of-contents/", type: "book" },
+    { title: "Martin Kleppmann — Talks & Papers (free)", url: "https://martin.kleppmann.com/", type: "article" },
+    { title: "Jeff Dean & Sanjay Ghemawat — Numbers Every Programmer Should Know", url: "https://colin-scott.github.io/personal_website/research/interactive_latency.html", type: "article" },
+    { title: "CAP Theorem — Julian Browne Explanation", url: "https://www.julianbrowne.com/article/brewers-cap-theorem", type: "article" },
+    { title: "Consistent Hashing — Toptal Engineering Blog", url: "https://www.toptal.com/big-data/consistent-hashing", type: "article" }
   ],
 
   quiz: [

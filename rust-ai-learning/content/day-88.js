@@ -215,16 +215,16 @@ const PROJECTS = [
 
 const grid = document.getElementById('projects-grid');
 PROJECTS.forEach(p => {
-  const badges = p.tech.map(t => `<span class="badge">${t}</span>`).join('');
-  const links  = `<a href="${p.github}" class="project-link" target="_blank">GitHub →</a>
-    ${p.demo ? `<a href="${p.demo}" class="project-link" target="_blank">Live Demo →</a>` : ''}`;
-  grid.innerHTML += `
+  const badges = p.tech.map(t => \`<span class="badge">\${t}</span>\`).join('');
+  const links  = \`<a href="\${p.github}" class="project-link" target="_blank">GitHub →</a>
+    \${p.demo ? \`<a href="\${p.demo}" class="project-link" target="_blank">Live Demo →</a>\` : ''}\`;
+  grid.innerHTML += \`
     <div class="project-card">
-      <div class="project-title">${p.title}</div>
-      <div class="project-desc">${p.desc}</div>
-      <div class="tech-badges">${badges}</div>
-      <div class="project-links">${links}</div>
-    </div>`;
+      <div class="project-title">\${p.title}</div>
+      <div class="project-desc">\${p.desc}</div>
+      <div class="tech-badges">\${badges}</div>
+      <div class="project-links">\${links}</div>
+    </div>\`;
 });
 </script>
 </body>
@@ -249,7 +249,11 @@ PROJECTS.forEach(p => {
     { title: "Lighthouse — Web Performance Auditing", url: "https://developer.chrome.com/docs/lighthouse/overview/", type: "official" },
     { title: "Loom — Free Screen and Video Recording", url: "https://www.loom.com/", type: "tool" },
     { title: "Vercel — Alternative Deployment Platform", url: "https://vercel.com/", type: "tool" },
-    { title: "Namecheap — Affordable Domain Registration", url: "https://www.namecheap.com/", type: "tool" }
+    { title: "Namecheap — Affordable Domain Registration", url: "https://www.namecheap.com/", type: "tool" },
+    { title: "MDN Web Docs — Responsive Design", url: "https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Responsive_Design", type: "official" },
+    { title: "web.dev — Core Web Vitals", url: "https://web.dev/articles/vitals", type: "official" },
+    { title: "GitHub Pages — Custom Domain Setup", url: "https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site", type: "official" },
+    { title: "RSS 2.0 Specification", url: "https://www.rssboard.org/rss-specification", type: "official" }
   ],
 
   quiz: [

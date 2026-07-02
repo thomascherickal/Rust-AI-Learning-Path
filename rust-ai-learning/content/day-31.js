@@ -185,7 +185,7 @@ dataset = Dataset.from_dict(eval_data)
 results = evaluate(dataset, metrics=[faithfulness, answer_relevancy, context_precision])
 print(results.to_pandas())</code></pre>
 
-<div class="info-box important">⚠️ <strong>Chunk Size Matters:</strong> Too-large chunks (>1000 chars) include irrelevant context, reducing precision. Too-small chunks (&lt;100 chars) miss complete thoughts, reducing faithfulness. 400-600 chars with 10% overlap is a good starting point for most documents.</div>`,,
+<div class="info-box important">⚠️ <strong>Chunk Size Matters:</strong> Too-large chunks (>1000 chars) include irrelevant context, reducing precision. Too-small chunks (&lt;100 chars) miss complete thoughts, reducing faithfulness. 400-600 chars with 10% overlap is a good starting point for most documents.</div>`,
 
   project: {
     icon: "\ud83d\udcda",
@@ -208,7 +208,7 @@ print(results.to_pandas())</code></pre>
         "Test: ask 5 questions and inspect retrieved source citations",
         "Build RAGAS evaluation dataset and run evaluate()",
         "Compare chunking strategies: 256/512/1024 with RAGAS metrics"]
-  }
+  },
 
   resources: [
     { title: "LangChain RAG Tutorial", url: "https://python.langchain.com/docs/tutorials/rag/", type: "official" },
@@ -216,7 +216,11 @@ print(results.to_pandas())</code></pre>
     { title: "RAGAS Evaluation Framework", url: "https://docs.ragas.io/", type: "official" },
     { title: "sentence-transformers Documentation", url: "https://www.sbert.net/", type: "official" },
     { title: "LangChain Document Loaders", url: "https://python.langchain.com/docs/integrations/document_loaders/", type: "official" },
-    { title: "RecursiveCharacterTextSplitter Docs", url: "https://python.langchain.com/api_reference/text_splitters/character/langchain_text_splitters.character.RecursiveCharacterTextSplitter.html", type: "official" }
+    { title: "RecursiveCharacterTextSplitter Docs", url: "https://python.langchain.com/api_reference/text_splitters/character/langchain_text_splitters.character.RecursiveCharacterTextSplitter.html", type: "official" },
+    { title: "LangChain ChromaDB Integration", url: "https://python.langchain.com/docs/integrations/vectorstores/chroma/", type: "official" },
+    { title: "Retrieval-Augmented Generation Paper (Lewis et al. 2020)", url: "https://arxiv.org/abs/2005.11401", type: "paper" },
+    { title: "HuggingFace Sentence Transformers Models", url: "https://huggingface.co/sentence-transformers", type: "official" },
+    { title: "LangChain Retrieval Concepts", url: "https://python.langchain.com/docs/concepts/retrieval/", type: "official" }
   ],
 
   exercises: [

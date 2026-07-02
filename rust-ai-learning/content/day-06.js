@@ -182,9 +182,14 @@ async fn complex_operation() -> Result&lt;()&gt; {
   resources: [
     { title: "thiserror Documentation", url: "https://docs.rs/thiserror/latest/thiserror/", type: "official" },
     { title: "anyhow Documentation", url: "https://docs.rs/anyhow/latest/anyhow/", type: "official" },
-    { title: "Rust Error Handling Survey 2024", url: "https://blog.rust-lang.org/2024/05/05/returning-error-results-from-main.html", type: "article" },
+    { title: "thiserror GitHub Repository", url: "https://github.com/dtolnay/thiserror", type: "tool" },
+    { title: "anyhow GitHub Repository", url: "https://github.com/dtolnay/anyhow", type: "tool" },
+    { title: "Rust Blog — Returning Error Results from main", url: "https://blog.rust-lang.org/2024/05/05/returning-error-results-from-main.html", type: "article" },
     { title: "Nick Cameron — Error Handling in Rust", url: "https://nrc.github.io/error-docs/intro.html", type: "article" },
     { title: "The Rust Book — Error Handling Chapter", url: "https://doc.rust-lang.org/book/ch09-00-error-handling.html", type: "official" },
+    { title: "Rust by Example — Error Handling", url: "https://doc.rust-lang.org/rust-by-example/error.html", type: "official" },
+    { title: "std::error::Error Trait Documentation", url: "https://doc.rust-lang.org/std/error/trait.Error.html", type: "official" },
+    { title: "Jon Gjengset YouTube Channel", url: "https://www.youtube.com/@jonhoo", type: "video" },
   ],
 
   aiCode: `

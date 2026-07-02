@@ -172,7 +172,11 @@ OPINION/ANALYSIS (engagement, shareability):
     { title: "Google's Technical Writing Course (Free)", url: "https://developers.google.com/tech-writing", type: "official" },
     { title: "Semrush Free Tier — Keyword Research", url: "https://www.semrush.com/", type: "tool" },
     { title: "Carbon — Code Screenshots for Blog Posts", url: "https://carbon.now.sh/", type: "tool" },
-    { title: "Chip Huyen's Blog — ML Engineering Reference", url: "https://huyenchip.com/", type: "article" }
+    { title: "Chip Huyen's Blog — ML Engineering Reference", url: "https://huyenchip.com/", type: "article" },
+    { title: "freeCodeCamp — Technical Writing Guide", url: "https://www.freecodecamp.org/news/technical-writing-for-developers/", type: "article" },
+    { title: "Eugene Yan — Writing Advice for Engineers", url: "https://eugeneyan.com/writing/writing-advice/", type: "article" },
+    { title: "Google Search Central — SEO Starter Guide", url: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide", type: "official" },
+    { title: "Medium — Partner Program & Cross-Posting Guide", url: "https://help.medium.com/hc/en-us/articles/360033430254", type: "article" }
   ],
 
   quiz: [

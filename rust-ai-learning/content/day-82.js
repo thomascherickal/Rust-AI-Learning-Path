@@ -196,7 +196,11 @@ if __name__ == "__main__":
     { title: "Hugging Face Spaces Documentation", url: "https://huggingface.co/docs/hub/spaces", type: "official" },
     { title: "shields.io — Badge Generator", url: "https://shields.io/", type: "tool" },
     { title: "Gradio Documentation", url: "https://www.gradio.app/docs", type: "official" },
-    { title: "Portfolio Sites for Developers — Dev.to", url: "https://dev.to/theme_selection/portfolio-sites-for-developers-3p8j", type: "article" }
+    { title: "Portfolio Sites for Developers — Dev.to", url: "https://dev.to/theme_selection/portfolio-sites-for-developers-3p8j", type: "article" },
+    { title: "GitHub Pages Documentation", url: "https://docs.github.com/en/pages", type: "official" },
+    { title: "Make a README — Best Practices Guide", url: "https://www.makeareadme.com/", type: "article" },
+    { title: "HuggingFace — Model Card Guide", url: "https://huggingface.co/docs/hub/model-card-annotated", type: "official" },
+    { title: "freeCodeCamp — How to Write a Good README", url: "https://www.freecodecamp.org/news/how-to-write-a-good-readme-file/", type: "article" }
   ],
 
   quiz: [

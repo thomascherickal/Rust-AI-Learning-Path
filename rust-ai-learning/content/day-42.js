@@ -52,7 +52,7 @@ impl Graph {
         self.adj.entry(from).or_default().push((to, weight));
     }
 
-    /// Returns dist[node] = shortest distance from `src`, or u64::MAX if unreachable
+    /// Returns dist[node] = shortest distance from \`src\`, or u64::MAX if unreachable
     pub fn dijkstra(&self, src: NodeId) -> Vec&lt;Weight&gt; {
         let mut dist = vec![u64::MAX; self.num_nodes];
         dist[src] = 0;
@@ -345,7 +345,11 @@ criterion_main!(benches);</code></pre>
     { title: "NetworkX — Python Graph Library", url: "https://networkx.org/documentation/stable/", type: "official" },
     { title: "Criterion.rs Benchmarking Guide", url: "https://bheisler.github.io/criterion.rs/book/", type: "official" },
     { title: "Algorithms, 4th Edition (Sedgewick & Wayne)", url: "https://algs4.cs.princeton.edu/home/", type: "book" },
-    { title: "CP-Algorithms: Dijkstra's Algorithm", url: "https://cp-algorithms.com/graph/dijkstra.html", type: "article" }
+    { title: "CP-Algorithms: Dijkstra's Algorithm", url: "https://cp-algorithms.com/graph/dijkstra.html", type: "article" },
+    { title: "Rust HashMap Documentation", url: "https://doc.rust-lang.org/std/collections/struct.HashMap.html", type: "official" },
+    { title: "CP-Algorithms: Union-Find (DSU)", url: "https://cp-algorithms.com/data_structures/disjoint_set_union.html", type: "article" },
+    { title: "CP-Algorithms: Topological Sort", url: "https://cp-algorithms.com/graph/topological-sort.html", type: "article" },
+    { title: "The Rust Performance Book", url: "https://nnethercote.github.io/perf-book/", type: "article" }
   ],
 
   quiz: [

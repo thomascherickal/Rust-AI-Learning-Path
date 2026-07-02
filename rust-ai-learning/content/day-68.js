@@ -300,7 +300,11 @@ Similar past tasks: {similar_episodes}"""</code></pre>`,
     { title: "LangGraph — Stateful Multi-Actor Applications", url: "https://langchain-ai.github.io/langgraph/", type: "official" },
     { title: "CrewAI — Role-Playing Multi-Agent Framework", url: "https://docs.crewai.com/", type: "official" },
     { title: "Cognitive Architectures for Language Agents (CoALA)", url: "https://arxiv.org/abs/2309.02427", type: "article" },
-    { title: "Plan-and-Solve Prompting (Wang et al.)", url: "https://arxiv.org/abs/2305.04091", type: "article" }
+    { title: "Plan-and-Solve Prompting (Wang et al.)", url: "https://arxiv.org/abs/2305.04091", type: "article" },
+    { title: "Reflexion: Language Agents with Verbal Reinforcement Learning", url: "https://arxiv.org/abs/2303.11366", type: "article" },
+    { title: "Tree of Thoughts: Deliberate Problem Solving with LLMs", url: "https://arxiv.org/abs/2305.10601", type: "article" },
+    { title: "LlamaIndex Agents Documentation", url: "https://docs.llamaindex.ai/en/stable/module_guides/deploying/agents/", type: "official" },
+    { title: "OpenAI Cookbook — Multi-Agent Orchestration", url: "https://cookbook.openai.com/examples/orchestrating_agents", type: "official" }
   ],
 
   quiz: [

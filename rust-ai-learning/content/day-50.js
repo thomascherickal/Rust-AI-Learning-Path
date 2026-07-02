@@ -241,7 +241,7 @@ def sla_miss_callback(dag, task_list, blocking_task_list, slas, blocking_tis):
     import requests, os
     missed_tasks = [str(sla) for sla in slas]
     message = (
-        f":warning: *SLA MISSED* for DAG `{dag.dag_id}`\n"
+        f":warning: *SLA MISSED* for DAG \`{dag.dag_id}\`\n"
         f"Tasks that missed their SLA: {missed_tasks}\n"
         f"These tasks are blocking: {[str(ti) for ti in blocking_tis]}"
     )
@@ -329,7 +329,10 @@ with DAG(
     { title: "Great Expectations — Getting Started Tutorial", url: "https://docs.greatexpectations.io/docs/tutorials/getting_started/tutorial_overview", type: "official" },
     { title: "DataHub Documentation — Quickstart Guide", url: "https://datahubproject.io/docs/quickstart", type: "official" },
     { title: "NYC TLC Trip Record Data", url: "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page", type: "tool" },
-    { title: "dbt Best Practices Guide", url: "https://docs.getdbt.com/guides/best-practices", type: "official" }
+    { title: "dbt Best Practices Guide", url: "https://docs.getdbt.com/guides/best-practices", type: "official" },
+    { title: "DataOps Manifesto", url: "https://dataopsmanifesto.org/en/latest/", type: "article" },
+    { title: "Astronomer — Apache Airflow Guides", url: "https://www.astronomer.io/guides/", type: "article" },
+    { title: "Great Expectations Documentation", url: "https://docs.greatexpectations.io/docs/", type: "official" }
   ],
 
   quiz: [

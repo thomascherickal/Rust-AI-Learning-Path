@@ -332,6 +332,19 @@ impl Processor for WordCount {
     }
   ],
 
+  resources: [
+    { title: "The Rust Book — Generic Data Types", url: "https://doc.rust-lang.org/book/ch10-00-generic-types-traits-and-lifetimes.html", type: "official" },
+    { title: "The Rust Book — Traits: Defining Shared Behavior", url: "https://doc.rust-lang.org/book/ch10-02-traits.html", type: "official" },
+    { title: "Rust by Example — Generics", url: "https://doc.rust-lang.org/rust-by-example/generics.html", type: "official" },
+    { title: "Rust by Example — Traits", url: "https://doc.rust-lang.org/rust-by-example/trait.html", type: "official" },
+    { title: "Rust by Example — where Clauses", url: "https://doc.rust-lang.org/rust-by-example/generics/where.html", type: "official" },
+    { title: "Rust by Example — Returning Trait Objects with dyn", url: "https://doc.rust-lang.org/rust-by-example/trait/dyn.html", type: "official" },
+    { title: "The Rust Reference — Trait Objects", url: "https://doc.rust-lang.org/reference/types/trait-object.html", type: "official" },
+    { title: "The Rust Reference — Generic Parameters", url: "https://doc.rust-lang.org/reference/items/generics.html", type: "official" },
+    { title: "std::fmt::Display Documentation", url: "https://doc.rust-lang.org/std/fmt/trait.Display.html", type: "official" },
+    { title: "std::boxed::Box Documentation", url: "https://doc.rust-lang.org/std/boxed/struct.Box.html", type: "official" }
+  ],
+
   quiz: [
     {
       question: "What is 'monomorphization' in the context of Rust generics?",

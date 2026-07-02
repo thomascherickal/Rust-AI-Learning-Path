@@ -190,7 +190,11 @@ def hybrid_retrieve_and_rerank(query: str, bm25_corpus: list[str],
     { title: "RAGAS Documentation", url: "https://docs.ragas.io/en/stable/", type: "official" },
     { title: "Cross-Encoders for Reranking — SBERT", url: "https://www.sbert.net/examples/applications/cross-encoder/README.html", type: "official" },
     { title: "Streamlit Documentation", url: "https://docs.streamlit.io/", type: "official" },
-    { title: "BM25 Algorithm Explained", url: "https://en.wikipedia.org/wiki/Okapi_BM25", type: "article" }
+    { title: "BM25 Algorithm Explained", url: "https://en.wikipedia.org/wiki/Okapi_BM25", type: "article" },
+    { title: "LlamaIndex — Retrieval Documentation", url: "https://docs.llamaindex.ai/en/stable/module_guides/querying/retriever/", type: "official" },
+    { title: "ChromaDB Documentation", url: "https://docs.trychroma.com/", type: "official" },
+    { title: "LangChain — Q&A over Documents", url: "https://python.langchain.com/docs/tutorials/rag/", type: "official" },
+    { title: "sentence-transformers Documentation", url: "https://sbert.net/", type: "official" }
   ],
 
   quiz: [

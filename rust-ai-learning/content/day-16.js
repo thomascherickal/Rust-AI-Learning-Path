@@ -114,7 +114,12 @@ model.load_state_dict(ckpt["model"])</code></pre>
     { title: "PyTorch Autograd Tutorial", url: "https://pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html", type: "official" },
     { title: "PyTorch nn.Module Docs", url: "https://pytorch.org/docs/stable/generated/torch.nn.Module.html", type: "official" },
     { title: "AdamW Paper (Loshchilov & Hutter)", url: "https://arxiv.org/abs/1711.05101", type: "paper" },
-    { title: "PyTorch Performance Tuning Guide", url: "https://pytorch.org/tutorials/recipes/recipes/tuning_guide.html", type: "official" }
+    { title: "PyTorch Performance Tuning Guide", url: "https://pytorch.org/tutorials/recipes/recipes/tuning_guide.html", type: "official" },
+    { title: "PyTorch Deep Learning: A 60 Minute Blitz", url: "https://pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html", type: "official" },
+    { title: "PyTorch nn.Sequential Docs", url: "https://pytorch.org/docs/stable/generated/torch.nn.Sequential.html", type: "official" },
+    { title: "PyTorch torch.optim Docs", url: "https://pytorch.org/docs/stable/optim.html", type: "official" },
+    { title: "PyTorch Saving & Loading Models Tutorial", url: "https://pytorch.org/tutorials/beginner/saving_loading_models.html", type: "official" },
+    { title: "PyTorch clip_grad_norm_ Docs", url: "https://pytorch.org/docs/stable/generated/torch.nn.utils.clip_grad_norm_.html", type: "official" }
   ],
 
   exercises: [

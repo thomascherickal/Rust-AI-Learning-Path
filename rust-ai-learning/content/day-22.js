@@ -121,7 +121,12 @@ print(f"Best run: {runs[0].info.run_id}, val_acc={runs[0].data.metrics['val/acc'
     { title: "MLflow Documentation", url: "https://mlflow.org/docs/latest/index.html", type: "official" },
     { title: "TorchMetrics Documentation", url: "https://torchmetrics.readthedocs.io/", type: "official" },
     { title: "Lightning Trainer API Reference", url: "https://lightning.ai/docs/pytorch/stable/common/trainer.html", type: "official" },
-    { title: "MLflow Quickstart Tutorial", url: "https://mlflow.org/docs/latest/quickstart.html", type: "tutorial" }
+    { title: "MLflow Quickstart Tutorial", url: "https://mlflow.org/docs/latest/quickstart.html", type: "tutorial" },
+    { title: "Lightning Callbacks Documentation", url: "https://lightning.ai/docs/pytorch/stable/extensions/callbacks.html", type: "official" },
+    { title: "Lightning EarlyStopping API", url: "https://lightning.ai/docs/pytorch/stable/common/early_stopping.html", type: "official" },
+    { title: "Lightning Multi-GPU Training Docs", url: "https://lightning.ai/docs/pytorch/stable/accelerators/gpu_intermediate.html", type: "official" },
+    { title: "MLflow GitHub Repository", url: "https://github.com/mlflow/mlflow", type: "github" },
+    { title: "MLflow Tracking Documentation", url: "https://mlflow.org/docs/latest/tracking.html", type: "official" }
   ],
 
   exercises: [

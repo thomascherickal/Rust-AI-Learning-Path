@@ -291,7 +291,11 @@ def pgvector_search(conn, query_embedding: list[float], n: int = 5) -> list[dict
     { title: "nomic-embed-text — Local Embedding Model", url: "https://ollama.com/library/nomic-embed-text", type: "tool" },
     { title: "PyMuPDF Documentation", url: "https://pymupdf.readthedocs.io/", type: "official" },
     { title: "BEIR — Retrieval Benchmark", url: "https://github.com/beir-cellar/beir", type: "tool" },
-    { title: "PrivateGPT — Privacy-First Local AI", url: "https://github.com/zylon-ai/private-gpt", type: "tool" }
+    { title: "PrivateGPT — Privacy-First Local AI", url: "https://github.com/zylon-ai/private-gpt", type: "tool" },
+    { title: "Ollama Embedding Models Documentation", url: "https://ollama.com/blog/embedding-models", type: "official" },
+    { title: "LangChain — Local RAG Tutorial", url: "https://python.langchain.com/docs/tutorials/local_rag/", type: "official" },
+    { title: "LlamaIndex — Local Models Guide", url: "https://docs.llamaindex.ai/en/stable/module_guides/models/llms/", type: "official" },
+    { title: "PostgreSQL pgvector — Getting Started", url: "https://github.com/pgvector/pgvector#getting-started", type: "article" }
   ],
 
   quiz: [

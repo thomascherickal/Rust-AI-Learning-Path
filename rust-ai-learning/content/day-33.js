@@ -153,7 +153,11 @@ for event in app.stream({"messages": [HumanMessage("Get polars crate info and ca
     { title: "LangGraph How-To Guides", url: "https://langchain-ai.github.io/langgraph/how-tos/", type: "official" },
     { title: "ReAct: Synergizing Reasoning and Acting in Language Models", url: "https://arxiv.org/abs/2210.03629", type: "paper" },
     { title: "LangSmith \u2014 Agent Tracing", url: "https://smith.langchain.com/", type: "tool" },
-    { title: "OpenAI Function Calling Guide", url: "https://platform.openai.com/docs/guides/function-calling", type: "official" }
+    { title: "OpenAI Function Calling Guide", url: "https://platform.openai.com/docs/guides/function-calling", type: "official" },
+    { title: "LangGraph: Persistence Concepts", url: "https://langchain-ai.github.io/langgraph/concepts/persistence/", type: "official" },
+    { title: "LangChain Tool Calling Concepts", url: "https://python.langchain.com/docs/concepts/tool_calling/", type: "official" },
+    { title: "Toolformer Paper (Schick et al. 2023)", url: "https://arxiv.org/abs/2302.04761", type: "paper" },
+    { title: "LangGraph GitHub Repository", url: "https://github.com/langchain-ai/langgraph", type: "github" }
   ],
 
   exercises: [

@@ -120,7 +120,7 @@ train::&lt;burn::backend::Autodiff&lt;DevBackend&gt;&gt;(Default::default());
 type ProdBackend = Wgpu&lt;f32, i32&gt;;
 train::&lt;burn::backend::Autodiff&lt;ProdBackend&gt;&gt;(Default::default());</code></pre>
 
-<div class="info-box tip">💡 <strong>Zero Python Dependency:</strong> A trained Burn model can be compiled into a single statically-linked binary with all weights embedded, deployable to any Linux/macOS/Windows system without Python, CUDA drivers, or any runtime installation.</div>`,,
+<div class="info-box tip">💡 <strong>Zero Python Dependency:</strong> A trained Burn model can be compiled into a single statically-linked binary with all weights embedded, deployable to any Linux/macOS/Windows system without Python, CUDA drivers, or any runtime installation.</div>`,
 
   project: {
     icon: "\ud83d\udd25",
@@ -141,14 +141,19 @@ train::&lt;burn::backend::Autodiff&lt;ProdBackend&gt;&gt;(Default::default());</
         "Configure LearnerBuilder with metrics and checkpointing",
         "Run training for 10 epochs and monitor accuracy curve",
         "Save the trained model and verify load round-trip"]
-  }
+  },
 
   resources: [
     { title: "Burn Framework Official Website", url: "https://burn.dev/", type: "official" },
     { title: "Burn GitHub Repository", url: "https://github.com/tracel-ai/burn", type: "official" },
     { title: "Burn Book (Official Guide)", url: "https://burn.dev/book/", type: "official" },
     { title: "Burn WGPU Backend Docs", url: "https://docs.rs/burn-wgpu/latest/burn_wgpu/", type: "official" },
-    { title: "burn-train Learner API", url: "https://docs.rs/burn-train/latest/burn_train/", type: "official" }
+    { title: "burn-train Learner API", url: "https://docs.rs/burn-train/latest/burn_train/", type: "official" },
+    { title: "Burn Examples (GitHub)", url: "https://github.com/tracel-ai/burn/tree/main/examples", type: "github" },
+    { title: "wgpu GitHub Repository", url: "https://github.com/gfx-rs/wgpu", type: "github" },
+    { title: "burn crate docs.rs", url: "https://docs.rs/burn/latest/burn/", type: "official" },
+    { title: "burn-ndarray crate docs.rs", url: "https://docs.rs/burn-ndarray/latest/burn_ndarray/", type: "official" },
+    { title: "Burn Book — Basic Workflow", url: "https://burn.dev/book/basic-workflow/", type: "official" }
   ],
 
   exercises: [

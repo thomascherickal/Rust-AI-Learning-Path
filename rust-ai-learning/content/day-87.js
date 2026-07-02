@@ -149,9 +149,13 @@ LEARNING OPPORTUNITIES:
     { title: "Levels.fyi — Compensation Data by Company and Level", url: "https://www.levels.fyi/", type: "tool" },
     { title: "Glassdoor — Salary and Interview Reviews", url: "https://www.glassdoor.com/", type: "tool" },
     { title: "Negotiating a Job Offer — Harvard Business Review", url: "https://hbr.org/2014/04/15-rules-for-negotiating-a-job-offer", type: "article" },
-    { title: "The Tech Resume — Gergely Orosz", url: "https://thetechresume.com/", type: "book" },
     { title: "Equity 101 for Software Engineers", url: "https://carta.com/learn/equity/equity-101/", type: "article" },
-    { title: "Patrick McKenzie on Salary Negotiation", url: "https://www.kalzumeus.com/2012/01/23/salary-negotiation/", type: "article" }
+    { title: "Patrick McKenzie on Salary Negotiation", url: "https://www.kalzumeus.com/2012/01/23/salary-negotiation/", type: "article" },
+    { title: "Pragmatic Engineer — Compensation & Career Newsletter (free posts)", url: "https://newsletter.pragmaticengineer.com/", type: "article" },
+    { title: "Ramit Sethi — How to Negotiate Salary (free guide)", url: "https://www.iwillteachyoutoberich.com/how-to-negotiate-salary/", type: "article" },
+    { title: "Candor — Salary Negotiation Scripts (free)", url: "https://candor.co/guides/salary-negotiation", type: "article" },
+    { title: "US Bureau of Labor Statistics — Occupational Outlook Handbook", url: "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm", type: "official" },
+    { title: "Stack Overflow Developer Survey — Salary Data", url: "https://survey.stackoverflow.co/2024/", type: "article" }
   ],
 
   quiz: [

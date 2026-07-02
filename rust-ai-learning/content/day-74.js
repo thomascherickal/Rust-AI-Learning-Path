@@ -195,7 +195,11 @@ class MedicalSLMGuardrail:
     { title: "PEFT — Multi-Adapter Management", url: "https://huggingface.co/docs/peft/package_reference/lora", type: "official" },
     { title: "MedQA Benchmark", url: "https://huggingface.co/datasets/bigbio/med_qa", type: "tool" },
     { title: "Domain Adaptation for LLMs — Survey", url: "https://arxiv.org/abs/2401.02038", type: "article" },
-    { title: "Punica — Multi-LoRA Serving System", url: "https://arxiv.org/abs/2310.18547", type: "article" }
+    { title: "Punica — Multi-LoRA Serving System", url: "https://arxiv.org/abs/2310.18547", type: "article" },
+    { title: "HuggingFace — Domain-Specific Model Cards", url: "https://huggingface.co/docs/hub/model-card-annotated", type: "official" },
+    { title: "LoRA — Low-Rank Adaptation Paper", url: "https://arxiv.org/abs/2106.09685", type: "article" },
+    { title: "S-LoRA: Serving Thousands of LoRA Adapters", url: "https://arxiv.org/abs/2311.03285", type: "article" },
+    { title: "HuggingFace Datasets — Domain-Specific Corpora", url: "https://huggingface.co/docs/datasets/index", type: "official" }
   ],
 
   quiz: [

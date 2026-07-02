@@ -140,7 +140,8 @@ uv pip install mypy ruff black</code></pre>
     { title: "Continue.dev — Free AI Coding Assistant", url: "https://continue.dev/", type: "tool" },
     { title: "GitHub Copilot", url: "https://github.com/features/copilot", type: "tool" },
     { title: "PyTorch — Get Started", url: "https://pytorch.org/get-started/locally/", type: "official" },
-    { title: "Jon Gjengset — Crust of Rust: Intro", url: "https://www.youtube.com/watch?v=rAl-9HwD858", type: "video" }
+    { title: "Jon Gjengset — Crust of Rust: Intro", url: "https://www.youtube.com/watch?v=rAl-9HwD858", type: "video" },
+    { title: "Docker Get Started Tutorial", url: "https://docs.docker.com/get-started/", type: "official" }
   ],
 
   aiCode: `

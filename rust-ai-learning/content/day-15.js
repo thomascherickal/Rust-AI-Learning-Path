@@ -170,7 +170,11 @@ ignore_missing_imports = true   # These have partial stubs
     { title: "mypy Documentation", url: "https://mypy.readthedocs.io/", type: "official" },
     { title: "Pyright — Fast Type Checker", url: "https://github.com/microsoft/pyright", type: "tool" },
     { title: "Python Protocols — Real Python", url: "https://realpython.com/python-protocol/", type: "article" },
-    { title: "PEP 544 — Protocols", url: "https://peps.python.org/pep-0544/", type: "official" }
+    { title: "PEP 544 — Protocols", url: "https://peps.python.org/pep-0544/", type: "official" },
+    { title: "Real Python — Python Type Checking Guide", url: "https://realpython.com/python-type-checking/", type: "article" },
+    { title: "PEP 604 — Union Types as X | Y", url: "https://peps.python.org/pep-0604/", type: "official" },
+    { title: "typing — TypedDict Reference", url: "https://docs.python.org/3/library/typing.html#typing.TypedDict", type: "official" },
+    { title: "typing — Generics Reference", url: "https://docs.python.org/3/library/typing.html#generics", type: "official" }
   ],
 
   exercises: [

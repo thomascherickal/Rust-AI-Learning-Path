@@ -471,7 +471,10 @@ jobs:
     { title: "Cosign & Sigstore Documentation", url: "https://docs.sigstore.dev/cosign/overview/", type: "official" },
     { title: "Syft SBOM Generator — GitHub", url: "https://github.com/anchore/syft", type: "tool" },
     { title: "truffleHog — Secret Scanning", url: "https://github.com/trufflesecurity/trufflehog", type: "tool" },
-    { title: "semgrep Registry — Security Rules", url: "https://semgrep.dev/r", type: "tool" }
+    { title: "semgrep Registry — Security Rules", url: "https://semgrep.dev/r", type: "tool" },
+    { title: "Trivy — GitHub Repository", url: "https://github.com/aquasecurity/trivy", type: "tool" },
+    { title: "OWASP ZAP Documentation", url: "https://www.zaproxy.org/docs/", type: "official" },
+    { title: "Sigstore Cosign — GitHub Repository", url: "https://github.com/sigstore/cosign", type: "tool" }
   ],
 
   quiz: [

@@ -154,7 +154,7 @@ async fn main() -&gt; anyhow::Result&lt;()&gt; {
     Ok(())
 }</code></pre>
 
-<div class="info-box tip">💡 <strong>HF Hub Caching:</strong> The hf-hub crate caches downloaded files in <code>~/.cache/huggingface/hub/</code>. First run downloads the model; subsequent runs use the local cache. For production, bake the model into your Docker image.</div>`,,
+<div class="info-box tip">💡 <strong>HF Hub Caching:</strong> The hf-hub crate caches downloaded files in <code>~/.cache/huggingface/hub/</code>. First run downloads the model; subsequent runs use the local cache. For production, bake the model into your Docker image.</div>`,
 
   project: {
     icon: "\ud83e\udd80",
@@ -176,7 +176,7 @@ async fn main() -&gt; anyhow::Result&lt;()&gt; {
         "Test: cargo run -- embed 'Rust is fast' --compare 'Go is fast'",
         "Add batch embedding support for multiple texts",
         "Build release binary and measure inference time per sentence"]
-  }
+  },
 
   resources: [
     { title: "Candle GitHub Repository", url: "https://github.com/huggingface/candle", type: "official" },
@@ -184,7 +184,11 @@ async fn main() -&gt; anyhow::Result&lt;()&gt; {
     { title: "candle-transformers crate docs", url: "https://docs.rs/candle-transformers/latest/candle_transformers/", type: "official" },
     { title: "hf-hub crate documentation", url: "https://docs.rs/hf-hub/latest/hf_hub/", type: "official" },
     { title: "safetensors format specification", url: "https://huggingface.co/docs/safetensors/index", type: "official" },
-    { title: "sentence-transformers models on HF Hub", url: "https://huggingface.co/sentence-transformers", type: "official" }
+    { title: "sentence-transformers models on HF Hub", url: "https://huggingface.co/sentence-transformers", type: "official" },
+    { title: "candle-nn crate documentation", url: "https://docs.rs/candle-nn/latest/candle_nn/", type: "official" },
+    { title: "clap crate documentation", url: "https://docs.rs/clap/latest/clap/", type: "official" },
+    { title: "Tokio — Official Documentation", url: "https://tokio.rs/", type: "official" },
+    { title: "llama.cpp GitHub Repository (GGUF quantisation)", url: "https://github.com/ggerganov/llama.cpp", type: "github" }
   ],
 
   exercises: [

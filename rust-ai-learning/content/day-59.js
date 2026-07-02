@@ -128,12 +128,15 @@ export default {
 
   resources: [
     { title: "Hidden Technical Debt in Machine Learning Systems (Google Research)", url: "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf", type: "paper" },
-    { title: "Data Mesh: Delivering Data-Driven Value at Scale — Zhamak Dehghani", url: "https://www.oreilly.com/library/view/data-mesh/9781492092384/", type: "book" },
     { title: "Made With ML — End-to-End ML Curriculum", url: "https://madewithml.com/", type: "article" },
     { title: "DAIR.AI Machine Learning Resources", url: "https://github.com/dair-ai/ML-YouTube-Courses", type: "article" },
     { title: "Chip Huyen's MLOps Community", url: "https://huyenchip.com/", type: "article" },
     { title: "LF AI and Data Foundation — Open Source AI Projects", url: "https://lfaidata.foundation/", type: "official" },
-    { title: "Google ML Universal Practitioner's Handbook", url: "https://developers.google.com/machine-learning/guides/rules-of-ml", type: "official" }
+    { title: "Google ML Universal Practitioner's Handbook", url: "https://developers.google.com/machine-learning/guides/rules-of-ml", type: "official" },
+    { title: "Data Mesh Principles — Martin Fowler", url: "https://martinfowler.com/articles/data-mesh-principles.html", type: "article" },
+    { title: "CNCF Cloud Native Landscape", url: "https://landscape.cncf.io/", type: "tool" },
+    { title: "MLOps Community — Resources", url: "https://mlops.community/", type: "article" },
+    { title: "Awesome MLOps — Curated GitHub List", url: "https://github.com/visenger/awesome-mlops", type: "tool" }
   ],
 
   quiz: [

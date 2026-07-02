@@ -183,7 +183,11 @@ print(tokenizer.decode(outputs[0], skip_special_tokens=True))
     { title: "AutoAWQ — Fast AWQ Quantization", url: "https://github.com/casper-hansen/AutoAWQ", type: "tool" },
     { title: "AutoGPTQ — GPTQ Quantization Library", url: "https://github.com/PanQiWei/AutoGPTQ", type: "tool" },
     { title: "GGUF Format Documentation", url: "https://github.com/ggerganov/ggml/blob/master/docs/gguf.md", type: "article" },
-    { title: "Optimum — HuggingFace Optimization Library (ONNX, OpenVINO)", url: "https://huggingface.co/docs/optimum/index", type: "official" }
+    { title: "Optimum — HuggingFace Optimization Library (ONNX, OpenVINO)", url: "https://huggingface.co/docs/optimum/index", type: "official" },
+    { title: "Unsloth Documentation", url: "https://docs.unsloth.ai/", type: "official" },
+    { title: "llama.cpp — GitHub Repository", url: "https://github.com/ggerganov/llama.cpp", type: "github" },
+    { title: "HuggingFace — Quantization Overview", url: "https://huggingface.co/docs/transformers/main/en/quantization/overview", type: "official" },
+    { title: "TRL — Supervised Fine-Tuning Trainer Docs", url: "https://huggingface.co/docs/trl/sft_trainer", type: "official" }
   ],
 
   quiz: [

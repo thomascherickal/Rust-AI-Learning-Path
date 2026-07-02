@@ -284,7 +284,11 @@ def safe_completion(system: str, user_input: str) -> str:
     { title: "Anthropic Tool Use Documentation", url: "https://docs.anthropic.com/en/docs/build-with-claude/tool-use", type: "official" },
     { title: "Self-Consistency Improves CoT Reasoning in LLMs (Wang et al. 2022)", url: "https://arxiv.org/abs/2203.11171", type: "article" },
     { title: "Instructor — Structured LLM Outputs with Pydantic", url: "https://python.useinstructor.com/", type: "tool" },
-    { title: "Promptfoo — Prompt Testing and Red-Teaming", url: "https://www.promptfoo.dev/", type: "tool" }
+    { title: "Promptfoo — Prompt Testing and Red-Teaming", url: "https://www.promptfoo.dev/", type: "tool" },
+    { title: "Chain-of-Thought Prompting Elicits Reasoning (Wei et al. 2022)", url: "https://arxiv.org/abs/2201.11903", type: "article" },
+    { title: "Language Models are Few-Shot Learners (Brown et al. 2020)", url: "https://arxiv.org/abs/2005.14165", type: "article" },
+    { title: "OpenAI Function Calling Guide", url: "https://platform.openai.com/docs/guides/function-calling", type: "official" },
+    { title: "JSON Schema — Official Specification", url: "https://json-schema.org/learn/getting-started-step-by-step", type: "official" }
   ],
 
   quiz: [

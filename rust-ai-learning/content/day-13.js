@@ -133,7 +133,12 @@ async def with_timeout():
     { title: "aiohttp Documentation", url: "https://docs.aiohttp.org/", type: "official" },
     { title: "asyncio.Semaphore", url: "https://docs.python.org/3/library/asyncio-sync.html#asyncio.Semaphore", type: "official" },
     { title: "Lynn Root — Asyncio Talk", url: "https://www.youtube.com/watch?v=M-UcUs7IMIM", type: "video" },
-    { title: "Real Python — Async IO in Python", url: "https://realpython.com/async-io-python/", type: "article" }
+    { title: "Real Python — Async IO in Python", url: "https://realpython.com/async-io-python/", type: "article" },
+    { title: "asyncio Tasks and Coroutines — Official Docs", url: "https://docs.python.org/3/library/asyncio-task.html", type: "official" },
+    { title: "asyncio Queues — Official Docs", url: "https://docs.python.org/3/library/asyncio-queue.html", type: "official" },
+    { title: "aiofiles — GitHub Repo", url: "https://github.com/Tinche/aiofiles", type: "tool" },
+    { title: "PEP 492 — Coroutines with async and await syntax", url: "https://peps.python.org/pep-0492/", type: "official" },
+    { title: "Real Python — Speed Up Your Python Program With Concurrency", url: "https://realpython.com/python-concurrency/", type: "article" }
   ],
   exercises: [
     {

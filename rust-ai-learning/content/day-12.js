@@ -167,9 +167,14 @@ c.radius = -1     # ValueError: radius must be positive
   resources: [
     { title: "Python Decorator Docs", url: "https://docs.python.org/3/glossary.html#term-decorator", type: "official" },
     { title: "Python Data Model — Context Managers", url: "https://docs.python.org/3/reference/datamodel.html#context-managers", type: "official" },
-    { title: "Fluent Python — Ch. 23 (Metaclasses)", url: "https://www.oreilly.com/library/view/fluent-python-2nd/9781492056348/", type: "book" },
     { title: "Real Python — Decorators Primer", url: "https://realpython.com/primer-on-python-decorators/", type: "article" },
-    { title: "contextlib Module Docs", url: "https://docs.python.org/3/library/contextlib.html", type: "official" }
+    { title: "contextlib Module Docs", url: "https://docs.python.org/3/library/contextlib.html", type: "official" },
+    { title: "Real Python — Python Metaclasses", url: "https://realpython.com/python-metaclasses/", type: "article" },
+    { title: "Real Python — Python Descriptors: An Introduction", url: "https://realpython.com/python-descriptors/", type: "article" },
+    { title: "Python Data Model — Implementing Descriptors", url: "https://docs.python.org/3/reference/datamodel.html#implementing-descriptors", type: "official" },
+    { title: "functools — Official Docs", url: "https://docs.python.org/3/library/functools.html", type: "official" },
+    { title: "Python Data Model — Customizing Class Creation", url: "https://docs.python.org/3/reference/datamodel.html#customizing-class-creation", type: "official" },
+    { title: "PEP 3129 — Class Decorators", url: "https://peps.python.org/pep-3129/", type: "official" }
   ],
 
   exercises: [

@@ -195,7 +195,11 @@ python convert_hf_to_gguf.py /path/to/merged-dpo-model \
     { title: "LLaMA Factory — Fine-Tuning Framework", url: "https://github.com/hiyouga/LLaMA-Factory", type: "tool" },
     { title: "llama.cpp — CPU/GPU LLM Inference", url: "https://github.com/ggerganov/llama.cpp", type: "tool" },
     { title: "MT-Bench — LLM Evaluation Framework", url: "https://github.com/lm-sys/FastChat/tree/main/fastchat/llm_judge", type: "tool" },
-    { title: "GGUF Format Specification", url: "https://github.com/ggerganov/ggml/blob/master/docs/gguf.md", type: "article" }
+    { title: "GGUF Format Specification", url: "https://github.com/ggerganov/ggml/blob/master/docs/gguf.md", type: "article" },
+    { title: "HuggingFace H4 Preference Dataset — UltraFeedback", url: "https://huggingface.co/datasets/HuggingFaceH4/ultrafeedback_binarized", type: "tool" },
+    { title: "vLLM OpenAI-Compatible Server Documentation", url: "https://docs.vllm.ai/en/latest/serving/openai_compatible_server.html", type: "official" },
+    { title: "DPO Paper — Direct Preference Optimization (Rafailov et al.)", url: "https://arxiv.org/abs/2305.18290", type: "article" },
+    { title: "Mistral 7B Technical Report", url: "https://arxiv.org/abs/2310.06825", type: "article" }
   ],
 
   quiz: [

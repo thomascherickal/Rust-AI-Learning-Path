@@ -162,7 +162,11 @@ endpoint.undeploy_all()</code></pre>
     { title: "Cloud Storage Python Client", url: "https://cloud.google.com/storage/docs/reference/libraries", type: "official" },
     { title: "Vertex AI Pricing", url: "https://cloud.google.com/vertex-ai/pricing", type: "official" },
     { title: "Google Cloud Free Tier", url: "https://cloud.google.com/free", type: "tool" },
-    { title: "Vertex AI Samples GitHub", url: "https://github.com/GoogleCloudPlatform/vertex-ai-samples", type: "github" }
+    { title: "Vertex AI Samples GitHub", url: "https://github.com/GoogleCloudPlatform/vertex-ai-samples", type: "github" },
+    { title: "BigQuery Documentation", url: "https://cloud.google.com/bigquery/docs", type: "official" },
+    { title: "Vertex AI Model Registry Overview", url: "https://cloud.google.com/vertex-ai/docs/model-registry/introduction", type: "official" },
+    { title: "Vertex AI Endpoints Guide", url: "https://cloud.google.com/vertex-ai/docs/predictions/get-predictions", type: "official" },
+    { title: "gcloud CLI Reference", url: "https://cloud.google.com/sdk/gcloud/reference", type: "official" }
   ],
 
   exercises: [

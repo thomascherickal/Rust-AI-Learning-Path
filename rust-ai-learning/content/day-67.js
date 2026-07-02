@@ -259,7 +259,11 @@ monitor = SLOMonitor(LLMSLOs())
     { title: "Arize Phoenix — LLM Tracing & Evaluation", url: "https://docs.arize.com/phoenix", type: "official" },
     { title: "GPTCache — Semantic Cache for LLMs", url: "https://github.com/zilliztech/GPTCache", type: "tool" },
     { title: "LLMOps: Operationalising LLMs in Production", url: "https://huyenchip.com/2023/10/10/llm-engineering.html", type: "article" },
-    { title: "OpenTelemetry for AI — LLM Semantic Conventions", url: "https://opentelemetry.io/docs/specs/semconv/gen-ai/", type: "official" }
+    { title: "OpenTelemetry for AI — LLM Semantic Conventions", url: "https://opentelemetry.io/docs/specs/semconv/gen-ai/", type: "official" },
+    { title: "Evidently AI — Open-Source ML/LLM Monitoring Docs", url: "https://docs.evidentlyai.com/", type: "official" },
+    { title: "LangSmith Documentation", url: "https://docs.smith.langchain.com/", type: "official" },
+    { title: "Prometheus Documentation", url: "https://prometheus.io/docs/introduction/overview/", type: "official" },
+    { title: "Grafana Documentation", url: "https://grafana.com/docs/grafana/latest/", type: "official" }
   ],
 
   quiz: [

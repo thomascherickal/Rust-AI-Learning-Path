@@ -87,7 +87,7 @@ wget https://huggingface.co/bartowski/Phi-4-mini-instruct-GGUF/resolve/main/Phi-
         "Phi-1_5-q4f16_1-MLC",   // Small model for browser deployment
         {
           initProgressCallback: (progress) => {
-            statusEl.textContent = `Loading: ${Math.round(progress.progress * 100)}%`;
+            statusEl.textContent = \`Loading: \${Math.round(progress.progress * 100)}%\`;
           },
         }
       );
@@ -255,7 +255,11 @@ def real_time_detection_pipeline(
     { title: "ONNX Runtime — Edge and Mobile", url: "https://onnxruntime.ai/docs/tutorials/mobile/", type: "official" },
     { title: "TensorFlow Lite Guide", url: "https://www.tensorflow.org/lite/guide", type: "official" },
     { title: "Jetson Nano Getting Started", url: "https://developer.nvidia.com/embedded/learn/get-started-jetson-nano-devkit", type: "official" },
-    { title: "llama.cpp Android Build Guide", url: "https://github.com/ggerganov/llama.cpp/blob/master/docs/android.md", type: "article" }
+    { title: "llama.cpp Android Build Guide", url: "https://github.com/ggerganov/llama.cpp/blob/master/docs/android.md", type: "article" },
+    { title: "WebGPU — W3C Specification", url: "https://www.w3.org/TR/webgpu/", type: "official" },
+    { title: "MLC-LLM — GitHub Repository", url: "https://github.com/mlc-ai/mlc-llm", type: "github" },
+    { title: "Raspberry Pi Documentation", url: "https://www.raspberrypi.com/documentation/", type: "official" },
+    { title: "ONNX — Open Neural Network Exchange Docs", url: "https://onnx.ai/onnx/", type: "official" }
   ],
 
   quiz: [

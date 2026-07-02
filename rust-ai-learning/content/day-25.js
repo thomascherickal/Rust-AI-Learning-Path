@@ -147,7 +147,12 @@ print(f"Top 10: {analyser.top_n(10)}")</code></pre>
     { title: "Maturin User Guide", url: "https://www.maturin.rs/", type: "official" },
     { title: "PyO3 GitHub Repository", url: "https://github.com/PyO3/pyo3", type: "official" },
     { title: "Maturin GitHub", url: "https://github.com/PyO3/maturin", type: "official" },
-    { title: "PyO3 \u2014 Numpy Integration (pyo3-numpy)", url: "https://docs.rs/numpy/latest/numpy/", type: "official" }
+    { title: "PyO3 \u2014 Numpy Integration (pyo3-numpy)", url: "https://docs.rs/numpy/latest/numpy/", type: "official" },
+    { title: "rust-numpy GitHub Repository", url: "https://github.com/PyO3/rust-numpy", type: "github" },
+    { title: "Rayon crate docs.rs", url: "https://docs.rs/rayon/latest/rayon/", type: "official" },
+    { title: "Python Global Interpreter Lock (GIL) Wiki", url: "https://wiki.python.org/moin/GlobalInterpreterLock", type: "article" },
+    { title: "Python Binary Distribution Format (Wheels)", url: "https://packaging.python.org/en/latest/specifications/binary-distribution-format/", type: "official" },
+    { title: "cffi Documentation", url: "https://cffi.readthedocs.io/en/latest/", type: "official" }
   ],
 
   exercises: [

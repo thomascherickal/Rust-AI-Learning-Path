@@ -372,9 +372,11 @@ spec:
     { title: "Backstage.io — Developer Portal Framework", url: "https://backstage.io/docs/overview/what-is-backstage", type: "official" },
     { title: "Argo Rollouts — Progressive Delivery", url: "https://argoproj.github.io/rollouts/", type: "official" },
     { title: "Operator SDK — Building Kubernetes Operators", url: "https://sdk.operatorframework.io/docs/", type: "official" },
-    { title: "GitOps and Kubernetes (Manning)", url: "https://www.manning.com/books/gitops-and-kubernetes", type: "book" },
     { title: "Weave GitOps — Flux UI and Enterprise GitOps", url: "https://docs.gitops.weave.works/", type: "tool" },
-    { title: "CNCF GitOps Working Group — Principles", url: "https://opengitops.dev/", type: "article" }
+    { title: "CNCF GitOps Working Group — Principles", url: "https://opengitops.dev/", type: "article" },
+    { title: "Flux — Get Started Guide", url: "https://fluxcd.io/flux/get-started/", type: "official" },
+    { title: "Backstage — Software Templates Documentation", url: "https://backstage.io/docs/features/software-templates/", type: "official" },
+    { title: "ArgoCD — ApplicationSet Controller Documentation", url: "https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/", type: "official" }
   ],
 
   quiz: [

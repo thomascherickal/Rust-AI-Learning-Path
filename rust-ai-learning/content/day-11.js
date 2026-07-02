@@ -166,7 +166,7 @@ async fn main() {
     axum::serve(listener, app).await.unwrap();
 }</code></pre>
 
-<div class="info-box tip">💡 <strong>RwLock vs Mutex:</strong> Use <code>RwLock</code> when reads are much more frequent than writes (typical for API state). Multiple readers can hold the lock simultaneously, unlike <code>Mutex</code> which serialises all access. For write-heavy workloads, use a proper DB instead.</div>`,,
+<div class="info-box tip">💡 <strong>RwLock vs Mutex:</strong> Use <code>RwLock</code> when reads are much more frequent than writes (typical for API state). Multiple readers can hold the lock simultaneously, unlike <code>Mutex</code> which serialises all access. For write-heavy workloads, use a proper DB instead.</div>`,
 
   project: {
     icon: "\u26a1",
@@ -190,15 +190,19 @@ async fn main() {
         "Test with curl: create, list, get, delete operations",
         "Run hey benchmark: `hey -n 100000 -c 50 http://localhost:3000/models`",
         "Compare results with an equivalent FastAPI app"]
-  }
+  },
 
   resources: [
     { title: "Axum Documentation", url: "https://docs.rs/axum/latest/axum/", type: "official" },
+    { title: "Axum GitHub Examples", url: "https://github.com/tokio-rs/axum/tree/main/examples", type: "official" },
     { title: "Tower HTTP Middleware", url: "https://docs.rs/tower-http/latest/tower_http/", type: "official" },
+    { title: "Tower crate documentation", url: "https://docs.rs/tower/latest/tower/", type: "official" },
     { title: "Tokio Tutorial", url: "https://tokio.rs/tokio/tutorial", type: "official" },
-    { title: "Zero To Production in Rust (Book)", url: "https://www.zero2prod.com/", type: "book" },
-    { title: "hey \u2014 HTTP load tester", url: "https://github.com/rakyll/hey", type: "tool" },
-    { title: "tracing crate documentation", url: "https://docs.rs/tracing/latest/tracing/", type: "official" }
+    { title: "Serde Documentation", url: "https://serde.rs/", type: "official" },
+    { title: "thiserror crate documentation", url: "https://docs.rs/thiserror/latest/thiserror/", type: "official" },
+    { title: "tracing crate documentation", url: "https://docs.rs/tracing/latest/tracing/", type: "official" },
+    { title: "Polars User Guide", url: "https://docs.pola.rs/", type: "official" },
+    { title: "hey \u2014 HTTP load tester", url: "https://github.com/rakyll/hey", type: "tool" }
   ],
 
   exercises: [

@@ -98,9 +98,9 @@ range (91% on GSM8K), and there are multiple open issues requesting its support
 
 ## Changes Made
 
-- `candle-transformers/src/models/phi4.rs`: New model implementation
-- `candle-examples/examples/phi4/main.rs`: Example showing text generation
-- `benches/phi4.rs`: Benchmark comparing performance to llama.cpp reference
+- \`candle-transformers/src/models/phi4.rs\`: New model implementation
+- \`candle-examples/examples/phi4/main.rs\`: Example showing text generation
+- \`benches/phi4.rs\`: Benchmark comparing performance to llama.cpp reference
 
 ## Testing
 
@@ -170,7 +170,11 @@ TARGET AUDIENCE: ML engineers and senior developers exploring LLM fine-tuning</c
     { title: "First Contributions — Practice PRs", url: "https://github.com/firstcontributions/first-contributions", type: "tool" },
     { title: "AI Engineer Summit — CFP", url: "https://www.ai.engineer/", type: "official" },
     { title: "Conventional Commits Spec", url: "https://www.conventionalcommits.org/", type: "official" },
-    { title: "Open Source AI Leaderboard on HuggingFace", url: "https://huggingface.co/open-llm-leaderboard", type: "tool" }
+    { title: "Open Source AI Leaderboard on HuggingFace", url: "https://huggingface.co/open-llm-leaderboard", type: "tool" },
+    { title: "mistral.rs — Contributing Guide", url: "https://github.com/EricLBuehler/mistral.rs/blob/master/CONTRIBUTING.md", type: "official" },
+    { title: "RAGAS — Contributing Guide", url: "https://github.com/explodinggradients/ragas/blob/main/CONTRIBUTING.md", type: "official" },
+    { title: "How to Write a Good Git Commit Message", url: "https://cbea.ms/git-commit/", type: "article" },
+    { title: "CFP Land — Curated List of Conference CFPs", url: "https://cfpland.com/", type: "tool" }
   ],
 
   quiz: [

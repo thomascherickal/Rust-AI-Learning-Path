@@ -216,7 +216,11 @@ def get_monthly_report(tenant_id: str, year: int, month: int) -> dict:
     { title: "Locust — Python Load Testing Framework", url: "https://locust.io/", type: "tool" },
     { title: "FastAPI Advanced Guide — Background Tasks", url: "https://fastapi.tiangolo.com/tutorial/background-tasks/", type: "official" },
     { title: "S-LoRA: Serving Thousands of LoRA Adapters", url: "https://arxiv.org/abs/2311.03285", type: "article" },
-    { title: "Plotly for Streamlit Dashboards", url: "https://docs.streamlit.io/develop/api-reference/charts/st.plotly_chart", type: "official" }
+    { title: "Plotly for Streamlit Dashboards", url: "https://docs.streamlit.io/develop/api-reference/charts/st.plotly_chart", type: "official" },
+    { title: "PEFT — Multi-Adapter Management Docs", url: "https://huggingface.co/docs/peft/package_reference/lora", type: "official" },
+    { title: "JWT.io — JSON Web Token Introduction", url: "https://jwt.io/introduction", type: "article" },
+    { title: "PostgreSQL — Row-Level Security (Multi-Tenancy)", url: "https://www.postgresql.org/docs/current/ddl-rowsecurity.html", type: "official" },
+    { title: "Grafana Documentation — Usage Dashboards", url: "https://grafana.com/docs/grafana/latest/", type: "official" }
   ],
 
   quiz: [

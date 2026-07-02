@@ -390,7 +390,11 @@ if not results.success:
     { title: "Great Expectations Documentation", url: "https://docs.greatexpectations.io/docs/", type: "official" },
     { title: "Prophet by Meta — Forecasting at Scale", url: "https://facebook.github.io/prophet/docs/quick_start.html", type: "official" },
     { title: "OpenLineage Specification", url: "https://openlineage.io/docs/", type: "official" },
-    { title: "Gartner — Market Guide for AIOps Platforms", url: "https://www.gartner.com/en/documents/3991199", type: "article" }
+    { title: "Apache Airflow — Docker Compose Quickstart", url: "https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html", type: "official" },
+    { title: "dbt Best Practices Guide", url: "https://docs.getdbt.com/guides/best-practices", type: "official" },
+    { title: "Great Expectations — Getting Started Tutorial", url: "https://docs.greatexpectations.io/docs/tutorials/getting_started/tutorial_overview", type: "official" },
+    { title: "OpenLineage — GitHub Repository", url: "https://github.com/OpenLineage/OpenLineage", type: "tool" },
+    { title: "Marquez — OpenLineage Reference Implementation (GitHub)", url: "https://github.com/MarquezProject/marquez", type: "tool" }
   ],
 
   quiz: [

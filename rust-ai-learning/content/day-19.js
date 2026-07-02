@@ -112,7 +112,7 @@ trainer = Trainer(model=model, args=args,
                   compute_metrics=compute_metrics)
 trainer.train()</code></pre>
 
-<div class="info-box important">⚠️ <strong>LoRA Key Insight:</strong> Instead of updating all weights W, LoRA adds low-rank matrices W + BA where B and A have rank r &lt;&lt; d. This reduces trainable parameters from millions to thousands while achieving comparable fine-tuning quality.</div>`,,
+<div class="info-box important">⚠️ <strong>LoRA Key Insight:</strong> Instead of updating all weights W, LoRA adds low-rank matrices W + BA where B and A have rank r &lt;&lt; d. This reduces trainable parameters from millions to thousands while achieving comparable fine-tuning quality.</div>`,
 
   project: {
     icon: "\ud83e\udd17",
@@ -132,7 +132,7 @@ trainer.train()</code></pre>
         "Apply LoRA config and print_trainable_parameters() to verify adapter insertion",
         "Configure TrainingArguments and run Trainer.train() for 3 epochs",
         "Evaluate on test set and save the adapter with trainer.save_model()"]
-  }
+  },
 
   resources: [
     { title: "HuggingFace Hub", url: "https://huggingface.co/", type: "official" },
@@ -140,7 +140,11 @@ trainer.train()</code></pre>
     { title: "Datasets Documentation", url: "https://huggingface.co/docs/datasets/index", type: "official" },
     { title: "PEFT Documentation", url: "https://huggingface.co/docs/peft/index", type: "official" },
     { title: "HuggingFace NLP Course (Free)", url: "https://huggingface.co/learn/nlp-course/chapter1/1", type: "tutorial" },
-    { title: "Accelerate Documentation", url: "https://huggingface.co/docs/accelerate/index", type: "official" }
+    { title: "Accelerate Documentation", url: "https://huggingface.co/docs/accelerate/index", type: "official" },
+    { title: "LoRA: Low-Rank Adaptation of Large Language Models (Paper)", url: "https://arxiv.org/abs/2106.09685", type: "paper" },
+    { title: "Accelerate Quicktour", url: "https://huggingface.co/docs/accelerate/quicktour", type: "official" },
+    { title: "Transformers Trainer Documentation", url: "https://huggingface.co/docs/transformers/main_classes/trainer", type: "official" },
+    { title: "Datasets — Loading Guide", url: "https://huggingface.co/docs/datasets/loading", type: "official" }
   ],
 
   exercises: [

@@ -134,7 +134,12 @@ fn main() {
     { title: "linfa \u2014 ML Toolkit for Rust", url: "https://docs.rs/linfa/latest/linfa/", type: "official" },
     { title: "linfa GitHub (examples)", url: "https://github.com/rust-ml/linfa", type: "official" },
     { title: "ndarray-linalg crate", url: "https://docs.rs/ndarray-linalg/latest/ndarray_linalg/", type: "official" },
-    { title: "Rust ML Working Group", url: "https://www.arewelearningyet.com/", type: "article" }
+    { title: "Rust ML Working Group", url: "https://www.arewelearningyet.com/", type: "article" },
+    { title: "linfa-svm crate docs.rs", url: "https://docs.rs/linfa-svm/latest/linfa_svm/", type: "official" },
+    { title: "linfa-clustering crate docs.rs", url: "https://docs.rs/linfa-clustering/latest/linfa_clustering/", type: "official" },
+    { title: "linfa-linear crate docs.rs", url: "https://docs.rs/linfa-linear/latest/linfa_linear/", type: "official" },
+    { title: "ndarray-csv crate docs.rs", url: "https://docs.rs/ndarray-csv/latest/ndarray_csv/", type: "official" },
+    { title: "Rayon GitHub Repository", url: "https://github.com/rayon-rs/rayon", type: "github" }
   ],
 
   exercises: [

@@ -158,7 +158,11 @@ print(tokenizer.decode(output[0], skip_special_tokens=True))</code></pre>
     { title: "TRL SFTTrainer Documentation", url: "https://huggingface.co/docs/trl/sft_trainer", type: "official" },
     { title: "bitsandbytes Documentation", url: "https://huggingface.co/docs/bitsandbytes/main/en/index", type: "official" },
     { title: "LoRA Paper (Hu et al. 2021)", url: "https://arxiv.org/abs/2106.09685", type: "paper" },
-    { title: "Axolotl Fine-Tuning Framework", url: "https://github.com/OpenAccess-AI-Collective/axolotl", type: "github" }
+    { title: "Axolotl Fine-Tuning Framework", url: "https://github.com/OpenAccess-AI-Collective/axolotl", type: "github" },
+    { title: "HuggingFace Fine-Tuning Course", url: "https://huggingface.co/learn/nlp-course/chapter3/1", type: "official" },
+    { title: "Unsloth — 2x Faster Fine-Tuning", url: "https://github.com/unslothai/unsloth", type: "github" },
+    { title: "HuggingFace Hub — Model Upload Guide", url: "https://huggingface.co/docs/hub/models-uploading", type: "official" },
+    { title: "PEFT LoRA Conceptual Guide", url: "https://huggingface.co/docs/peft/conceptual_guides/lora", type: "official" }
   ],
 
   exercises: [

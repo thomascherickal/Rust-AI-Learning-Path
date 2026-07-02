@@ -218,7 +218,7 @@ substitutions:
 options:
   logging: CLOUD_LOGGING_ONLY</code></pre>
 
-<div class="info-box tip">💡 <strong>Cloud Run vs GKE:</strong> Use Cloud Run for APIs with bursty traffic and cold-start tolerance — it scales to zero and costs nothing when idle. Use GKE when you need persistent connections (gRPC streaming), custom networking, GPU workloads, or stateful services. GKE Autopilot removes node management overhead while keeping full Kubernetes flexibility.</div>`,,
+<div class="info-box tip">💡 <strong>Cloud Run vs GKE:</strong> Use Cloud Run for APIs with bursty traffic and cold-start tolerance — it scales to zero and costs nothing when idle. Use GKE when you need persistent connections (gRPC streaming), custom networking, GPU workloads, or stateful services. GKE Autopilot removes node management overhead while keeping full Kubernetes flexibility.</div>`,
 
   project: {
     icon: "\ud83d\udc33",
@@ -244,7 +244,7 @@ options:
         "Write Kubernetes manifests (deployment.yaml, hpa.yaml)",
         "Create GKE Autopilot cluster and apply manifests",
         "Write cloudbuild.yaml and connect to GitHub repo trigger"]
-  }
+  },
 
   resources: [
     { title: "Cloud Run Documentation", url: "https://cloud.google.com/run/docs", type: "official" },
@@ -252,7 +252,11 @@ options:
     { title: "Artifact Registry Docker Quickstart", url: "https://cloud.google.com/artifact-registry/docs/docker/quickstart", type: "official" },
     { title: "Cloud Build Documentation", url: "https://cloud.google.com/build/docs", type: "official" },
     { title: "FastAPI Production Deployment", url: "https://fastapi.tiangolo.com/deployment/docker/", type: "official" },
-    { title: "Kubernetes HPA Documentation", url: "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/", type: "official" }
+    { title: "Kubernetes HPA Documentation", url: "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/", type: "official" },
+    { title: "Docker Multi-Stage Builds", url: "https://docs.docker.com/build/building/multi-stage/", type: "official" },
+    { title: "GCP Free Tier & Always Free Products", url: "https://cloud.google.com/free", type: "official" },
+    { title: "Google Cloud Skills Boost — Cloud Run Labs", url: "https://www.cloudskillsboost.google/catalog?keywords=cloud%20run", type: "official" },
+    { title: "12-Factor App Methodology", url: "https://12factor.net/", type: "article" }
   ],
 
   exercises: [

@@ -301,13 +301,15 @@ print(search_rotated([4,5,6,7,0,1,2], 3))  # -1</code></pre>
 
   resources: [
     { title: "LeetCode — Practice Problems", url: "https://leetcode.com/", type: "tool" },
-    { title: "Introduction to Algorithms (CLRS) — 4th Edition", url: "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/", type: "book" },
     { title: "NeetCode — Algorithm Patterns YouTube", url: "https://www.youtube.com/@NeetCode", type: "video" },
-    { title: "AlgoExpert — Curated Interview Questions", url: "https://www.algoexpert.io/", type: "course" },
     { title: "CP-Algorithms — Competitive Programming Reference", url: "https://cp-algorithms.com/", type: "article" },
     { title: "TheAlgorithms/Rust — Community Algorithm Implementations", url: "https://github.com/TheAlgorithms/Rust", type: "tool" },
     { title: "Competitive Programmer's Handbook (Laaksonen)", url: "https://cses.fi/book/book.pdf", type: "book" },
-    { title: "Visualgo — Algorithm Visualisation", url: "https://visualgo.net/", type: "tool" }
+    { title: "Visualgo — Algorithm Visualisation", url: "https://visualgo.net/", type: "tool" },
+    { title: "Rust std::collections Documentation", url: "https://doc.rust-lang.org/std/collections/index.html", type: "official" },
+    { title: "Python Time Complexity Cheat Sheet — wiki.python.org", url: "https://wiki.python.org/moin/TimeComplexity", type: "article" },
+    { title: "MIT OpenCourseWare — Introduction to Algorithms (6.006)", url: "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/", type: "course" },
+    { title: "Big-O Cheat Sheet", url: "https://www.bigocheatsheet.com/", type: "article" }
   ],
 
   quiz: [

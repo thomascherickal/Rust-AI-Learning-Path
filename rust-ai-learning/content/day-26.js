@@ -136,7 +136,7 @@ print(f"Rust ext:       {rust_time*1000:.1f}ms")
 print(f"Native Polars:  {polars_time*1000:.1f}ms")
 print(f"Pandas:         {pandas_time*1000:.1f}ms")</code></pre>
 
-<div class="info-box tip">💡 <strong>Zero-Copy Arrow:</strong> PyO3-Polars passes DataFrames as raw Apache Arrow buffers. The data is not copied across the Python-Rust boundary — only the metadata pointer is transferred. This makes even large DataFrames (100M+ rows) extremely cheap to pass to Rust.</div>`,,
+<div class="info-box tip">💡 <strong>Zero-Copy Arrow:</strong> PyO3-Polars passes DataFrames as raw Apache Arrow buffers. The data is not copied across the Python-Rust boundary — only the metadata pointer is transferred. This makes even large DataFrames (100M+ rows) extremely cheap to pass to Rust.</div>`,
 
   project: {
     icon: "\ud83e\udd80",
@@ -155,13 +155,19 @@ print(f"Pandas:         {pandas_time*1000:.1f}ms")</code></pre>
         "maturin develop --release to install into current venv",
         "Write Python benchmark comparing all three implementations",
         "Run benchmark and record results in a markdown table"]
-  }
+  },
 
   resources: [
     { title: "pyo3-polars crate documentation", url: "https://docs.rs/pyo3-polars/latest/pyo3_polars/", type: "official" },
     { title: "Polars Plugin Guide", url: "https://docs.pola.rs/user-guide/plugins/", type: "official" },
     { title: "Maturin \u2014 Building Python Extensions", url: "https://www.maturin.rs/distribution.html", type: "official" },
-    { title: "PyO3 Guide \u2014 Calling Rust from Python", url: "https://pyo3.rs/v0.21.2/python_from_rust.html", type: "official" }
+    { title: "PyO3 Guide \u2014 Calling Rust from Python", url: "https://pyo3.rs/v0.21.2/python_from_rust.html", type: "official" },
+    { title: "Rayon crate documentation", url: "https://docs.rs/rayon/latest/rayon/", type: "official" },
+    { title: "Rayon GitHub Repository", url: "https://github.com/rayon-rs/rayon", type: "github" },
+    { title: "Polars Python API Reference", url: "https://docs.pola.rs/py-polars/html/reference/", type: "official" },
+    { title: "Apache Arrow Columnar Format Specification", url: "https://arrow.apache.org/docs/format/Columnar.html", type: "doc" },
+    { title: "PyO3 GitHub Repository", url: "https://github.com/PyO3/pyo3", type: "github" },
+    { title: "Maturin GitHub Repository", url: "https://github.com/PyO3/maturin", type: "github" }
   ],
 
   exercises: [

@@ -228,7 +228,11 @@ def hybrid_complete(prompt: str, model_local: str = "phi4-mini",
     { title: "LM Studio — Local AI GUI", url: "https://lmstudio.ai/", type: "tool" },
     { title: "Jan — Offline-First Local AI Desktop App", url: "https://jan.ai/", type: "tool" },
     { title: "LocalAI — Self-Hosted OpenAI Replacement", url: "https://localai.io/", type: "tool" },
-    { title: "llama-cpp-python Documentation", url: "https://llama-cpp-python.readthedocs.io/", type: "official" }
+    { title: "llama-cpp-python Documentation", url: "https://llama-cpp-python.readthedocs.io/", type: "official" },
+    { title: "Ollama — GitHub Repository", url: "https://github.com/ollama/ollama", type: "github" },
+    { title: "r/LocalLLaMA — Community Hardware Benchmarks", url: "https://www.reddit.com/r/LocalLLaMA/", type: "article" },
+    { title: "GGUF Format Documentation", url: "https://github.com/ggerganov/ggml/blob/master/docs/gguf.md", type: "article" },
+    { title: "OpenAI-Compatible API — Ollama Docs", url: "https://github.com/ollama/ollama/blob/main/docs/openai.md", type: "official" }
   ],
 
   quiz: [

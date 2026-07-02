@@ -380,6 +380,19 @@ impl TaskManager {
     }
   ],
 
+  resources: [
+    { title: "The Rust Book — Defining Structs", url: "https://doc.rust-lang.org/book/ch05-00-structs.html", type: "official" },
+    { title: "The Rust Book — Method Syntax", url: "https://doc.rust-lang.org/book/ch05-03-method-syntax.html", type: "official" },
+    { title: "The Rust Book — Enums and Pattern Matching", url: "https://doc.rust-lang.org/book/ch06-00-enums.html", type: "official" },
+    { title: "The Rust Book — The match Control Flow Construct", url: "https://doc.rust-lang.org/book/ch06-02-match.html", type: "official" },
+    { title: "The Rust Book — Concise Control Flow with if let", url: "https://doc.rust-lang.org/book/ch06-03-if-let.html", type: "official" },
+    { title: "The Rust Book — Recoverable Errors with Result", url: "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html", type: "official" },
+    { title: "Rust by Example — Enums", url: "https://doc.rust-lang.org/rust-by-example/custom_types/enum.html", type: "official" },
+    { title: "Rust by Example — match", url: "https://doc.rust-lang.org/rust-by-example/flow_control/match.html", type: "official" },
+    { title: "std::option::Option Documentation", url: "https://doc.rust-lang.org/std/option/enum.Option.html", type: "official" },
+    { title: "std::result::Result Documentation", url: "https://doc.rust-lang.org/std/result/enum.Result.html", type: "official" }
+  ],
+
   quiz: [
     {
       question: "What is the key difference between Option<T> and null (in languages like Java)?",

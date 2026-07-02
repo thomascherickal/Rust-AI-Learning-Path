@@ -133,7 +133,7 @@ fn run_group(file: &amp;str, by_col: &amp;str, agg_col: &amp;str) -&gt; Result&l
     Ok(())
 }</code></pre>
 
-<div class="info-box tip">💡 <strong>LazyFrame vs DataFrame:</strong> Always prefer <code>LazyFrame</code> in production pipelines. Polars optimises the query plan — pushing filters before aggregations, eliminating unused columns, and parallelising operations. Call <code>.collect()</code> only at the very end.</div>`,,
+<div class="info-box tip">💡 <strong>LazyFrame vs DataFrame:</strong> Always prefer <code>LazyFrame</code> in production pipelines. Polars optimises the query plan — pushing filters before aggregations, eliminating unused columns, and parallelising operations. Call <code>.collect()</code> only at the very end.</div>`,
 
   project: {
     icon: "\ud83d\udcca",
@@ -159,7 +159,7 @@ fn run_group(file: &amp;str, by_col: &amp;str, agg_col: &amp;str) -&gt; Result&l
         "Add colored terminal output using the colored crate",
         "Generate a 1M row synthetic CSV and test all subcommands",
         "Build release binary and measure execution time"]
-  }
+  },
 
   resources: [
     { title: "Polars User Guide", url: "https://docs.pola.rs/", type: "official" },
@@ -167,7 +167,11 @@ fn run_group(file: &amp;str, by_col: &amp;str, agg_col: &amp;str) -&gt; Result&l
     { title: "Clap 4.x Derive Tutorial", url: "https://docs.rs/clap/latest/clap/_derive/index.html", type: "official" },
     { title: "Apache Arrow Memory Format", url: "https://arrow.apache.org/docs/format/Columnar.html", type: "article" },
     { title: "Polars vs Pandas Benchmarks", url: "https://pola.rs/posts/benchmarks/", type: "article" },
-    { title: "serde_json Documentation", url: "https://docs.rs/serde_json/latest/serde_json/", type: "official" }
+    { title: "serde_json Documentation", url: "https://docs.rs/serde_json/latest/serde_json/", type: "official" },
+    { title: "Command Line Applications in Rust (Rust CLI Book)", url: "https://rust-cli.github.io/book/", type: "official" },
+    { title: "Clap GitHub Repository", url: "https://github.com/clap-rs/clap", type: "official" },
+    { title: "Polars GitHub Repository", url: "https://github.com/pola-rs/polars", type: "official" },
+    { title: "csv Crate Documentation", url: "https://docs.rs/csv/latest/csv/", type: "official" }
   ],
 
   exercises: [

@@ -150,7 +150,8 @@ export default {
     { title: "Rust Users Forum — Community Support", url: "https://users.rust-lang.org/", type: "official" },
     { title: "HuggingFace Discord — ML Community", url: "https://huggingface.co/join/discord", type: "official" },
     { title: "Andrej Karpathy YouTube — Neural Networks from Scratch", url: "https://www.youtube.com/@AndrejKarpathy", type: "article" },
-    { title: "Weights and Biases Reports — ML Engineering Deep Dives", url: "https://wandb.ai/site/reports", type: "article" }
+    { title: "Weights and Biases Reports — ML Engineering Deep Dives", url: "https://wandb.ai/site/reports", type: "article" },
+    { title: "Machine Learning Interviews Book — Chip Huyen (GitHub, free)", url: "https://github.com/chiphuyen/ml-interviews-book", type: "tool" }
   ],
 
   quiz: [

@@ -179,7 +179,7 @@ async def review_code(code: str, language: str = "python") -> dict:
     review = await ollama_chat(
         model="phi4-mini",
         system="You are a senior engineer. Review code for: bugs, security issues, performance problems, and style. Be specific and actionable.",
-        prompt=f"Review this {language} code:\n\n```{language}\n{code}\n```",
+        prompt=f"Review this {language} code:\n\n\`\`\`{language}\n{code}\n\`\`\`",
     )
     return {"review": review, "model": "phi4-mini", "location": "local"}
 
@@ -234,7 +234,11 @@ Return:
     { title: "PrivateGPT Source Code Reference", url: "https://github.com/zylon-ai/private-gpt", type: "tool" },
     { title: "Docker Compose Health Checks", url: "https://docs.docker.com/compose/compose-file/05-services/#healthcheck", type: "official" },
     { title: "Progressive Web Apps — MDN", url: "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps", type: "official" },
-    { title: "FastAPI CORS and Docker Networking", url: "https://fastapi.tiangolo.com/tutorial/cors/", type: "official" }
+    { title: "FastAPI CORS and Docker Networking", url: "https://fastapi.tiangolo.com/tutorial/cors/", type: "official" },
+    { title: "Docker Compose — Networking Documentation", url: "https://docs.docker.com/compose/networking/", type: "official" },
+    { title: "Streamlit Documentation", url: "https://docs.streamlit.io/", type: "official" },
+    { title: "Ollama Model Library", url: "https://ollama.com/library", type: "official" },
+    { title: "Docker — Multi-Container Apps Best Practices", url: "https://docs.docker.com/compose/", type: "official" }
   ],
 
   quiz: [

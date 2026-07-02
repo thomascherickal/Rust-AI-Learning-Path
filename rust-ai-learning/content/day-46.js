@@ -116,7 +116,7 @@ jobs:
           workload_identity_provider: projects/123456/locations/global/workloadIdentityPools/github/providers/github
           service_account: github-actions@my-gcp-project.iam.gserviceaccount.com
       - name: Configure Docker for Artifact Registry
-        run: gcloud auth configure-docker ${{ env.REGISTRY }} --quiet
+        run: gcloud auth configure-docker \${{ env.REGISTRY }} --quiet
       - name: Build and push image (git SHA + latest tags)
         run: |
           SHORT_SHA=$(echo $GITHUB_SHA | cut -c1-8)
@@ -143,8 +143,8 @@ jobs:
         run: |
           SHORT_SHA=$(echo $GITHUB_SHA | cut -c1-8)
           gcloud run deploy inference-api \
-            --image ${{ env.IMAGE }}:$SHORT_SHA \
-            --region ${{ env.REGION }} \
+            --image \${{ env.IMAGE }}:$SHORT_SHA \
+            --region \${{ env.REGION }} \
             --platform managed \
             --allow-unauthenticated \
             --memory 1Gi \
@@ -153,7 +153,7 @@ jobs:
             --revision-suffix rev-$SHORT_SHA \
             --traffic=latest=100
       - name: Print deployed URL
-        run: gcloud run services describe inference-api --region=${{ env.REGION }} --format="value(status.url)"</code></pre>
+        run: gcloud run services describe inference-api --region=\${{ env.REGION }} --format="value(status.url)"</code></pre>
 
 <h3>Multi-Stage Dockerfile for FastAPI ML Service</h3>
 <p>A two-stage build keeps the final image small (no compiler toolchain, no build dependencies). The builder stage installs heavy ML libraries; the runtime stage copies only the installed packages and application code.</p>
@@ -243,7 +243,7 @@ def test_inference_latency(model, test_data):
 <p>Use a dual-tag strategy: <code>git-SHA</code> for immutable traceability and <code>latest</code> for convenience. For production releases, add a semver tag derived from a Git tag event:</p>
 <pre><code class="language-bash"># In a release-triggered workflow:
 # on: push: tags: ['v*.*.*']
-VERSION=${GITHUB_REF#refs/tags/}   # e.g. v1.3.0
+VERSION=\${GITHUB_REF#refs/tags/}   # e.g. v1.3.0
 docker tag $IMAGE:$SHORT_SHA $IMAGE:$VERSION
 docker push $IMAGE:$VERSION</code></pre>
 
@@ -319,7 +319,9 @@ gcloud run services update-traffic inference-api \
     { title: "Workload Identity Federation for GitHub Actions", url: "https://cloud.google.com/blog/products/identity-security/enabling-keyless-authentication-from-github-actions", type: "article" },
     { title: "pytest-benchmark Documentation", url: "https://pytest-benchmark.readthedocs.io/en/latest/", type: "tool" },
     { title: "Google GitHub Actions Auth", url: "https://github.com/google-github-actions/auth", type: "tool" },
-    { title: "Continuous Delivery for Machine Learning (CD4ML)", url: "https://martinfowler.com/articles/cd4ml.html", type: "article" }
+    { title: "Continuous Delivery for Machine Learning (CD4ML)", url: "https://martinfowler.com/articles/cd4ml.html", type: "article" },
+    { title: "GitHub Actions — Workflow Syntax Reference", url: "https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions", type: "official" },
+    { title: "CML (Continuous Machine Learning) — GitHub Repository", url: "https://github.com/iterative/cml", type: "tool" }
   ],
 
   quiz: [

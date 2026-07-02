@@ -114,7 +114,11 @@ export default {
     { title: "docs.rs — Rust Crate Documentation", url: "https://docs.rs/", type: "official" },
     { title: "Rustlings Exercises", url: "https://github.com/rust-lang/rustlings", type: "tool" },
     { title: "Jon Gjengset YouTube Channel", url: "https://www.youtube.com/@jonhoo", type: "video" },
-    { title: "This Week in Rust", url: "https://this-week-in-rust.org/", type: "article" }
+    { title: "This Week in Rust", url: "https://this-week-in-rust.org/", type: "article" },
+    { title: "std::iter Module Documentation", url: "https://doc.rust-lang.org/std/iter/index.html", type: "official" },
+    { title: "std::iter::Iterator Trait Documentation", url: "https://doc.rust-lang.org/std/iter/trait.Iterator.html", type: "official" },
+    { title: "Rust by Example — Closures", url: "https://doc.rust-lang.org/rust-by-example/fn/closures.html", type: "official" },
+    { title: "Rust by Example — Iterators", url: "https://doc.rust-lang.org/rust-by-example/trait/iter.html", type: "official" }
   ],
 
   exercises: [

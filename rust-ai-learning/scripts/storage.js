@@ -3,7 +3,7 @@
 // All app state persisted here
 // ═══════════════════════════════════════════════════════════════
 
-const PREFIX = 'rust_ai_60day_';
+const PREFIX = 'rust_ai_90day_';
 
 const KEYS = {
   COMPLETED:   PREFIX + 'completed',
@@ -15,6 +15,7 @@ const KEYS = {
   THEME:       PREFIX + 'theme',
   ACTIVITY:    PREFIX + 'activity',
   OBJ_CHECKS:  PREFIX + 'obj_checks',
+  START_DATE:  PREFIX + 'start_date',
 };
 
 function get(key, fallback = null) {
@@ -171,6 +172,19 @@ export function getTheme() {
 
 export function saveTheme(theme) {
   set(KEYS.THEME, theme);
+}
+
+// ── Schedule Start Date ──
+export function getStartDate() {
+  return get(KEYS.START_DATE, null); // null = use default from syllabus.js
+}
+
+export function saveStartDate(dateStr) {
+  set(KEYS.START_DATE, dateStr);
+}
+
+export function clearStartDate() {
+  localStorage.removeItem(KEYS.START_DATE);
 }
 
 // ── Reset (for dev/testing) ──

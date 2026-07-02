@@ -115,6 +115,9 @@
       <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
         <span id="themeIcon">☀️</span> Toggle Theme
       </button>
+      <button class="schedule-btn" id="changeScheduleBtn" aria-label="Change schedule start date">
+        📅 Change Schedule
+      </button>
       <div class="author-credit">
         <span>By <a href="https://www.patreon.com/thomascherickal" target="_blank" rel="noopener">Thomas Cherickal</a></span>
       </div>
@@ -245,6 +248,68 @@
        TOAST NOTIFICATIONS
   ═══════════════════════════════════════ -->
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ═══════════════════════════════════════
+       CHANGE SCHEDULE MODAL
+  ═══════════════════════════════════════ -->
+  <div class="schedule-modal-overlay" id="scheduleModal" hidden role="dialog"
+       aria-modal="true" aria-labelledby="scheduleModalTitle">
+    <div class="schedule-modal-card">
+      <div class="schedule-modal-header">
+        <span class="schedule-modal-icon">📅</span>
+        <h2 class="schedule-modal-title" id="scheduleModalTitle">Change Schedule</h2>
+        <button class="schedule-modal-close" id="scheduleModalClose" aria-label="Close">×</button>
+      </div>
+
+      <div class="schedule-modal-body">
+        <p class="schedule-modal-desc">
+          Choose the date you want <strong>Day 1</strong> to fall on.
+          The entire 90-day curriculum (Mon–Fri only) will be shifted accordingly.
+          Your progress, notes, and quiz scores are <em>not</em> affected.
+        </p>
+
+        <div class="schedule-field">
+          <label class="schedule-label" for="scheduleDate">📆 New Start Date (Day 1)</label>
+          <input type="date" id="scheduleDate" class="schedule-date-input"
+                 aria-describedby="scheduleDateHint" />
+          <span class="schedule-hint" id="scheduleDateHint">Weekends are automatically skipped. Course runs Mon–Fri.</span>
+        </div>
+
+        <div class="schedule-preview" id="schedulePreview" hidden>
+          <div class="preview-row">
+            <span class="preview-label">Day 1:</span>
+            <span class="preview-val" id="prevDay1"></span>
+          </div>
+          <div class="preview-row">
+            <span class="preview-label">Day 30:</span>
+            <span class="preview-val" id="prevDay30"></span>
+          </div>
+          <div class="preview-row">
+            <span class="preview-label">Day 60:</span>
+            <span class="preview-val" id="prevDay60"></span>
+          </div>
+          <div class="preview-row">
+            <span class="preview-label">Day 90 (Graduation):</span>
+            <span class="preview-val" id="prevDay90"></span>
+          </div>
+        </div>
+
+        <div class="schedule-cli">
+          <span class="schedule-cli-label">💻 Terminal alternative:</span>
+          <code class="schedule-cli-cmd" id="scheduleCliCmd">python3 update_dates.py --start YYYY-MM-DD</code>
+          <button class="schedule-cli-copy" id="scheduleCliCopy" title="Copy to clipboard">📋 Copy</button>
+        </div>
+      </div>
+
+      <div class="schedule-modal-footer">
+        <button class="btn btn-ghost" id="scheduleReset">Reset to Default</button>
+        <div style="display:flex;gap:0.75rem">
+          <button class="btn btn-secondary" id="scheduleCancel">Cancel</button>
+          <button class="btn btn-primary" id="scheduleApply">Apply Schedule</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ═══════════════════════════════════════
        SYLLABUS DATA (embedded for offline use)

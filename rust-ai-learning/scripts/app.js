@@ -5,9 +5,10 @@
 
 import { SYLLABUS, PHASES, TECH_CARDS } from '../data/syllabus.js';
 import * as storage from './storage.js';
+import { saveStartDate, clearStartDate, getStartDate } from './storage.js';
 import { getTodayLesson, getCurrentDay, getNextDay, getPrevDay,
          getDaysForPhase, getThisWeekDays, humanDate, shortDate,
-         relativeDate, isToday, isInPast, setupNoonCheck } from './scheduler.js';
+         relativeDate, isToday, isInPast, setupNoonCheck, applyStartDate } from './scheduler.js';
 import { loadDayContent, renderDayContent } from './content-loader.js';
 import {
   showToast, setBreadcrumb, showView, setActiveNav,
@@ -27,6 +28,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Mobile sidebar
   initMobileSidebar();
 
+  // Schedule modal
+  setupScheduleModal();
+
   // Register global callbacks (used by inline handlers in content)
   window.__toggleComplete = toggleComplete;
   window.__setObjCheck = (day, idx, checked) => storage.setObjCheck(day, idx, checked);
@@ -44,6 +48,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupNoonCheck((lesson) => {
     showToast(`📚 Noon Digest: Today's lesson — "${lesson.title}"`, 'info', 8000);
   });
+
+  // Expose syllabus ref for schedule modal
+  window.__syllabusRef = { SYLLABUS };
 
   // Handle hash routing on load
   handleHash();
@@ -764,6 +771,174 @@ function escHtml(str) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
+}
+
+// ── Schedule Modal Controller ──
+function setupScheduleModal() {
+  const modal    = document.getElementById('scheduleModal');
+  const openBtn  = document.getElementById('changeScheduleBtn');
+  const closeBtn = document.getElementById('scheduleModalClose');
+  const cancelBtn= document.getElementById('scheduleCancel');
+  const applyBtn = document.getElementById('scheduleApply');
+  const resetBtn = document.getElementById('scheduleReset');
+  const dateInput= document.getElementById('scheduleDate');
+  const preview  = document.getElementById('schedulePreview');
+  const cliCmd   = document.getElementById('scheduleCliCmd');
+  const cliCopy  = document.getElementById('scheduleCliCopy');
+
+  if (!modal || !openBtn) return;
+
+  // ── Helpers ──
+  function nextWeekday(d) {
+    const dt = new Date(d);
+    dt.setHours(0, 0, 0, 0);
+    while (dt.getDay() === 0 || dt.getDay() === 6) dt.setDate(dt.getDate() + 1);
+    return dt;
+  }
+
+  function addWeekdays(start, n) {
+    const d = new Date(start);
+    d.setHours(0, 0, 0, 0);
+    let added = 0;
+    while (added < n) {
+      d.setDate(d.getDate() + 1);
+      if (d.getDay() !== 0 && d.getDay() !== 6) added++;
+    }
+    return d;
+  }
+
+  function fmtDate(d) {
+    return d.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  function toYMD(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${dd}`;
+  }
+
+  // ── Populate input with current start date ──
+  function refreshInput() {
+    const saved = getStartDate();
+    if (saved) {
+      dateInput.value = saved;
+    } else if (SYLLABUS[0] && SYLLABUS[0].date) {
+      dateInput.value = SYLLABUS[0].date;
+    }
+    updatePreview();
+  }
+
+  // ── Live preview computation ──
+  function updatePreview() {
+    const val = dateInput.value;
+    if (!val) { preview.setAttribute('hidden', ''); return; }
+
+    const base = nextWeekday(new Date(val + 'T00:00:00'));
+    const day1  = base;
+    const day30 = addWeekdays(base, 29);
+    const day60 = addWeekdays(base, 59);
+    const day90 = addWeekdays(base, 89);
+
+    document.getElementById('prevDay1').textContent  = fmtDate(day1);
+    document.getElementById('prevDay30').textContent = fmtDate(day30);
+    document.getElementById('prevDay60').textContent = fmtDate(day60);
+    document.getElementById('prevDay90').textContent = fmtDate(day90);
+
+    // Update CLI snippet
+    if (cliCmd) cliCmd.textContent = `python3 update_dates.py --start ${toYMD(day1)}`;
+
+    preview.removeAttribute('hidden');
+  }
+
+  // ── Open ──
+  function openModal() {
+    refreshInput();
+    modal.removeAttribute('hidden');
+    dateInput.focus();
+  }
+
+  // ── Close ──
+  function closeModal() {
+    modal.setAttribute('hidden', '');
+  }
+
+  // ── Apply ──
+  function applySchedule() {
+    const val = dateInput.value;
+    if (!val) {
+      showToast('⚠️ Please select a start date first.', 'error');
+      return;
+    }
+    const base = nextWeekday(new Date(val + 'T00:00:00'));
+    const dateStr = toYMD(base);
+    saveStartDate(dateStr);
+    applyStartDate(dateStr);
+    closeModal();
+
+    // Refresh whichever view is active
+    updateProgressUI();
+    updateStreakUI();
+    updateTodayBadge();
+    // Re-render the current view
+    handleHash();
+
+    showToast(`📅 Schedule updated — Day 1 is now ${fmtDate(base)}`, 'success', 5000);
+  }
+
+  // ── Reset to default ──
+  function resetSchedule() {
+    clearStartDate();
+    applyStartDate(null);
+    closeModal();
+    updateProgressUI();
+    updateStreakUI();
+    updateTodayBadge();
+    handleHash();
+    showToast('🔄 Schedule reset to default start date.', 'info', 4000);
+  }
+
+  // ── Event listeners ──
+  openBtn.addEventListener('click', openModal);
+  closeBtn.addEventListener('click', closeModal);
+  cancelBtn.addEventListener('click', closeModal);
+  applyBtn.addEventListener('click', applySchedule);
+  resetBtn.addEventListener('click', resetSchedule);
+
+  // Close on backdrop click
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  // Close on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hasAttribute('hidden')) closeModal();
+  });
+
+  // Live preview on date change
+  dateInput.addEventListener('input', updatePreview);
+  dateInput.addEventListener('change', updatePreview);
+
+  // Copy CLI command
+  if (cliCopy) {
+    cliCopy.addEventListener('click', () => {
+      const cmd = cliCmd?.textContent || '';
+      navigator.clipboard.writeText(cmd).then(() => {
+        cliCopy.textContent = '✅ Copied!';
+        setTimeout(() => { cliCopy.textContent = '📋 Copy'; }, 2000);
+      }).catch(() => {
+        // Fallback for non-HTTPS
+        const ta = document.createElement('textarea');
+        ta.value = cmd;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        cliCopy.textContent = '✅ Copied!';
+        setTimeout(() => { cliCopy.textContent = '📋 Copy'; }, 2000);
+      });
+    });
+  }
 }
 
 // Expose for inline onclick attributes

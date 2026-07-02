@@ -4,6 +4,33 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { SYLLABUS, START_DATE } from '../data/syllabus.js';
+import { getStartDate } from './storage.js';
+
+// ── Apply custom start date from localStorage (if set) ──
+// Stamps every SYLLABUS entry with an updated .date and .weekday
+export function applyStartDate(customDateStr) {
+  const wdNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const raw = customDateStr || getStartDate();
+  const base = raw ? new Date(raw + 'T00:00:00') : new Date(START_DATE);
+  base.setHours(0, 0, 0, 0);
+
+  let curr = new Date(base);
+  // Skip to first weekday
+  while (curr.getDay() === 0 || curr.getDay() === 6) curr.setDate(curr.getDate() + 1);
+
+  for (let i = 0; i < SYLLABUS.length; i++) {
+    const y = curr.getFullYear();
+    const m = String(curr.getMonth() + 1).padStart(2, '0');
+    const d = String(curr.getDate()).padStart(2, '0');
+    SYLLABUS[i].date    = `${y}-${m}-${d}`;
+    SYLLABUS[i].weekday = wdNames[curr.getDay()];
+    curr.setDate(curr.getDate() + 1);
+    while (curr.getDay() === 0 || curr.getDay() === 6) curr.setDate(curr.getDate() + 1);
+  }
+}
+
+// Apply on module load (respects any override in localStorage)
+applyStartDate();
 
 // Returns today's curriculum day object (or null if weekend/before start/after end)
 export function getTodayLesson() {

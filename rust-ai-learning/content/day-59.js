@@ -9,7 +9,7 @@ export default {
   type: "lesson",
   title: "Advanced Integration: Connecting Data to Model to Serve to Monitor to Secure",
   shortTitle: "Full-Stack AI Integration",
-  description: "Synthesise all 60 days into a coherent full-stack AI system architecture — from data mesh foundations through feature platforms, model planes, serving layers, AI application patterns, observability stacks, GitOps deployment, and DevSecOps security posture.",
+  description: "Synthesise all 60 days into a coherent full-stack AI system architecture — from data mesh foundations through feature platforms, model planes, serving layers, AI application patterns, observability stacks, GitOps deployment, and SecOps security posture.",
   topics: ["end-to-end-architecture", "data-mesh", "feature-platform", "model-mesh", "observability-stack", "security-posture"],
   estimatedTime: "4 hours",
   difficulty: "expert",
@@ -37,7 +37,7 @@ export default {
   <tr><td>5</td><td>AI Application Plane</td><td>Router, RAG, Guardrails, design patterns</td><td>57-58</td></tr>
   <tr><td>6</td><td>Observability Plane</td><td>Langfuse, Evidently, Prometheus, Grafana</td><td>51-52, 58</td></tr>
   <tr><td>7</td><td>Deployment Plane (GitOps)</td><td>ArgoCD, Helm, progressive delivery</td><td>46-47</td></tr>
-  <tr><td>8</td><td>Security Plane (DevSecOps)</td><td>Container scanning, SBOM, secrets, Falco</td><td>53-55</td></tr>
+  <tr><td>8</td><td>Security Plane (SecOps)</td><td>Container scanning, SBOM, secrets, Falco</td><td>53-55</td></tr>
 </table>
 
 <h3>Layer 1: Data Plane — Where Everything Starts</h3>
@@ -58,7 +58,7 @@ export default {
   <li><strong>Domain Ownership</strong>: each product team owns the data they produce. In Days 49-50, this means each team owns their dbt models and Airflow DAGs rather than a central data engineering team owning everything.</li>
   <li><strong>Data as a Product</strong>: data is treated with the same quality standards as software — SLAs, versioning, documentation, testing. Great Expectations enforces the quality contract.</li>
   <li><strong>Self-Serve Infrastructure</strong>: the platform team provides tools (Feast, MLflow, Airflow) that domain teams use autonomously, without needing the platform team's involvement for every pipeline.</li>
-  <li><strong>Federated Governance</strong>: global policies (PII handling, data retention) are enforced centrally, but domain teams have autonomy within those policies. DevSecOps tooling (Days 53-55) implements the governance layer.</li>
+  <li><strong>Federated Governance</strong>: global policies (PII handling, data retention) are enforced centrally, but domain teams have autonomy within those policies. SecOps tooling (Days 53-55) implements the governance layer.</li>
 </ul>
 
 <h3>How ML Systems Fail: The Technical Debt Paper</h3>

@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════
-// DAY 54 — Project 23: DevSecOps Pipeline — Trivy, Snyk & OWASP ZAP
+// DAY 54 — Project 23: SecOps Pipeline — Trivy, Snyk & OWASP ZAP
 // Phase 4, Week 11 | Thursday | 6 hours
 // ═══════════════════════════════════════════════════════════════
 
@@ -10,16 +10,16 @@ export default {
   week: 11,
   weekday: "Thursday",
   type: "project",
-  title: "PROJECT 23: DevSecOps Pipeline — Trivy, Snyk & OWASP ZAP Integration",
-  shortTitle: "DevSecOps Pipeline",
-  description: "Build a complete DevSecOps pipeline integrating Trivy container scanning, Snyk dependency auditing, OWASP ZAP API scanning, image signing with Cosign, and SBOM generation — all automated in GitHub Actions.",
+  title: "PROJECT 23: SecOps Pipeline — Trivy, Snyk & OWASP ZAP Integration",
+  shortTitle: "SecOps Pipeline",
+  description: "Build a complete SecOps pipeline integrating Trivy container scanning, Snyk dependency auditing, OWASP ZAP API scanning, image signing with Cosign, and SBOM generation — all automated in GitHub Actions.",
   topics: ["trivy-scanning", "snyk-audit", "owasp-zap", "secrets-detection", "cosign-signing", "sbom-syft"],
   estimatedTime: "6 hours",
   difficulty: "advanced",
   techPills: ["docker", "python", "rust"],
 
   objectives: [
-    "Design a 7-stage DevSecOps pipeline integrating SAST, SCA, image scanning, DAST, image signing, SBOM generation, and secrets detection",
+    "Design a 7-stage SecOps pipeline integrating SAST, SCA, image scanning, DAST, image signing, SBOM generation, and secrets detection",
     "Configure Trivy to scan a Docker image and fail the pipeline on any CRITICAL severity CVE with a structured JSON report uploaded as a GitHub Actions artifact",
     "Run Snyk CLI to audit Python dependencies and a Rust Cargo.lock, interpreting the output to distinguish transitive from direct vulnerability sources",
     "Execute an OWASP ZAP API scan in CI against a deployed FastAPI service using its OpenAPI spec, failing on HIGH findings",
@@ -27,10 +27,10 @@ export default {
     "Generate a CycloneDX SBOM with Syft and attach it as a GitHub Release asset and GitHub Actions artifact"
   ],
 
-  theory: `<h3>1. DevSecOps Pipeline Architecture: Shift Left Security</h3>
-<p>DevSecOps integrates security at every stage of the development lifecycle rather than treating it as a final gate before deployment. The cost of fixing a vulnerability grows exponentially as it moves right: a bug caught by a developer's IDE costs minutes; the same bug found in production costs days plus incident response. "Shift left" means moving security checks earlier in the pipeline.</p>
+  theory: `<h3>1. SecOps Pipeline Architecture: Shift Left Security</h3>
+<p>SecOps integrates security at every stage of the development lifecycle rather than treating it as a final gate before deployment. The cost of fixing a vulnerability grows exponentially as it moves right: a bug caught by a developer's IDE costs minutes; the same bug found in production costs days plus incident response. "Shift left" means moving security checks earlier in the pipeline.</p>
 
-<p>A mature DevSecOps pipeline has 7 stages, each with a specific tool and failure policy:</p>
+<p>A mature SecOps pipeline has 7 stages, each with a specific tool and failure policy:</p>
 
 <ol>
   <li><strong>Code → SAST:</strong> semgrep, cargo audit, bandit run on every commit. Block on CRITICAL findings.</li>
@@ -295,11 +295,11 @@ echo "No secrets detected. Push allowed."
 EOF
 chmod +x .git/hooks/pre-push</code></pre>
 
-<h3>8. Full GitHub Actions DevSecOps Workflow YAML</h3>
+<h3>8. Full GitHub Actions SecOps Workflow YAML</h3>
 <p>Putting it all together — a complete security pipeline that runs on every push to main:</p>
 
-<pre><code class="language-yaml"># .github/workflows/devsecops.yml
-name: DevSecOps Pipeline
+<pre><code class="language-yaml"># .github/workflows/secops.yml
+name: SecOps Pipeline
 
 on:
   push:
@@ -416,7 +416,7 @@ jobs:
   project: {
     icon: "🛡️",
     num: 23,
-    title: "DevSecOps Pipeline — Trivy, Snyk & OWASP ZAP Integration",
+    title: "SecOps Pipeline — Trivy, Snyk & OWASP ZAP Integration",
     requirements: [
       "GitHub repository with the FastAPI ML service from Day 46 (Dockerfile, requirements.txt, Python source)",
       "GitHub Actions enabled with GITHUB_TOKEN having packages:write and id-token:write permissions",
@@ -427,7 +427,7 @@ jobs:
       "truffleHog v3 installed as a pre-push git hook locally"
     ],
     deliverables: [
-      ".github/workflows/devsecops.yml — Complete 7-stage GitHub Actions pipeline with all security tools",
+      ".github/workflows/secops.yml — Complete 7-stage GitHub Actions pipeline with all security tools",
       "trivy-results.json — Trivy scan output showing zero CRITICAL vulnerabilities (or documented mitigations)",
       "snyk-results.json — Snyk test output for Python and Docker image scan",
       "sbom.spdx.json — SPDX-format SBOM listing all components and their licenses",

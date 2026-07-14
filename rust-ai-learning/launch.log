@@ -197,3 +197,52 @@
 2026-07-02 15:47:27  Server already on :8765 — opening browser
 2026-07-02 15:47:27  Opening http://localhost:8765
 2026-07-02 15:47:27  Done
+2026-07-03 12:36:00  Starting HTTP server on :8765
+2026-07-03 12:36:01  Opening http://localhost:8765
+2026-07-03 12:36:01  Done
+127.0.0.1 - - [03/Jul/2026 12:36:02] "GET / HTTP/1.1" 304 -
+127.0.0.1 - - [03/Jul/2026 12:36:02] "GET /styles/main.css HTTP/1.1" 304 -
+127.0.0.1 - - [03/Jul/2026 12:36:02] "GET /styles/components.css HTTP/1.1" 304 -
+127.0.0.1 - - [03/Jul/2026 12:36:02] "GET /scripts/app.js HTTP/1.1" 304 -
+127.0.0.1 - - [03/Jul/2026 12:36:03] "GET /scripts/storage.js HTTP/1.1" 304 -
+127.0.0.1 - - [03/Jul/2026 12:36:03] "GET /scripts/scheduler.js HTTP/1.1" 304 -
+127.0.0.1 - - [03/Jul/2026 12:36:03] "GET /data/syllabus.js HTTP/1.1" 304 -
+127.0.0.1 - - [03/Jul/2026 12:36:03] "GET /scripts/content-loader.js HTTP/1.1" 304 -
+127.0.0.1 - - [03/Jul/2026 12:36:12] "GET /content/day-02.js HTTP/1.1" 200 -
+2026-07-14 15:03:24  Starting HTTP server on :8765
+2026-07-14 15:03:25  Opening http://localhost:8765
+2026-07-14 15:03:25  Done
+127.0.0.1 - - [14/Jul/2026 15:03:25] "GET / HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:03:25] "GET /styles/main.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:03:25] "GET /styles/components.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:03:25] "GET /styles/animations.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:03:25] "GET /scripts/app.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:03:26] "GET /data/syllabus.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:03:26] "GET /scripts/storage.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:03:26] "GET /scripts/scheduler.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:03:26] "GET /scripts/ui.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:03:26] "GET /scripts/content-loader.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:15:29] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jul/2026 15:15:29] "GET /styles/main.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:15:29] "GET /styles/components.css HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jul/2026 15:15:29] "GET /styles/animations.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:15:29] "GET /scripts/app.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jul/2026 15:15:29] "GET /data/syllabus.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jul/2026 15:15:29] "GET /scripts/storage.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:15:29] "GET /scripts/content-loader.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jul/2026 15:15:29] "GET /scripts/ui.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:15:29] "GET /scripts/scheduler.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:15:29] "GET /assets/favicon.svg HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:16:25] "GET /content/day-106.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jul/2026 15:29:38] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jul/2026 15:29:39] "GET /styles/components.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:29:39] "GET /scripts/app.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jul/2026 15:29:39] "GET /scripts/content-loader.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jul/2026 15:29:39] "GET /data/syllabus.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jul/2026 15:30:30] "GET /content/day-136.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jul/2026 15:31:12] "GET /content/day-150.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jul/2026 15:34:19] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jul/2026 15:34:19] "GET /scripts/app.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:34:19] "GET /styles/components.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jul/2026 15:34:19] "GET /data/syllabus.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jul/2026 15:34:19] "GET /scripts/content-loader.js HTTP/1.1" 304 -

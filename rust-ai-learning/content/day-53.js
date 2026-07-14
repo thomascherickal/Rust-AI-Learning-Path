@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════
-// DAY 53 — Lesson: Cybersecurity & DevSecOps
+// DAY 53 — Lesson: Cybersecurity & SecOps
 // Phase 4, Week 11 | Wednesday | 5 hours
 // ═══════════════════════════════════════════════════════════════
 
@@ -10,8 +10,8 @@ export default {
   week: 11,
   weekday: "Wednesday",
   type: "lesson",
-  title: "Cybersecurity & DevSecOps: Threat Modeling, SAST/DAST & Zero Trust",
-  shortTitle: "Security & DevSecOps",
+  title: "Cybersecurity & SecOps: Threat Modeling, SAST/DAST & Zero Trust",
+  shortTitle: "Security & SecOps",
   description: "Build a comprehensive security posture: apply STRIDE threat modeling to ML APIs, run SAST and DAST scans, implement Zero Trust with mTLS, generate SBOMs, and defend secrets from exposure.",
   topics: ["stride-threat-modeling", "owasp-top-10", "sast", "dast", "zero-trust", "sbom", "secrets-management", "falco"],
   estimatedTime: "5 hours",

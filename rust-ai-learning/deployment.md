@@ -37,7 +37,7 @@ A zero-dependency browser-based learning platform that guides you through a cura
 - **DevOps & MLOps** — GitHub Actions, Terraform, MLflow, DVC, Feast, Evidently
 - **AIOps & DataOps** — Apache Airflow, dbt, Great Expectations, anomaly detection
 - **GitOps & Platform Engineering** — ArgoCD, Flux, Backstage, progressive delivery
-- **Cybersecurity & DevSecOps** — STRIDE, Trivy, Snyk, OWASP ZAP, Cosign, SBOM
+- **Cybersecurity & SecOps** — STRIDE, Trivy, Snyk, OWASP ZAP, Cosign, SBOM
 - **ML & AI Design Patterns** — Feature stores, Router/Fallback/Ensemble, Guardrails, RAG patterns
 
 The platform runs entirely in the browser. All progress (completed days, notes, quiz scores, streaks) is stored in `localStorage` — no server, no login, no account.

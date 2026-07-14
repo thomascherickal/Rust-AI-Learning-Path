@@ -430,19 +430,19 @@ export const SYLLABUS = [
   },
   {
     day: 53, phase: 4, week: 11,
-    type: "lesson", title: "Cybersecurity & DevSecOps: Threat Modeling, SAST/DAST & Zero Trust",
-    shortTitle: "Security & DevSecOps", estimatedTime: "4 hours", difficulty: "advanced",
+    type: "lesson", title: "Cybersecurity & SecOps: Threat Modeling, SAST/DAST & Zero Trust",
+    shortTitle: "Security & SecOps", estimatedTime: "4 hours", difficulty: "advanced",
     techPills: ["rust", "python", "docker"],
     topics: ["stride-threat-modeling", "owasp-top-10", "sast", "dast", "zero-trust", "sbom", "secrets-management", "falco"],
     description: "Apply security-first engineering: STRIDE threat modeling, OWASP Top 10 mitigations, SAST/DAST pipeline integration, zero trust architecture, SBOM generation, and runtime security with Falco."
   },
   {
     day: 54, phase: 4, week: 11,
-    type: "project", title: "PROJECT 23: DevSecOps Pipeline — Trivy, Snyk & OWASP ZAP Integration",
-    shortTitle: "DevSecOps Pipeline", estimatedTime: "4 hours", difficulty: "advanced",
+    type: "project", title: "PROJECT 23: SecOps Pipeline — Trivy, Snyk & OWASP ZAP Integration",
+    shortTitle: "SecOps Pipeline", estimatedTime: "4 hours", difficulty: "advanced",
     techPills: ["docker", "python", "rust"],
     topics: ["trivy-scanning", "snyk-audit", "owasp-zap", "secrets-detection", "cosign-signing", "sbom-syft"],
-    description: "Build a complete DevSecOps pipeline: container scanning with Trivy, dependency auditing with Snyk, DAST testing with OWASP ZAP, image signing with Cosign, and SBOM with Syft."
+    description: "Build a complete SecOps pipeline: container scanning with Trivy, dependency auditing with Snyk, DAST testing with OWASP ZAP, image signing with Cosign, and SBOM with Syft."
   },
   {
     day: 55, phase: 4, week: 12,
@@ -482,7 +482,7 @@ export const SYLLABUS = [
     shortTitle: "Full-Stack AI Integration", estimatedTime: "4 hours", difficulty: "expert",
     techPills: ["rust", "python", "ai", "gcp", "docker"],
     topics: ["end-to-end-architecture", "data-mesh", "feature-platform", "model-mesh", "observability-stack", "security-posture"],
-    description: "Synthesize all 60 days into a coherent full-stack AI system architecture: data mesh to feature platform to model mesh to serving to observability to GitOps to DevSecOps."
+    description: "Synthesize all 60 days into a coherent full-stack AI system architecture: data mesh to feature platform to model mesh to serving to observability to GitOps to SecOps."
   },
   {
     day: 60, phase: 4, week: 12,
@@ -863,6 +863,366 @@ export const SYLLABUS = [
     techPills: ["python", "ai", "docker"],
     topics: ["end-to-end-loop", "scheduled-agent", "custom-skills", "hooks", "observability", "final-capstone"],
     description: "Ship a complete autonomous development loop: a scheduled Claude Code agent running a custom Skill and subagent pipeline, with hooks for safety, logging for observability, and a final course capstone write-up."
+  },
+  {
+    day: 106, phase: 11, week: 22,
+    type: "project", title: "PROJECT 41: Go Dev Environment & Tooling",
+    shortTitle: "Go Env & Tooling", estimatedTime: "4 hours", difficulty: "beginner",
+    techPills: ["golang", "docker"],
+    topics: ["go-toolchain", "go-modules", "docker", "golangci-lint", "workspaces"],
+    description: "Set up the Go development environment, understand modules and workspaces, configure golangci-lint, and dockerize a basic Go application."
+  },
+  {
+    day: 107, phase: 11, week: 22,
+    type: "lesson", title: "Go Syntax, Basic Types, Control Flow & Functions",
+    shortTitle: "Go Syntax & Types", estimatedTime: "4 hours", difficulty: "beginner",
+    techPills: ["golang"],
+    topics: ["syntax", "types", "control-flow", "functions", "multiple-returns"],
+    description: "Master basic Go syntax: variable declarations, standard types, control flow structures, and writing functions with multiple return values."
+  },
+  {
+    day: 108, phase: 11, week: 22,
+    type: "lesson", title: "Pointers, Structs, Arrays, Slices & Maps in Go",
+    shortTitle: "Data Structures in Go", estimatedTime: "4 hours", difficulty: "beginner",
+    techPills: ["golang"],
+    topics: ["pointers", "structs", "arrays", "slices", "maps", "memory-layout"],
+    description: "Understand Go's data containers: pointers, custom structs, arrays, dynamic slices, key-value maps, and memory allocations."
+  },
+  {
+    day: 109, phase: 11, week: 22,
+    type: "project", title: "PROJECT 42: CLI Task Manager in Go",
+    shortTitle: "Go CLI Task Manager", estimatedTime: "4 hours", difficulty: "beginner",
+    techPills: ["golang"],
+    topics: ["cli-flags", "json-storage", "file-io", "struct-tagging", "error-handling"],
+    description: "Build a command-line task manager in Go that parses flags, performs file I/O, and serializes task data to JSON."
+  },
+  {
+    day: 110, phase: 11, week: 22,
+    type: "lesson", title: "Methods, Interfaces & Object-Oriented Patterns in Go",
+    shortTitle: "Methods & Interfaces", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["golang"],
+    topics: ["methods", "interfaces", "struct-embedding", "polymorphism", "implicit-satisfaction"],
+    description: "Master Go's approach to polymorphism: custom methods on structures, implicit interface satisfaction, and composition via struct embedding."
+  },
+  {
+    day: 111, phase: 11, week: 23,
+    type: "project", title: "PROJECT 43: Go Concurrent Programming — Goroutines & Channels",
+    shortTitle: "Goroutines & Channels", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["golang"],
+    topics: ["goroutines", "channels", "select-statement", "buffered-channels", "concurrency"],
+    description: "Implement core concurrent patterns: launching lightweight goroutines, passing data via channels, and orchestrating multiple channels using select."
+  },
+  {
+    day: 112, phase: 11, week: 23,
+    type: "lesson", title: "Synchronization Primitives & the Go Race Detector",
+    shortTitle: "Go Synchronization", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["golang"],
+    topics: ["sync-mutex", "sync-waitgroup", "sync-once", "atomic", "race-detector"],
+    description: "Master shared memory access using standard sync primitives: Mutexes, WaitGroups, Once patterns, atomic operations, and detecting races."
+  },
+  {
+    day: 113, phase: 11, week: 23,
+    type: "lesson", title: "Defer, Panic, Recover & Custom Error Handling in Go",
+    shortTitle: "Errors & Panic in Go", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["golang"],
+    topics: ["defer", "panic", "recover", "error-interface", "sentinel-errors", "errors-wrap"],
+    description: "Learn Go error handling conventions: defer for resource cleanup, panic and recover for exceptions, sentinel errors, and wrapping errors."
+  },
+  {
+    day: 114, phase: 11, week: 23,
+    type: "project", title: "PROJECT 44: Concurrent Web Scraper / Crawler in Go",
+    shortTitle: "Concurrent Web Scraper", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["golang"],
+    topics: ["http-client", "html-parsing", "concurrency-limits", "sync-map", "rate-limiting"],
+    description: "Build a fast concurrent web scraper in Go that limits request concurrency, handles rate limits, and aggregates extracted page data."
+  },
+  {
+    day: 115, phase: 11, week: 23,
+    type: "lesson", title: "Go Modules, Package Structure & Testing Foundations",
+    shortTitle: "Modules & Testing", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["golang"],
+    topics: ["module-design", "internal-packages", "testing-package", "table-driven-tests", "benchmarking"],
+    description: "Configure proper Go package layout, hide logic using internal packages, write table-driven unit tests, and measure speed using standard benchmarks."
+  },
+  {
+    day: 116, phase: 11, week: 24,
+    type: "project", title: "PROJECT 45: REST API in Go with net/http",
+    shortTitle: "net/http REST API", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["golang"],
+    topics: ["net-http", "routing", "request-parsing", "middleware", "json-writing"],
+    description: "Construct a clean HTTP REST API from scratch using only Go's net/http package, handling routing, middleware, and request/response serialization."
+  },
+  {
+    day: 117, phase: 11, week: 24,
+    type: "lesson", title: "Database Access in Go: database/sql & pgx Connection Pools",
+    shortTitle: "Database Access in Go", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["golang"],
+    topics: ["database-sql", "pgx-pool", "sql-queries", "transactions", "migrations"],
+    description: "Connect to databases using pgx and database/sql, use connection pools, write SQL queries safely against injection, and manage database transactions."
+  },
+  {
+    day: 118, phase: 11, week: 24,
+    type: "lesson", title: "Go Context Package: Timeouts, Cancellations & Metadata",
+    shortTitle: "Go Context Package", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["golang"],
+    topics: ["context-withtimeout", "context-withcancel", "metadata-propagation", "http-context", "goroutine-leaks"],
+    description: "Master context propagation to handle request timeouts, bubble up cancellations, store scoped metadata, and prevent goroutine memory leaks."
+  },
+  {
+    day: 119, phase: 11, week: 24,
+    type: "project", title: "PROJECT 46: High-Performance Concurrent Web Server with DB Persistence",
+    shortTitle: "High-Perf DB Server", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang"],
+    topics: ["pgxpool", "sql-transactions", "concurrency-pooling", "graceful-shutdown", "context-handling"],
+    description: "Assemble a robust Go server that handles heavy request concurrency, runs database transactions, propagates context timeouts, and performs clean shutdown."
+  },
+  {
+    day: 120, phase: 11, week: 24,
+    type: "lesson", title: "Go Reflection, Generics & Metaprogramming",
+    shortTitle: "Reflection & Generics", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang"],
+    topics: ["reflect-package", "generics-type-params", "type-constraints", "any-interface", "code-generation"],
+    description: "Deep dive into dynamic Go: inspect structures via reflection, build reusable structures with Generics (type parameters/constraints), and compile-time code generation."
+  },
+  {
+    day: 121, phase: 11, week: 25,
+    type: "project", title: "PROJECT 47: gRPC Microservices with Protobuf in Go",
+    shortTitle: "Go gRPC Microservices", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang"],
+    topics: ["protobuf", "grpc-server", "grpc-client", "streaming-rpc", "grpc-middleware"],
+    description: "Build an efficient RPC microservice architecture using Protocol Buffers, unary and streaming gRPC methods, and client/server interceptor middlewares."
+  },
+  {
+    day: 122, phase: 11, week: 25,
+    type: "lesson", title: "Advanced Concurrency Patterns: Worker Pools, Pipelines & Fan-Out",
+    shortTitle: "Advanced Concurrency", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang"],
+    topics: ["worker-pools", "fan-in-fan-out", "pipeline-pattern", "context-cancel-pipeline", "generator-pattern"],
+    description: "Write highly complex async pipelines: map-reduce worker pools, data streaming pipelines, fan-in/fan-out models, and clean pipeline cancellation."
+  },
+  {
+    day: 123, phase: 11, week: 25,
+    type: "lesson", title: "Go Garbage Collection, Memory Tuning & Profiling",
+    shortTitle: "GC & Profiling in Go", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang"],
+    topics: ["garbage-collector", "gc-tuning", "pprof-profiling", "go-tool-trace", "escape-analysis"],
+    description: "Profile Go memory and CPU bottlenecks: understand Go escape analysis, configure GC variables, analyze pprof profiles, and inspect runtime traces."
+  },
+  {
+    day: 124, phase: 11, week: 25,
+    type: "project", title: "PROJECT 48: High-Throughput PubSub / Message Queue Server in Go",
+    shortTitle: "Go PubSub Server", estimatedTime: "4 hours", difficulty: "expert",
+    techPills: ["golang"],
+    topics: ["pubsub-pattern", "thread-safety", "broadcast-channels", "backpressure", "metrics-exporter"],
+    description: "Implement a highly optimized, custom PubSub / message broker in Go featuring topic channels, thread-safe message delivery, and client backpressure handles."
+  },
+  {
+    day: 125, phase: 11, week: 25,
+    type: "lesson", title: "Clean Architecture & Dependency Injection in Go",
+    shortTitle: "Clean Architecture", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang"],
+    topics: ["clean-architecture", "dependency-injection", "wire-tool", "repository-pattern", "domain-driven-design"],
+    description: "Organize large Go codebases: enforce boundary interfaces (repositories/use-cases), automate dependencies using compile-time Google Wire code generator."
+  },
+  {
+    day: 126, phase: 11, week: 26,
+    type: "project", title: "PROJECT 49: CLI App with Cobra and Viper",
+    shortTitle: "Cobra & Viper CLI", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["golang"],
+    topics: ["cobra-cli", "viper-config", "subcommands", "env-variables", "config-files"],
+    description: "Build a production-grade command line interface using Cobra, managing configurations via Viper, reading configs from YAML files and environment variables."
+  },
+  {
+    day: 127, phase: 11, week: 26,
+    type: "lesson", title: "Go Web Frameworks (Gin/Fiber/Echo) & GORM/Ent ORMs",
+    shortTitle: "Go Frameworks & ORMs", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["golang"],
+    topics: ["gin-framework", "fiber-framework", "gorm", "ent-orm", "orm-schema-modeling"],
+    description: "Explore the Go HTTP ecosystem: compare Gin and Fiber routing engines, model relational data, and perform database migrations with GORM and Ent."
+  },
+  {
+    day: 128, phase: 11, week: 26,
+    type: "lesson", title: "Logging, Metrics & Observability in Go: Zap, Prometheus & OpenTelemetry",
+    shortTitle: "Go Observability Stack", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang"],
+    topics: ["zap-logger", "prometheus-exporter", "opentelemetry", "metrics-tracing", "span-context"],
+    description: "Instrument your Go app for telemetry: configure high-speed Zap structured logging, export Prometheus metrics, and propagate OpenTelemetry span contexts."
+  },
+  {
+    day: 129, phase: 11, week: 26,
+    type: "project", title: "PROJECT 50: Observability-Enabled REST API with Gin & OpenTelemetry",
+    shortTitle: "Observed Gin API", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang"],
+    topics: ["gin-middleware", "zap-structured-logs", "otel-http", "prometheus-metrics", "trace-headers"],
+    description: "Deploy a Gin REST API equipped with Zap logger middleware, Prometheus endpoint exporter, and OpenTelemetry instrumentation tracing request lifecycles."
+  },
+  {
+    day: 130, phase: 11, week: 26,
+    type: "lesson", title: "Serialization Formats in Go: Protobuf, MsgPack & Gob",
+    shortTitle: "Go Serialization", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["golang"],
+    topics: ["protobuf-serialization", "msgpack", "gob-encoder", "benchmarking-formats", "zero-copy-deserialization"],
+    description: "Benchmark data serialization speeds and payload sizes: compare standard JSON with MsgPack, binary Gob encoders, and ProtoBuf payloads in Go."
+  },
+  {
+    day: 131, phase: 11, week: 27,
+    type: "project", title: "PROJECT 51: Custom Go SDK / API Client for OpenAI & Gemini APIs",
+    shortTitle: "Custom AI Go SDK", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang", "ai"],
+    topics: ["http-requests-stream", "openai-api-go", "gemini-api-go", "streaming-json", "client-retries"],
+    description: "Write a high-reliability Go wrapper/SDK client that interacts with OpenAI and Gemini API endpoints, supporting streaming JSON token responses."
+  },
+  {
+    day: 132, phase: 11, week: 27,
+    type: "lesson", title: "LLM Orchestration in Go: LangChainGo & Ollama Go API",
+    shortTitle: "LLM Orchestration in Go", estimatedTime: "4 hours", difficulty: "intermediate",
+    techPills: ["golang", "ai"],
+    topics: ["langchaingo", "ollama-go-client", "prompt-templates", "chains", "llm-agents"],
+    description: "Integrate LLMs in Go: build prompt templates and chains via LangChainGo, and launch local LLM models locally via the Ollama Go client library."
+  },
+  {
+    day: 133, phase: 11, week: 27,
+    type: "lesson", title: "Vector Databases in Go: Qdrant, Milvus & PGVector Client Interop",
+    shortTitle: "Vector Databases in Go", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang", "ai"],
+    topics: ["qdrant-go-sdk", "milvus-go-sdk", "pgvector-go", "vector-embeddings", "metadata-filters"],
+    description: "Perform semantic database searches in Go: store embeddings and execute ANNs using Qdrant/Milvus official Go SDKs and pgvector SQL clients."
+  },
+  {
+    day: 134, phase: 11, week: 27,
+    type: "project", title: "PROJECT 52: Multi-Document RAG System in Go with Qdrant",
+    shortTitle: "Multi-Doc Go RAG", estimatedTime: "5 hours", difficulty: "expert",
+    techPills: ["golang", "ai"],
+    topics: ["langchaingo-rag", "qdrant-vectors", "pdf-parsing", "semantic-search", "concurrency-ingestion"],
+    description: "Build an offline RAG engine in Go: concurrently parse documents, generate embeddings, store vector indexes in Qdrant, query context, and synthesize answers."
+  },
+  {
+    day: 135, phase: 11, week: 27,
+    type: "lesson", title: "Graduation, Go AI Deployments & Performance Optimization",
+    shortTitle: "Go AI Deployments", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang", "ai"],
+    topics: ["cloud-run-deployment", "docker-multi-stage-go", "concurrency-tuning", "performance-optimizations", "course-review"],
+    description: "Prepare Go AI apps for production: build minimal Docker scratch containers, tune runtime GOMAXPROCS concurrency, and review the full 135-day program."
+  },
+  {
+    day: 136, phase: 12, week: 28,
+    type: "project", title: "PROJECT 53: Neuro-Symbolic Cognitive Orchestrator — Part 1: Architecture & gRPC Pipelines",
+    shortTitle: "Go gRPC Orchestrator", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang", "rust", "python", "pytorch", "ai"],
+    topics: ["grpc-pipelines", "go-orchestrator", "gnn-reasoning", "multicore-scaling"],
+    description: "Design and implement the high-throughput Go gRPC orchestrator that routes user inputs and handles tool calling concurrency."
+  },
+  {
+    day: 137, phase: 12, week: 28,
+    type: "project", title: "PROJECT 53: Neuro-Symbolic Cognitive Orchestrator — Part 2: GNN Reasoning & Embeddings",
+    shortTitle: "GNN Reasoner", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "pytorch", "golang", "ai"],
+    topics: ["gnn-reasoning", "pytorch-gnn", "python-interop", "tensor-exchange"],
+    description: "Implement the Python-based Graph Neural Network (GNN) model using PyTorch to perform symbolic logical checks, embedding it into the Go orchestrator."
+  },
+  {
+    day: 138, phase: 12, week: 28,
+    type: "project", title: "PROJECT 53: Neuro-Symbolic Cognitive Orchestrator — Part 3: Tool Execution & E2E Validation",
+    shortTitle: "E2E Cognitive System", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang", "rust", "python", "pytorch", "ai"],
+    topics: ["tool-execution", "pprof-profiling", "system-testing", "e2e-benchmarks"],
+    description: "Build the parallel tool runner, profile execution latency with pprof, and validate the complete neuro-symbolic reasoning system."
+  },
+  {
+    day: 139, phase: 12, week: 28,
+    type: "project", title: "PROJECT 54: Self-Healing SecOps Agent Loop — Part 1: eBPF Monitoring & Log Scanners",
+    shortTitle: "Rust eBPF Monitor", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["rust", "security"],
+    topics: ["ebpf-monitoring", "falco-rules", "log-parsing", "anomaly-detection"],
+    description: "Construct the Rust daemon using eBPF or Falco log parsing to monitor container system calls and detect privilege escalation in real-time."
+  },
+  {
+    day: 140, phase: 12, week: 28,
+    type: "project", title: "PROJECT 54: Self-Healing SecOps Agent Loop — Part 2: Local SLM Patch Generator",
+    shortTitle: "SLM Patch Generator", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang", "rust", "ai", "slm"],
+    topics: ["local-slm-inference", "llama-cpp", "prompt-engineering", "patch-synthesis"],
+    description: "Deploy a local, quantized Gemma-3 model via llama.cpp, feeding security logs to generate automated fix suggestions and patch files."
+  },
+  {
+    day: 141, phase: 12, week: 29,
+    type: "project", title: "PROJECT 54: Self-Healing SecOps Agent Loop — Part 3: GitOps Remediation & ArgoCD",
+    shortTitle: "GitOps Self-Healing", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang", "rust", "gitops", "security"],
+    topics: ["gitops-automation", "argocd-pipelines", "kubernetes-security", "self-healing-loop"],
+    description: "Automate code changes: commit patches, trigger ArgoCD synchronization to reconcile state, and verify privilege escalation is neutralized."
+  },
+  {
+    day: 142, phase: 12, week: 29,
+    type: "project", title: "PROJECT 55: Decentralized Federated RAG Mesh — Part 1: P2P Network Setup & Libp2p",
+    shortTitle: "libp2p Go Network", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang", "ai"],
+    topics: ["libp2p-networking", "peer-to-peer", "go-networking", "dht-routing"],
+    description: "Build a peer-to-peer network layer using libp2p in Go, allowing nodes to advertise vector indexes and discover neighbor peers."
+  },
+  {
+    day: 143, phase: 12, week: 29,
+    type: "project", title: "PROJECT 55: Decentralized Federated RAG Mesh — Part 2: Local pgvector Embeddings",
+    shortTitle: "pgvector Indexer", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang", "ai", "database"],
+    topics: ["pgvector-go", "local-vector-store", "semantic-search", "distributed-indexing"],
+    description: "Configure node-local database stores using pgvector, enabling semantic indexing of local documents and similarity searches on incoming query fragments."
+  },
+  {
+    day: 144, phase: 12, week: 29,
+    type: "project", title: "PROJECT 55: Decentralized Federated RAG Mesh — Part 3: Distributed Retrieval & Candle LLM",
+    shortTitle: "Decentralized RAG", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["rust", "golang", "ai", "candle"],
+    topics: ["distributed-retrieval", "candle-inference", "rust-candle", "federated-rag"],
+    description: "Implement federated search routing across the P2P mesh, and synthesize the aggregate context using a local Candle LLM written in Rust."
+  },
+  {
+    day: 145, phase: 12, week: 29,
+    type: "project", title: "PROJECT 56: Continuous ML Training & Shadow Serving Plane — Part 1: Routing Gateway",
+    shortTitle: "Shadow Gateway", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang", "python", "ai"],
+    topics: ["http-routing-gateway", "shadow-deployment", "traffic-mirroring", "go-multiplexing"],
+    description: "Develop a high-performance Go gateway mirroring production traffic to both active serving endpoints and experimental shadow models."
+  },
+  {
+    day: 146, phase: 12, week: 30,
+    type: "project", title: "PROJECT 56: Continuous ML Training & Shadow Serving Plane — Part 2: TensorFlow Training",
+    shortTitle: "Continuous Training", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["python", "tf", "ai"],
+    topics: ["tensorflow-training", "active-learning", "concept-drift", "pipeline-automation"],
+    description: "Implement the active learning pipeline in Python: detect data drift, capture anomalies, and trigger custom TensorFlow training loops."
+  },
+  {
+    day: 147, phase: 12, week: 30,
+    type: "project", title: "PROJECT 56: Continuous ML Training & Shadow Serving Plane — Part 3: Weights Validation",
+    shortTitle: "Weights Validation", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["rust", "python", "gitops", "ai"],
+    topics: ["weights-validation", "rust-performance-testing", "gitops-model-delivery", "e2e-deployment"],
+    description: "Develop a Rust validation service checking model weights for bias and speed benchmarks before pushing updates automatically via GitOps."
+  },
+  {
+    day: 148, phase: 12, week: 30,
+    type: "project", title: "PROJECT 57: Autonomous Agentic IDE Copilot — Part 1: AST Parser & LSP Integration",
+    shortTitle: "LSP AST Parser", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang", "rust"],
+    topics: ["ast-parsing", "lsp-protocol", "rust-ast-analyzer", "code-tokens"],
+    description: "Write a high-performance LSP-compatible client in Go, wrapping a Rust-based AST compiler tree parser to extract code scopes."
+  },
+  {
+    day: 149, phase: 12, week: 30,
+    type: "project", title: "PROJECT 57: Autonomous Agentic IDE Copilot — Part 2: Claude Code Agent Loop",
+    shortTitle: "Claude Code Loop", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang", "ai"],
+    topics: ["claude-code-api", "agentic-loops", "context-assembly", "self-correcting-code"],
+    description: "Implement the autonomous agent loop querying Claude Code APIs, providing file system access to edit, compile, and run code."
+  },
+  {
+    day: 150, phase: 12, week: 30,
+    type: "project", title: "PROJECT 57: Autonomous Agentic IDE Copilot — Part 3: SecOps Audits & Graduation",
+    shortTitle: "SecOps Copilot", estimatedTime: "4 hours", difficulty: "advanced",
+    techPills: ["golang", "rust", "security", "ai"],
+    topics: ["secops-auditing", "trivy-snyk", "pprof-performance", "graduation-synthesis"],
+    description: "Run automated SecOps audits on patched code, run pprof benchmarks, export Prometheus metrics, and complete the 150-day mastery!"
   }
 ];
 
@@ -890,10 +1250,10 @@ export const PHASES = {
   },
   4: {
     title: "Phase 4: Operations Excellence & Design Patterns",
-    subtitle: "Algorithms · System Design · DevOps · MLOps · AIOps · DataOps · GitOps · DevSecOps · ML/AI Patterns",
+    subtitle: "Algorithms · System Design · DevOps · MLOps · AIOps · DataOps · GitOps · SecOps · ML/AI Patterns",
     icon: "⚙️", color: "#f59e0b", gradient: "linear-gradient(135deg,#f59e0b,#ef4444)",
     days: [41, 60],
-    description: "Master the full operational stack: algorithmic thinking in Rust, distributed system design, DevOps/MLOps automation, AIOps & DataOps pipelines, GitOps deployment, DevSecOps security hardening, and ML/AI design patterns — 20 days to engineering excellence."
+    description: "Master the full operational stack: algorithmic thinking in Rust, distributed system design, DevOps/MLOps automation, AIOps & DataOps pipelines, GitOps deployment, SecOps security hardening, and ML/AI design patterns — 20 days to engineering excellence."
   },
   5: {
     title: "Phase 5: LLM Engineering",
@@ -936,6 +1296,20 @@ export const PHASES = {
     icon: "🌀", color: "#a855f7", gradient: "linear-gradient(135deg,#a855f7,#6366f1)",
     days: [101, 105],
     description: "Go deep on Claude Code as an agentic engineering tool: the CLI workflow and permission model, authoring Skills/hooks/MCP servers/subagents, and Loop Engineering — building safe, self-pacing autonomous development loops — culminating in a final capstone."
+  },
+  11: {
+    title: "Phase 11: Golang & Generative AI",
+    subtitle: "Foundations · Intermediate · Advanced · Libraries · Generative AI",
+    icon: "🐹", color: "#00ADD8", gradient: "linear-gradient(135deg,#00ADD8,#007d9c)",
+    days: [106, 135],
+    description: "Master the Go programming language from scratch to production: language syntax, concurrent patterns, advanced structures, standard and external libraries, and building Generative AI applications with Go — 30 intensive days."
+  },
+  12: {
+    title: "Phase 12: Final Capstones",
+    subtitle: "Cross-Language Orchestration · Autonomous SecOps · Federated RAG · Active Learning · Agentic Tooling",
+    icon: "🏆", color: "#10b981", gradient: "linear-gradient(135deg,#ec4899,#8b5cf6)",
+    days: [136, 150],
+    description: "Synthesize all skills in a series of 5 advanced capstone projects fusing Rust, Go, Python, PyTorch, TensorFlow, LLMs, and operational planes — 15 days of cutting-edge AI engineering."
   }
 };
 
@@ -954,17 +1328,18 @@ export const TECH_CARDS = [
   { icon: "🔄", name: "DevOps & MLOps", desc: "CI/CD, Terraform, MLflow, DVC, Evidently, Feast feature stores", accent: "linear-gradient(135deg,#22c55e,#16a34a)", pill: "devops" },
   { icon: "🗄️", name: "AIOps & DataOps", desc: "Anomaly detection, Airflow DAGs, dbt models, Great Expectations", accent: "linear-gradient(135deg,#06b6d4,#0284c7)", pill: "dataops" },
   { icon: "🔱", name: "GitOps & Platform Eng", desc: "ArgoCD, Flux, Backstage, golden paths, progressive delivery", accent: "linear-gradient(135deg,#a855f7,#7c3aed)", pill: "gitops" },
-  { icon: "🛡️", name: "DevSecOps", desc: "Trivy, Snyk, OWASP ZAP, SBOM, zero trust, Falco runtime", accent: "linear-gradient(135deg,#ef4444,#dc2626)", pill: "security" },
+  { icon: "🛡️", name: "SecOps", desc: "Trivy, Snyk, OWASP ZAP, SBOM, zero trust, Falco runtime", accent: "linear-gradient(135deg,#ef4444,#dc2626)", pill: "security" },
   { icon: "🎨", name: "ML & AI Design Patterns", desc: "Feature stores, router/fallback/ensemble, guardrails, RAG patterns", accent: "linear-gradient(135deg,#8b5cf6,#ec4899)", pill: "patterns" },
   { icon: "🧠", name: "LLM Engineering", desc: "DPO fine-tuning, prompt pipelines, evaluation, security, multimodal", accent: "linear-gradient(135deg,#8b5cf6,#c084fc)", pill: "llm" },
   { icon: "⚡", name: "SLM Engineering", desc: "Phi-4, Gemma-3, Qwen-3, Unsloth, vLLM, TGI, GGUF", accent: "linear-gradient(135deg,#06b6d4,#0ea5e9)", pill: "slm" },
   { icon: "🏠", name: "Local LLM Deployment", desc: "Ollama, llama.cpp, Open WebUI, private RAG, GGUF optimization", accent: "linear-gradient(135deg,#10b981,#34d399)", pill: "local-llm" },
   { icon: "🚀", name: "Career Launch", desc: "Interview prep, portfolio, LinkedIn strategy, offer negotiation", accent: "linear-gradient(135deg,#f59e0b,#ef4444)", pill: "career" },
   { icon: "🕸️", name: "AI Agents", desc: "Agent architectures, memory, CrewAI/AutoGen, evaluation, computer-use", accent: "linear-gradient(135deg,#22c55e,#0ea5e9)", pill: "ai" },
-  { icon: "🌀", name: "Claude Code", desc: "CLI mastery, Skills, hooks, MCP servers, subagents, autonomous loops", accent: "linear-gradient(135deg,#a855f7,#6366f1)", pill: "ai" }
+  { icon: "🌀", name: "Claude Code", desc: "CLI mastery, Skills, hooks, MCP servers, subagents, autonomous loops", accent: "linear-gradient(135deg,#a855f7,#6366f1)", pill: "ai" },
+  { icon: "🐹", name: "Golang & GenAI", desc: "Go basics, concurrency/channels, web servers, cobra, LangChainGo, Ollama", accent: "linear-gradient(135deg,#00ADD8,#007d9c)", pill: "golang" }
 ];
 
-export const START_DATE = new Date("2026-07-01");
+export const START_DATE = new Date("2026-08-01");
 
 (function() {
   const wdNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];

@@ -216,12 +216,12 @@ exit 0
   ],
 
   resources: [
-    { title: "Claude Code Overview — Official Docs", url: "https://docs.claude.com/en/docs/claude-code/overview", type: "official" },
-    { title: "Claude Code Hooks Reference", url: "https://docs.claude.com/en/docs/claude-code/hooks", type: "official" },
-    { title: "Claude Code Subagents", url: "https://docs.claude.com/en/docs/claude-code/sub-agents", type: "official" },
-    { title: "Claude Code Skills", url: "https://docs.claude.com/en/docs/claude-code/skills", type: "official" },
-    { title: "Claude Code Settings Reference", url: "https://docs.claude.com/en/docs/claude-code/settings", type: "official" },
-    { title: "Claude Code CLI Reference", url: "https://docs.claude.com/en/docs/claude-code/cli-reference", type: "official" },
+    { title: "Claude Code Overview — Official Docs", url: "https://docs.anthropic.com/en/docs/claude-code/overview", type: "official" },
+    { title: "Claude Code Hooks Reference", url: "https://docs.anthropic.com/en/docs/claude-code/hooks", type: "official" },
+    { title: "Claude Code Subagents", url: "https://docs.anthropic.com/en/docs/claude-code/sub-agents", type: "official" },
+    { title: "Claude Code Skills", url: "https://docs.anthropic.com/en/docs/claude-code/skills", type: "official" },
+    { title: "Claude Code Settings Reference", url: "https://docs.anthropic.com/en/docs/claude-code/settings", type: "official" },
+    { title: "Claude Code CLI Reference", url: "https://docs.anthropic.com/en/docs/claude-code/cli-reference", type: "official" },
     { title: "Model Context Protocol — Specification", url: "https://modelcontextprotocol.io/introduction", type: "official" },
     { title: "GitHub MCP Server — Official Repo", url: "https://github.com/github/github-mcp-server", type: "tool" },
     { title: "anthropics/claude-code — GitHub Repository", url: "https://github.com/anthropics/claude-code", type: "official" },

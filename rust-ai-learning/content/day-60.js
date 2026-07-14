@@ -51,7 +51,7 @@ export default {
   <tr><td>3</td><td>P19: ML CI/CD Pipeline</td><td>GitHub Actions, Docker, GCP</td><td>Automated model validation and deployment</td></tr>
   <tr><td>3</td><td>P20: DataOps Pipeline</td><td>Airflow, dbt, Great Expectations</td><td>Data quality gates, pipeline orchestration</td></tr>
   <tr><td>4</td><td>P21: Monitoring Dashboard</td><td>Evidently, Prometheus, Grafana</td><td>ML model drift detection and alerting</td></tr>
-  <tr><td>4</td><td>P22: Security Audit</td><td>Trivy, Semgrep, Falco</td><td>Container security, DevSecOps</td></tr>
+  <tr><td>4</td><td>P22: Security Audit</td><td>Trivy, Semgrep, Falco</td><td>Container security, SecOps</td></tr>
   <tr><td>4</td><td>P23: System Design Portfolio</td><td>Architecture diagrams, trade-off analysis</td><td>Staff-level design communication</td></tr>
   <tr><td>4</td><td>P24: ML Patterns Implementation</td><td>Feast, MLflow, FastAPI</td><td>Feature store + registry + serving patterns</td></tr>
   <tr><td>4</td><td>P25: Production AI Application</td><td>LiteLLM, Langfuse, Presidio</td><td>Multi-pattern AI system with full observability</td></tr>
@@ -92,7 +92,7 @@ export default {
   <tr><td>AI Labs</td><td>Anthropic, OpenAI, DeepMind</td><td>Research + engineering hybrid, publications, deep model knowledge</td><td>P9 (fine-tuning), P12 (evaluation framework), P25 (AI patterns)</td></tr>
   <tr><td>Big Tech</td><td>Google, Meta, Microsoft, Amazon</td><td>Scale, ML infrastructure, distributed systems, LLMOps</td><td>P19 (CI/CD), P20 (DataOps), P21 (monitoring), Rust serving</td></tr>
   <tr><td>AI Startups</td><td>Cohere, Mistral, AI-first SaaS</td><td>Breadth, speed, product sense, full-stack AI capability</td><td>P8 (RAG), P10 (agent), P25 (production AI app), Rust bonus</td></tr>
-  <tr><td>Enterprise</td><td>Consulting, Finance, Healthcare AI</td><td>MLOps maturity, compliance, security, stakeholder communication</td><td>P22 (DevSecOps), P20 (DataOps), P23 (system design), governance work</td></tr>
+  <tr><td>Enterprise</td><td>Consulting, Finance, Healthcare AI</td><td>MLOps maturity, compliance, security, stakeholder communication</td><td>P22 (SecOps), P20 (DataOps), P23 (system design), governance work</td></tr>
 </table>
 
 <h3>Salary Landscape 2025-2026 and Negotiation</h3>
@@ -171,7 +171,7 @@ export default {
       options: [
         "P15 (Deep Learning), P16 (Time Series), P17 (Recommendation) — showing breadth of ML algorithm knowledge",
         "P8 (RAG Pipeline), P10 (LLM Agent), P25 (Production AI App) for AI application skills, plus Rust serving for performance differentiation — covering the full AI product stack",
-        "P22 (Security Audit), P23 (System Design), P19 (CI/CD) — showing DevSecOps maturity that enterprises value",
+        "P22 (Security Audit), P23 (System Design), P19 (CI/CD) — showing SecOps maturity that enterprises value",
         "P6 (Tokeniser), P7 (Embedding Service), P9 (Fine-Tuning) — showing deep model implementation knowledge"
       ],
       answer: 1,

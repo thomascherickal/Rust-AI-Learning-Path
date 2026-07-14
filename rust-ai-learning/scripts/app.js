@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Show welcome toast if first visit
   const lastVisit = storage.getLastVisit();
   if (!lastVisit) {
-    setTimeout(() => showToast('🦀 Welcome to your 105-Day Rust + AI journey! Learn any stage at any time!', 'success', 6000), 500);
+    setTimeout(() => showToast('🐹 Welcome to your 150-Day Rust + AI + Go journey! Learn any stage at any time!', 'success', 6000), 500);
   }
 });
 
@@ -122,6 +122,12 @@ function setupNavigation() {
   });
   document.getElementById('navPhase10')?.addEventListener('click', () => {
     window.location.hash = '/phase/10';
+  });
+  document.getElementById('navPhase11')?.addEventListener('click', () => {
+    window.location.hash = '/phase/11';
+  });
+  document.getElementById('navPhase12')?.addEventListener('click', () => {
+    window.location.hash = '/phase/12';
   });
   document.getElementById('navResources')?.addEventListener('click', () => {
     window.location.hash = '/resources';
@@ -246,7 +252,7 @@ function renderActivityFeed() {
 function navigateToPhase(phaseNum) {
   currentView = 'phase';
   showView('phase');
-  const navIds = { 1: 'navPhase1', 2: 'navPhase2', 3: 'navPhase3', 4: 'navPhase4', 5: 'navPhase5', 6: 'navPhase6', 7: 'navPhase7', 8: 'navPhase8', 9: 'navPhase9', 10: 'navPhase10' };
+  const navIds = { 1: 'navPhase1', 2: 'navPhase2', 3: 'navPhase3', 4: 'navPhase4', 5: 'navPhase5', 6: 'navPhase6', 7: 'navPhase7', 8: 'navPhase8', 9: 'navPhase9', 10: 'navPhase10', 11: 'navPhase11', 12: 'navPhase12' };
   setActiveNav(navIds[phaseNum] || 'navPhase1');
   setBreadcrumb('Curriculum', `Phase ${phaseNum}`);
   renderPhaseView(phaseNum);
@@ -334,7 +340,9 @@ async function navigateToDay(dayNum) {
     dayMeta.phase === 6 ? 'navPhase6' :
     dayMeta.phase === 7 ? 'navPhase7' :
     dayMeta.phase === 8 ? 'navPhase8' :
-    dayMeta.phase === 9 ? 'navPhase9' : 'navPhase10'
+    dayMeta.phase === 9 ? 'navPhase9' :
+    dayMeta.phase === 10 ? 'navPhase10' :
+    dayMeta.phase === 11 ? 'navPhase11' : 'navPhase12'
   );
   setBreadcrumb(`Phase ${dayMeta.phase}`, `Day ${dayNum}`, dayMeta.shortTitle);
   storage.logPageVisit(dayNum);
@@ -511,7 +519,7 @@ function renderResources() {
       ]
     },
     {
-      title: '🛡️ Cybersecurity & DevSecOps Resources',
+      title: '🛡️ Cybersecurity & SecOps Resources',
       resources: [
         { title: 'OWASP Top 10', url: 'https://owasp.org/www-project-top-ten/', type: 'official' },
         { title: 'Trivy — Container & Filesystem Scanner', url: 'https://aquasecurity.github.io/trivy/', type: 'tool' },
@@ -586,7 +594,7 @@ function renderResources() {
       <h1 class="phase-title" style="background:var(--grad-hero);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
         📚 Resource Library
       </h1>
-      <p class="phase-description">All live links, books, tools, and references for the full 105-day curriculum across all 10 phases. Click any link to open in a new tab.</p>
+      <p class="phase-description">All live links, books, tools, and references for the full 150-day curriculum across all 12 phases. Click any link to open in a new tab.</p>
     </div>
     ${categories.map(cat => `
       <div class="resource-category">
@@ -624,7 +632,7 @@ function renderNotes() {
       <h1 class="phase-title" style="background:var(--grad-ai);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
         📝 My Notes
       </h1>
-      <p class="phase-description">All your notes are saved locally in your browser. They persist across sessions — across all 105 days.</p>
+      <p class="phase-description">All your notes are saved locally in your browser. They persist across sessions — across all 150 days.</p>
     </div>
 
     <div class="content-section" style="margin-bottom:2rem">
@@ -876,12 +884,12 @@ function setupScheduleModal() {
     const day1  = base;
     const day30 = addWeekdays(base, 29);
     const day60 = addWeekdays(base, 59);
-    const day105 = addWeekdays(base, 104);
+    const day150 = addWeekdays(base, 149);
 
     document.getElementById('prevDay1').textContent  = fmtDate(day1);
     document.getElementById('prevDay30').textContent = fmtDate(day30);
     document.getElementById('prevDay60').textContent = fmtDate(day60);
-    document.getElementById('prevDay105').textContent = fmtDate(day105);
+    document.getElementById('prevDay150').textContent = fmtDate(day150);
 
     // Update CLI snippet
     if (cliCmd) cliCmd.textContent = `python3 update_dates.py --start ${toYMD(day1)}`;
@@ -988,7 +996,8 @@ window.navigateToCategory = (pill) => {
     algorithms:'4', devops:'4', dataops:'4', gitops:'4', security:'4', patterns:'4',
     llm:'5', slm:'6',
     'local-llm':'7',
-    career:'8'
+    career:'8',
+    golang:'11'
   };
   const phase = phaseMap[pill] || '1';
   window.location.hash = `/phase/${phase}`;

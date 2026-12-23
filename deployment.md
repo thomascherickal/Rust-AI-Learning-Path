@@ -47,7 +47,7 @@ The platform runs entirely in the browser. All progress (completed days, notes, 
 ## 2. Repository Structure
 
 ```
-rust-ai-learning/
+Rust-AI-Learning-Path/
 │
 ├── index.html              # Entry point — full SPA shell
 │
@@ -208,7 +208,7 @@ All state lives in `localStorage` under the prefix `rust_ai_60day_`:
 ### Option A — launch.sh (recommended, one command)
 
 ```bash
-cd /path/to/rust-ai-learning
+cd /path/to/Rust-AI-Learning-Path
 chmod +x launch.sh
 ./launch.sh
 ```
@@ -222,7 +222,7 @@ chmod +x launch.sh
 ### Option B — Python (manual)
 
 ```bash
-cd /path/to/rust-ai-learning
+cd /path/to/Rust-AI-Learning-Path
 python3 -m http.server 8765
 ```
 
@@ -231,7 +231,7 @@ Then open `http://localhost:8765` in any modern browser.
 ### Option C — Node.js / npx
 
 ```bash
-cd /path/to/rust-ai-learning
+cd /path/to/Rust-AI-Learning-Path
 npx --yes serve . -p 8765
 ```
 
@@ -276,7 +276,7 @@ You should see the dark-themed dashboard with the hero section, tech grid, and w
 crontab -e
 
 # Add this line (adjust the path):
-0 12 * * 1-5 /path/to/rust-ai-learning/launch.sh
+0 12 * * 1-5 /path/to/Rust-AI-Learning-Path/launch.sh
 ```
 
 - `0 12` — fires at 12:00 noon
@@ -294,7 +294,7 @@ The app itself also shows a **noon toast notification** in the browser tab if it
 ### Checking the log
 
 ```bash
-tail -f /path/to/rust-ai-learning/launch.log
+tail -f /path/to/Rust-AI-Learning-Path/launch.log
 ```
 
 ---
@@ -325,7 +325,7 @@ No `netlify.toml` required. Netlify auto-detects the static site.
 
 ```bash
 npm i -g vercel
-cd /path/to/rust-ai-learning
+cd /path/to/Rust-AI-Learning-Path
 vercel
 # Follow prompts — select "Other" as framework, root as output directory
 ```

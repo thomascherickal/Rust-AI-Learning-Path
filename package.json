@@ -1,5 +1,5 @@
 {
-  "name": "rust-ai-learning-path/rust-ai-learning",
+  "name": "rust-ai-learning-path",
   "private": true,
   "description": "A 150-day learning platform for Rust, Python, PyTorch, LLM engineering, AI agents, Go, MLOps and more.",
   "scripts": {

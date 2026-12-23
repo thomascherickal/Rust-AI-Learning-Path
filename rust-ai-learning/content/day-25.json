@@ -1,0 +1,122 @@
+{
+  "day": 25,
+  "phase": 2,
+  "week": 5,
+  "weekday": "Thursday",
+  "type": "lesson",
+  "title": "PyO3 & Maturin: Rust Extensions for Python",
+  "shortTitle": "PyO3 & Maturin",
+  "description": "Build high-performance Python extension modules in Rust using PyO3 and Maturin. Write Rust functions callable from Python, share data structures, and release the GIL for true parallelism.",
+  "topics": [
+    "pyo3",
+    "maturin",
+    "python-extensions",
+    "gil",
+    "rayon",
+    "cffi",
+    "wheels"
+  ],
+  "estimatedTime": "4 hours",
+  "difficulty": "advanced",
+  "techPills": [
+    "rust",
+    "python"
+  ],
+  "objectives": [
+    "Use Maturin to initialise, build, and install Rust-based Python packages",
+    "Expose Rust functions to Python using #[pyfunction] and #[pymodule] macros",
+    "Define Python-callable classes with #[pyclass] and #[pymethods]",
+    "Release the Python GIL inside Rust code to achieve true CPU parallelism",
+    "Pass Python lists, dicts, and numpy arrays across the PyO3 boundary",
+    "Benchmark Rust extension functions against equivalent Python implementations"
+  ],
+  "theory": "<h3>PyO3 — The Rust ↔ Python Bridge</h3>\n<p>PyO3 provides Rust bindings to the CPython API. Combined with Maturin (the build tool), you can write Rust that compiles to a Python wheel installable with <code>pip install</code>. This is how libraries like <code>polars</code>, <code>ruff</code>, <code>tokenizers</code>, and <code>pydantic-core</code> achieve Python API + Rust performance.</p>\n\n<h3>Project Setup with Maturin</h3>\n<pre><code class=\"language-bash\"># Install maturin\npip install maturin\n\n# Initialise a mixed Rust+Python project\nmaturin new my_rust_ext --bindings pyo3\ncd my_rust_ext\n\n# Development build (installs into current venv immediately)\nmaturin develop\n\n# Build wheel for distribution\nmaturin build --release</code></pre>\n\n<h3>Exposing Functions to Python</h3>\n<pre><code class=\"language-rust\">// src/lib.rs\nuse pyo3::prelude::*;\nuse rayon::prelude::*;\n\n/// Compute sum of squares of a list — released GIL, parallel\n#[pyfunction]\nfn sum_of_squares(py: Python, nums: Vec&lt;f64&gt;) -&gt; f64 {\n    py.allow_threads(|| {   // Release GIL — true CPU parallelism!\n        nums.par_iter()\n            .map(|&amp;x| x * x)\n            .sum()\n    })\n}\n\n/// Count words in a string (single-threaded)\n#[pyfunction]\nfn count_words(text: &amp;str) -&gt; usize {\n    text.split_whitespace().count()\n}\n\n/// Batch tokenise: returns Vec of token counts\n#[pyfunction]\nfn batch_word_counts(py: Python, texts: Vec&lt;String&gt;) -&gt; Vec&lt;usize&gt; {\n    py.allow_threads(|| {\n        texts.par_iter()\n            .map(|t| t.split_whitespace().count())\n            .collect()\n    })\n}\n\n#[pymodule]\nfn my_rust_ext(m: &amp;Bound&lt;'_, PyModule&gt;) -&gt; PyResult&lt;()&gt; {\n    m.add_function(wrap_pyfunction!(sum_of_squares, m)?)?;\n    m.add_function(wrap_pyfunction!(count_words, m)?)?;\n    m.add_function(wrap_pyfunction!(batch_word_counts, m)?)?;\n    Ok(())\n}</code></pre>\n\n<h3>Python Classes in Rust with #[pyclass]</h3>\n<pre><code class=\"language-rust\">use pyo3::prelude::*;\nuse std::collections::HashMap;\n\n#[pyclass]\npub struct TextAnalyser {\n    word_freq: HashMap&lt;String, usize&gt;,\n}\n\n#[pymethods]\nimpl TextAnalyser {\n    #[new]\n    fn new() -&gt; Self {\n        TextAnalyser { word_freq: HashMap::new() }\n    }\n\n    fn ingest(&amp;mut self, text: &amp;str) {\n        for word in text.split_whitespace() {\n            *self.word_freq.entry(word.to_lowercase()).or_insert(0) += 1;\n        }\n    }\n\n    fn top_n(&amp;self, n: usize) -&gt; Vec&lt;(String, usize)&gt; {\n        let mut pairs: Vec&lt;_&gt; = self.word_freq.iter()\n            .map(|(k, v)| (k.clone(), *v))\n            .collect();\n        pairs.sort_by(|a, b| b.1.cmp(&amp;a.1));\n        pairs.into_iter().take(n).collect()\n    }\n\n    fn vocab_size(&amp;self) -&gt; usize { self.word_freq.len() }\n\n    def __repr__(&amp;self) -&gt; String {\n        format!(\"TextAnalyser(vocab={})\", self.word_freq.len())\n    }\n}</code></pre>\n\n<h3>Using the Extension in Python</h3>\n<pre><code class=\"language-python\">import my_rust_ext\nimport time\n\n# Functions\nnums = list(range(1_000_000))\nt0 = time.perf_counter()\nresult = my_rust_ext.sum_of_squares(nums)\nprint(f\"Rust (parallel): {time.perf_counter()-t0:.4f}s | result={result:.0f}\")\n\n# vs Python\nt0 = time.perf_counter()\nresult_py = sum(x**2 for x in nums)\nprint(f\"Python:          {time.perf_counter()-t0:.4f}s\")\n\n# Class\nanalyser = my_rust_ext.TextAnalyser()\nwith open(\"corpus.txt\") as f:\n    for line in f:\n        analyser.ingest(line)\nprint(f\"Vocab: {analyser.vocab_size()}\")\nprint(f\"Top 10: {analyser.top_n(10)}\")</code></pre>\n\n<div class=\"info-box important\">⚠️ <strong>GIL Release is Critical:</strong> Without <code>py.allow_threads()</code>, Rust code runs while holding the Python GIL — blocking all other Python threads. Always release the GIL for CPU-intensive Rust code to achieve actual parallelism.</div>",
+  "resources": [
+    {
+      "title": "PyO3 User Guide",
+      "url": "https://pyo3.rs/v0.21.2/",
+      "type": "official"
+    },
+    {
+      "title": "Maturin User Guide",
+      "url": "https://www.maturin.rs/",
+      "type": "official"
+    },
+    {
+      "title": "PyO3 GitHub Repository",
+      "url": "https://github.com/PyO3/pyo3",
+      "type": "official"
+    },
+    {
+      "title": "Maturin GitHub",
+      "url": "https://github.com/PyO3/maturin",
+      "type": "official"
+    },
+    {
+      "title": "PyO3 — Numpy Integration (pyo3-numpy)",
+      "url": "https://docs.rs/numpy/latest/numpy/",
+      "type": "official"
+    },
+    {
+      "title": "rust-numpy GitHub Repository",
+      "url": "https://github.com/PyO3/rust-numpy",
+      "type": "github"
+    },
+    {
+      "title": "Rayon crate docs.rs",
+      "url": "https://docs.rs/rayon/latest/rayon/",
+      "type": "official"
+    },
+    {
+      "title": "Python Global Interpreter Lock (GIL) Wiki",
+      "url": "https://wiki.python.org/moin/GlobalInterpreterLock",
+      "type": "article"
+    },
+    {
+      "title": "Python Binary Distribution Format (Wheels)",
+      "url": "https://packaging.python.org/en/latest/specifications/binary-distribution-format/",
+      "type": "official"
+    },
+    {
+      "title": "cffi Documentation",
+      "url": "https://cffi.readthedocs.io/en/latest/",
+      "type": "official"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "GIL release benchmark",
+      "description": "Write a Rust #[pyfunction] that sums a Vec<f64> of 10 million elements. Write the same in Python. Measure time with and without py.allow_threads(). Print a 3-row comparison table.",
+      "hint": "Use rayon::iter::IntoParallelIterator and .par_iter().sum() inside allow_threads()."
+    },
+    {
+      "title": "Python class in Rust",
+      "description": "Implement a RollingMean #[pyclass] in Rust that maintains a running window of the last N float values. Expose methods: push(value), mean(), reset(). Install with maturin develop and test from Python.",
+      "hint": "Use a VecDeque<f64> for the sliding window. Expose __len__ and __repr__ as well."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does `py.allow_threads()` do in PyO3?",
+      "options": [
+        "It spawns Python threads",
+        "It releases the Python Global Interpreter Lock, allowing Rust code to execute on multiple CPU cores simultaneously without blocking other Python threads",
+        "It disables error handling",
+        "It converts Python objects to Rust types"
+      ],
+      "answer": 1,
+      "explanation": "The GIL serialises Python execution — only one thread runs at a time. Releasing it with allow_threads() lets Rust code (using rayon or std::thread) run truly in parallel across all CPU cores."
+    },
+    {
+      "question": "What is the role of Maturin in a PyO3 project?",
+      "options": [
+        "It provides the Rust-Python type bindings",
+        "It is the build tool that compiles Rust code, links it as a shared library, packages it as a Python wheel, and installs it into the active virtual environment",
+        "It runs Python inside Rust",
+        "It manages Python dependencies"
+      ],
+      "answer": 1,
+      "explanation": "Maturin handles the entire build pipeline: cargo build, shared library linking, wheel metadata generation, and pip-compatible installation. Without Maturin, you'd need complex manual linking and packaging."
+    }
+  ]
+}

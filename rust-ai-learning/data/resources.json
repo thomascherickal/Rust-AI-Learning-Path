@@ -1,0 +1,707 @@
+[
+ {
+  "title": "🦀 Rust Official Resources",
+  "resources": [
+   {
+    "title": "The Rust Programming Language Book",
+    "url": "https://doc.rust-lang.org/book/",
+    "type": "official"
+   },
+   {
+    "title": "Rust by Example",
+    "url": "https://doc.rust-lang.org/rust-by-example/",
+    "type": "official"
+   },
+   {
+    "title": "Rustlings Exercises",
+    "url": "https://github.com/rust-lang/rustlings",
+    "type": "tool"
+   },
+   {
+    "title": "The Async Book",
+    "url": "https://rust-lang.github.io/async-book/",
+    "type": "official"
+   },
+   {
+    "title": "The Rustonomicon (Unsafe Rust)",
+    "url": "https://doc.rust-lang.org/nomicon/",
+    "type": "official"
+   },
+   {
+    "title": "Tokio Tutorial",
+    "url": "https://tokio.rs/tokio/tutorial",
+    "type": "official"
+   },
+   {
+    "title": "Axum Documentation",
+    "url": "https://docs.rs/axum/latest/axum/",
+    "type": "official"
+   },
+   {
+    "title": "Zero To Production In Rust (Book)",
+    "url": "https://www.zero2prod.com/",
+    "type": "book"
+   },
+   {
+    "title": "Jon Gjengset — Rust Deep Dives (YouTube)",
+    "url": "https://www.youtube.com/@jonhoo",
+    "type": "video"
+   },
+   {
+    "title": "HuggingFace Candle — Rust ML Framework",
+    "url": "https://github.com/huggingface/candle",
+    "type": "official"
+   },
+   {
+    "title": "mistral.rs — Rust Inference Engine",
+    "url": "https://github.com/EricLBuehler/mistral.rs",
+    "type": "official"
+   }
+  ]
+ },
+ {
+  "title": "🤖 AI Engineering & LLM Resources",
+  "resources": [
+   {
+    "title": "LangChain Documentation",
+    "url": "https://python.langchain.com/docs/",
+    "type": "official"
+   },
+   {
+    "title": "LangGraph Documentation",
+    "url": "https://langchain-ai.github.io/langgraph/",
+    "type": "official"
+   },
+   {
+    "title": "LiteLLM — Unified LLM Router",
+    "url": "https://docs.litellm.ai/",
+    "type": "official"
+   },
+   {
+    "title": "RAGAS — RAG Evaluation Framework",
+    "url": "https://docs.ragas.io/",
+    "type": "official"
+   },
+   {
+    "title": "Langfuse — LLM Observability",
+    "url": "https://langfuse.com/docs",
+    "type": "tool"
+   },
+   {
+    "title": "Guardrails AI Documentation",
+    "url": "https://docs.guardrailsai.com/",
+    "type": "official"
+   },
+   {
+    "title": "Instructor — Structured LLM Output",
+    "url": "https://python.useinstructor.com/",
+    "type": "tool"
+   },
+   {
+    "title": "Prompt Engineering Guide (DAIR.AI)",
+    "url": "https://www.promptingguide.ai/",
+    "type": "article"
+   },
+   {
+    "title": "Andrej Karpathy — Neural Networks: Zero to Hero",
+    "url": "https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ",
+    "type": "video"
+   },
+   {
+    "title": "Chip Huyen — Designing ML Systems",
+    "url": "https://huyenchip.com/",
+    "type": "book"
+   },
+   {
+    "title": "The Full Stack LLM Bootcamp",
+    "url": "https://fullstackdeeplearning.com/llm-bootcamp/",
+    "type": "course"
+   }
+  ]
+ },
+ {
+  "title": "🧠 SLM Engineering & Fine-Tuning Resources",
+  "resources": [
+   {
+    "title": "Hugging Face PEFT Documentation",
+    "url": "https://huggingface.co/docs/peft",
+    "type": "official"
+   },
+   {
+    "title": "TRL — Transformer Reinforcement Learning",
+    "url": "https://huggingface.co/docs/trl",
+    "type": "official"
+   },
+   {
+    "title": "Unsloth — 2x Faster Fine-Tuning",
+    "url": "https://github.com/unslothai/unsloth",
+    "type": "tool"
+   },
+   {
+    "title": "vLLM — PagedAttention Serving",
+    "url": "https://docs.vllm.ai/",
+    "type": "official"
+   },
+   {
+    "title": "Text Generation Inference (TGI)",
+    "url": "https://huggingface.co/docs/text-generation-inference",
+    "type": "official"
+   },
+   {
+    "title": "LM Evaluation Harness — EleutherAI",
+    "url": "https://github.com/EleutherAI/lm-evaluation-harness",
+    "type": "tool"
+   },
+   {
+    "title": "HELM — Stanford Evaluation Framework",
+    "url": "https://crfm.stanford.edu/helm/",
+    "type": "official"
+   },
+   {
+    "title": "Hugging Face Open LLM Leaderboard",
+    "url": "https://huggingface.co/open-llm-leaderboard",
+    "type": "tool"
+   },
+   {
+    "title": "AutoAWQ — Quantization Library",
+    "url": "https://github.com/casparai/AutoAWQ",
+    "type": "tool"
+   },
+   {
+    "title": "GGUF Format Specification",
+    "url": "https://github.com/ggerganov/llama.cpp/blob/master/docs/gguf.md",
+    "type": "official"
+   }
+  ]
+ },
+ {
+  "title": "🏠 Local LLM Resources",
+  "resources": [
+   {
+    "title": "Ollama Official Documentation",
+    "url": "https://ollama.com/docs",
+    "type": "official"
+   },
+   {
+    "title": "llama.cpp — C/C++ Inference Engine",
+    "url": "https://github.com/ggerganov/llama.cpp",
+    "type": "official"
+   },
+   {
+    "title": "LM Studio — Local Model GUI",
+    "url": "https://lmstudio.ai/",
+    "type": "tool"
+   },
+   {
+    "title": "Open WebUI — Self-Hosted Chat UI",
+    "url": "https://docs.openwebui.com/",
+    "type": "official"
+   },
+   {
+    "title": "AnythingLLM — Private Document Q&A",
+    "url": "https://anythingllm.com/",
+    "type": "tool"
+   },
+   {
+    "title": "nomic-embed-text — Local Embeddings",
+    "url": "https://www.nomic.ai/blog/posts/nomic-embed-text-v1",
+    "type": "article"
+   },
+   {
+    "title": "ChromaDB Documentation",
+    "url": "https://docs.trychroma.com/",
+    "type": "official"
+   },
+   {
+    "title": "WebLLM — In-Browser LLM Inference",
+    "url": "https://webllm.mlc.ai/",
+    "type": "official"
+   },
+   {
+    "title": "LocalLLaMA Subreddit",
+    "url": "https://www.reddit.com/r/LocalLLaMA/",
+    "type": "article"
+   },
+   {
+    "title": "Continue.dev — Local AI Code Assistant",
+    "url": "https://docs.continue.dev/",
+    "type": "official"
+   }
+  ]
+ },
+ {
+  "title": "🔥 PyTorch & Deep Learning Resources",
+  "resources": [
+   {
+    "title": "PyTorch Official Tutorials",
+    "url": "https://pytorch.org/tutorials/",
+    "type": "official"
+   },
+   {
+    "title": "PyTorch Lightning Docs",
+    "url": "https://lightning.ai/docs/pytorch/stable/",
+    "type": "official"
+   },
+   {
+    "title": "Hugging Face Transformers Docs",
+    "url": "https://huggingface.co/docs/transformers",
+    "type": "official"
+   },
+   {
+    "title": "fast.ai Practical Deep Learning",
+    "url": "https://course.fast.ai/",
+    "type": "course"
+   },
+   {
+    "title": "Triton — GPU Programming in Python",
+    "url": "https://triton-lang.org/",
+    "type": "official"
+   },
+   {
+    "title": "Sebastian Raschka — LLM Courses (GitHub)",
+    "url": "https://github.com/rasbt",
+    "type": "article"
+   }
+  ]
+ },
+ {
+  "title": "🧠 TensorFlow Resources",
+  "resources": [
+   {
+    "title": "TensorFlow Official Tutorials",
+    "url": "https://www.tensorflow.org/tutorials",
+    "type": "official"
+   },
+   {
+    "title": "Keras Documentation",
+    "url": "https://keras.io/",
+    "type": "official"
+   },
+   {
+    "title": "TFX — TensorFlow Extended",
+    "url": "https://www.tensorflow.org/tfx",
+    "type": "official"
+   },
+   {
+    "title": "Machine Learning Crash Course (Google)",
+    "url": "https://developers.google.com/machine-learning/crash-course",
+    "type": "course"
+   }
+  ]
+ },
+ {
+  "title": "🐍 Advanced Python Resources",
+  "resources": [
+   {
+    "title": "Python Official Docs",
+    "url": "https://docs.python.org/3/",
+    "type": "official"
+   },
+   {
+    "title": "Real Python — Advanced Topics",
+    "url": "https://realpython.com/",
+    "type": "article"
+   },
+   {
+    "title": "Python Asyncio Docs",
+    "url": "https://docs.python.org/3/library/asyncio.html",
+    "type": "official"
+   },
+   {
+    "title": "mypy Type Checker",
+    "url": "https://mypy.readthedocs.io/",
+    "type": "tool"
+   },
+   {
+    "title": "Pydantic v2 Documentation",
+    "url": "https://docs.pydantic.dev/",
+    "type": "official"
+   },
+   {
+    "title": "Fluent Python (Book)",
+    "url": "https://www.oreilly.com/library/view/fluent-python-2nd/9781492056348/",
+    "type": "book"
+   }
+  ]
+ },
+ {
+  "title": "⚡ Algorithms & System Design Resources",
+  "resources": [
+   {
+    "title": "NeetCode — Algorithm Patterns (YouTube)",
+    "url": "https://www.youtube.com/@NeetCode",
+    "type": "video"
+   },
+   {
+    "title": "CP-Algorithms — Competitive Programming Reference",
+    "url": "https://cp-algorithms.com/",
+    "type": "article"
+   },
+   {
+    "title": "The Competitive Programmer's Handbook (Free PDF)",
+    "url": "https://cses.fi/book/book.pdf",
+    "type": "book"
+   },
+   {
+    "title": "Designing Data-Intensive Applications (Kleppmann)",
+    "url": "https://dataintensive.net/",
+    "type": "book"
+   },
+   {
+    "title": "System Design Interview Vol 1 & 2 (Alex Xu)",
+    "url": "https://bytebytego.com/",
+    "type": "book"
+   },
+   {
+    "title": "LeetCode — Practice Platform",
+    "url": "https://leetcode.com/",
+    "type": "tool"
+   },
+   {
+    "title": "petgraph — Rust Graph Library",
+    "url": "https://docs.rs/petgraph",
+    "type": "official"
+   }
+  ]
+ },
+ {
+  "title": "🔄 DevOps, CI/CD & MLOps Resources",
+  "resources": [
+   {
+    "title": "GitHub Actions Documentation",
+    "url": "https://docs.github.com/en/actions",
+    "type": "official"
+   },
+   {
+    "title": "Terraform Documentation",
+    "url": "https://developer.hashicorp.com/terraform/docs",
+    "type": "official"
+   },
+   {
+    "title": "MLflow Documentation",
+    "url": "https://mlflow.org/docs/latest/",
+    "type": "official"
+   },
+   {
+    "title": "DVC — Data Version Control",
+    "url": "https://dvc.org/doc",
+    "type": "official"
+   },
+   {
+    "title": "Feast Feature Store Docs",
+    "url": "https://docs.feast.dev/",
+    "type": "official"
+   },
+   {
+    "title": "Evidently AI — Drift Monitoring",
+    "url": "https://docs.evidentlyai.com/",
+    "type": "official"
+   },
+   {
+    "title": "Made With ML — MLOps Curriculum",
+    "url": "https://madewithml.com/",
+    "type": "course"
+   }
+  ]
+ },
+ {
+  "title": "🗄️ AIOps & DataOps Resources",
+  "resources": [
+   {
+    "title": "Apache Airflow Documentation",
+    "url": "https://airflow.apache.org/docs/",
+    "type": "official"
+   },
+   {
+    "title": "dbt Documentation",
+    "url": "https://docs.getdbt.com/",
+    "type": "official"
+   },
+   {
+    "title": "Great Expectations Documentation",
+    "url": "https://docs.greatexpectations.io/",
+    "type": "official"
+   },
+   {
+    "title": "DataHub — Data Catalog",
+    "url": "https://datahubproject.io/docs/",
+    "type": "official"
+   },
+   {
+    "title": "Prophet — Forecasting Library by Meta",
+    "url": "https://facebook.github.io/prophet/",
+    "type": "official"
+   }
+  ]
+ },
+ {
+  "title": "🔱 GitOps & Platform Engineering Resources",
+  "resources": [
+   {
+    "title": "ArgoCD Documentation",
+    "url": "https://argo-cd.readthedocs.io/",
+    "type": "official"
+   },
+   {
+    "title": "Flux Documentation",
+    "url": "https://fluxcd.io/flux/",
+    "type": "official"
+   },
+   {
+    "title": "Argo Rollouts — Progressive Delivery",
+    "url": "https://argoproj.github.io/rollouts/",
+    "type": "official"
+   },
+   {
+    "title": "Backstage — Internal Developer Platform",
+    "url": "https://backstage.io/docs/",
+    "type": "official"
+   },
+   {
+    "title": "kind — Local Kubernetes Clusters",
+    "url": "https://kind.sigs.k8s.io/",
+    "type": "tool"
+   }
+  ]
+ },
+ {
+  "title": "🛡️ Cybersecurity & SecOps Resources",
+  "resources": [
+   {
+    "title": "OWASP Top 10",
+    "url": "https://owasp.org/www-project-top-ten/",
+    "type": "official"
+   },
+   {
+    "title": "Trivy — Container & Filesystem Scanner",
+    "url": "https://aquasecurity.github.io/trivy/",
+    "type": "tool"
+   },
+   {
+    "title": "Snyk — Developer Security Platform",
+    "url": "https://docs.snyk.io/",
+    "type": "tool"
+   },
+   {
+    "title": "OWASP ZAP — Dynamic Security Testing",
+    "url": "https://www.zaproxy.org/",
+    "type": "tool"
+   },
+   {
+    "title": "Cosign / Sigstore — Image Signing",
+    "url": "https://docs.sigstore.dev/",
+    "type": "official"
+   },
+   {
+    "title": "HashiCorp Vault Documentation",
+    "url": "https://developer.hashicorp.com/vault/docs",
+    "type": "official"
+   },
+   {
+    "title": "Falco — Runtime Security",
+    "url": "https://falco.org/docs/",
+    "type": "official"
+   }
+  ]
+ },
+ {
+  "title": "🎨 ML & AI Design Patterns Resources",
+  "resources": [
+   {
+    "title": "ML Design Patterns (O'Reilly — Lakshmanan et al.)",
+    "url": "https://www.oreilly.com/library/view/machine-learning-design/9781098115777/",
+    "type": "book"
+   },
+   {
+    "title": "Google Cloud ML Design Patterns Blog",
+    "url": "https://cloud.google.com/blog/topics/developers-practitioners/ml-design-patterns",
+    "type": "article"
+   },
+   {
+    "title": "LangChain Expression Language (LCEL) Docs",
+    "url": "https://python.langchain.com/docs/expression_language/",
+    "type": "official"
+   },
+   {
+    "title": "LiteLLM Router & Fallback Docs",
+    "url": "https://docs.litellm.ai/docs/routing",
+    "type": "official"
+   }
+  ]
+ },
+ {
+  "title": "🚀 Career Launch Resources",
+  "resources": [
+   {
+    "title": "ML Interview Handbook — Chip Huyen (free)",
+    "url": "https://huyenchip.com/ml-interviews-book/",
+    "type": "book"
+   },
+   {
+    "title": "Levels.fyi — Compensation Benchmarking",
+    "url": "https://www.levels.fyi/",
+    "type": "tool"
+   },
+   {
+    "title": "Pramp — Free Mock Technical Interviews",
+    "url": "https://www.pramp.com/",
+    "type": "tool"
+   },
+   {
+    "title": "Interviewing.io — Anonymous Mock Interviews",
+    "url": "https://interviewing.io/",
+    "type": "tool"
+   },
+   {
+    "title": "Glassdoor — Salary & Interview Reviews",
+    "url": "https://www.glassdoor.com/",
+    "type": "tool"
+   },
+   {
+    "title": "Patrick McKenzie on Salary Negotiation",
+    "url": "https://www.kalzumeus.com/2012/01/23/salary-negotiation/",
+    "type": "article"
+   },
+   {
+    "title": "The Tech Resume — Gergely Orosz",
+    "url": "https://thetechresume.com/",
+    "type": "book"
+   },
+   {
+    "title": "GitHub Pages Documentation",
+    "url": "https://docs.github.com/en/pages",
+    "type": "official"
+   },
+   {
+    "title": "Hashnode — Technical Blogging Platform",
+    "url": "https://hashnode.com/",
+    "type": "tool"
+   },
+   {
+    "title": "Hugging Face Spaces — Free AI Demo Hosting",
+    "url": "https://huggingface.co/docs/hub/spaces",
+    "type": "official"
+   },
+   {
+    "title": "AI Engineer Summit — Annual Conference",
+    "url": "https://www.ai.engineer/",
+    "type": "official"
+   },
+   {
+    "title": "Eugene Yan — ML in Production Blog",
+    "url": "https://eugeneyan.com/",
+    "type": "article"
+   }
+  ]
+ },
+ {
+  "title": "🕸️ AI Agents Resources",
+  "resources": [
+   {
+    "title": "ReAct: Synergizing Reasoning and Acting in LLMs (Paper)",
+    "url": "https://arxiv.org/abs/2210.03629",
+    "type": "article"
+   },
+   {
+    "title": "Reflexion: Verbal Reinforcement Learning (Paper)",
+    "url": "https://arxiv.org/abs/2303.11366",
+    "type": "article"
+   },
+   {
+    "title": "Tree of Thoughts: Deliberate Problem Solving (Paper)",
+    "url": "https://arxiv.org/abs/2305.10601",
+    "type": "article"
+   },
+   {
+    "title": "CrewAI Documentation",
+    "url": "https://docs.crewai.com/",
+    "type": "official"
+   },
+   {
+    "title": "AutoGen — Microsoft Multi-Agent Framework",
+    "url": "https://microsoft.github.io/autogen/",
+    "type": "official"
+   },
+   {
+    "title": "LangGraph — Stateful Multi-Actor Applications",
+    "url": "https://langchain-ai.github.io/langgraph/",
+    "type": "official"
+   },
+   {
+    "title": "Cognitive Architectures for Language Agents (CoALA)",
+    "url": "https://arxiv.org/abs/2309.02427",
+    "type": "article"
+   },
+   {
+    "title": "Langfuse — Agent Tracing & Observability",
+    "url": "https://langfuse.com/docs",
+    "type": "official"
+   },
+   {
+    "title": "Playwright Documentation — Browser Automation",
+    "url": "https://playwright.dev/docs/intro",
+    "type": "official"
+   },
+   {
+    "title": "Anthropic — Building Effective Agents",
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "type": "article"
+   }
+  ]
+ },
+ {
+  "title": "🌀 Claude Code & Loop Engineering Resources",
+  "resources": [
+   {
+    "title": "Claude Code Overview — Official Docs",
+    "url": "https://docs.claude.com/en/docs/claude-code/overview",
+    "type": "official"
+   },
+   {
+    "title": "Claude Code Subagents",
+    "url": "https://docs.claude.com/en/docs/claude-code/sub-agents",
+    "type": "official"
+   },
+   {
+    "title": "Claude Code Skills",
+    "url": "https://docs.claude.com/en/docs/claude-code/skills",
+    "type": "official"
+   },
+   {
+    "title": "Claude Code Hooks Reference",
+    "url": "https://docs.claude.com/en/docs/claude-code/hooks",
+    "type": "official"
+   },
+   {
+    "title": "Claude Code Settings Reference",
+    "url": "https://docs.claude.com/en/docs/claude-code/settings",
+    "type": "official"
+   },
+   {
+    "title": "Claude Code CLI Reference",
+    "url": "https://docs.claude.com/en/docs/claude-code/cli-reference",
+    "type": "official"
+   },
+   {
+    "title": "Model Context Protocol — Specification",
+    "url": "https://modelcontextprotocol.io/introduction",
+    "type": "official"
+   },
+   {
+    "title": "GitHub MCP Server — Official Repo",
+    "url": "https://github.com/github/github-mcp-server",
+    "type": "tool"
+   },
+   {
+    "title": "anthropics/claude-code — GitHub Repository",
+    "url": "https://github.com/anthropics/claude-code",
+    "type": "official"
+   },
+   {
+    "title": "Anthropic Engineering Blog",
+    "url": "https://www.anthropic.com/engineering",
+    "type": "article"
+   }
+  ]
+ }
+]

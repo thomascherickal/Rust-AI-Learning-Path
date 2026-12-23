@@ -1,0 +1,179 @@
+{
+  "day": 46,
+  "phase": 4,
+  "week": 10,
+  "weekday": "Monday",
+  "type": "project",
+  "title": "PROJECT 19: Full CI/CD Pipeline for ML — GitHub Actions + Docker + Cloud",
+  "shortTitle": "ML CI/CD Pipeline",
+  "description": "Build an end-to-end CI/CD pipeline for ML: automated test suite, Docker multi-stage build, model validation gate, push to Artifact Registry, and deploy to Cloud Run.",
+  "topics": [
+    "github-actions",
+    "docker-build",
+    "pytest",
+    "model-testing",
+    "artifact-registry",
+    "cloud-deploy"
+  ],
+  "estimatedTime": "5 hours",
+  "difficulty": "advanced",
+  "techPills": [
+    "docker",
+    "python",
+    "gcp"
+  ],
+  "objectives": [
+    "Understand the unique challenges of CI/CD for ML: data versioning, model validation gates, and the ML test pyramid",
+    "Write a complete multi-stage GitHub Actions workflow covering lint, test, build, model-validate, push, and deploy",
+    "Build an optimised multi-stage Dockerfile for a FastAPI ML service that separates build and runtime layers",
+    "Implement a model accuracy gate that blocks promotion if the model scores below 85% on a held-out test set",
+    "Push Docker images to GCP Artifact Registry with git-SHA and semver tags using Workload Identity Federation",
+    "Deploy to Cloud Run via the gcloud CLI in GitHub Actions and implement a rollback strategy using revision suffixes"
+  ],
+  "theory": "<h3>Why ML CI/CD Is Harder Than Software CI/CD</h3>\n<p>Traditional software CI/CD validates code correctness: unit tests either pass or fail deterministically. ML CI/CD must also validate <em>statistical correctness</em>: does the model generalise? Is inference fast enough? Has the data distribution shifted? This creates a three-dimensional test pyramid unique to ML systems.</p>\n\n<table class=\"comparison-table\">\n  <tr><th>Test Layer</th><th>What It Validates</th><th>Tool</th></tr>\n  <tr><td>Unit tests</td><td>Feature engineering functions, pre/post-processing logic</td><td>pytest</td></tr>\n  <tr><td>Integration tests</td><td>Full inference pipeline end-to-end, API contract</td><td>pytest + httpx</td></tr>\n  <tr><td>Model validation gate</td><td>Accuracy ≥ threshold, latency ≤ threshold on held-out set</td><td>pytest + sklearn metrics</td></tr>\n  <tr><td>Data validation</td><td>Schema, distribution checks on training data</td><td>Great Expectations / Pandera</td></tr>\n</table>\n\n<h3>Complete GitHub Actions Workflow for ML</h3>\n<p>The pipeline has five jobs chained with <code>needs:</code> to form a directed acyclic graph. Each job runs in its own container; artifacts (the trained model) are passed between jobs using GitHub's artifact store.</p>\n\n<pre><code class=\"language-yaml\"># .github/workflows/ml-pipeline.yml\nname: ML CI/CD Pipeline\n\non:\n  push:\n    branches: [main]\n  pull_request:\n    branches: [main]\n\nenv:\n  PROJECT_ID: my-gcp-project\n  REGION: us-central1\n  REGISTRY: us-central1-docker.pkg.dev\n  IMAGE: us-central1-docker.pkg.dev/my-gcp-project/ml-models/inference-api\n\njobs:\n  lint:\n    name: Lint & Format Check\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with: { python-version: \"3.11\" }\n      - run: pip install ruff mypy\n      - run: ruff check .\n      - run: ruff format --check .\n      - run: mypy app/ --ignore-missing-imports\n\n  test:\n    name: Unit & Integration Tests\n    needs: lint\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with: { python-version: \"3.11\" }\n      - run: pip install -r requirements.txt pytest pytest-cov httpx\n      - run: pytest tests/ -v --cov=app --cov-report=xml -m \"not model_gate\"\n      - uses: codecov/codecov-action@v4\n\n  train-and-validate:\n    name: Train Model & Validation Gate\n    needs: test\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with: { python-version: \"3.11\" }\n      - run: pip install -r requirements.txt pytest\n      - name: Train model on CI dataset\n        run: python scripts/train.py --output model.pkl\n      - name: Run model validation gate\n        run: pytest tests/test_model.py -v -m model_gate\n      - name: Upload trained model artifact\n        uses: actions/upload-artifact@v4\n        with:\n          name: trained-model\n          path: model.pkl\n          retention-days: 7\n\n  build-and-push:\n    name: Build Docker & Push to Artifact Registry\n    needs: train-and-validate\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n      id-token: write   # Required for Workload Identity Federation\n    steps:\n      - uses: actions/checkout@v4\n      - name: Download trained model\n        uses: actions/download-artifact@v4\n        with: { name: trained-model }\n      - name: Authenticate to GCP via Workload Identity\n        uses: google-github-actions/auth@v2\n        with:\n          workload_identity_provider: projects/123456/locations/global/workloadIdentityPools/github/providers/github\n          service_account: github-actions@my-gcp-project.iam.gserviceaccount.com\n      - name: Configure Docker for Artifact Registry\n        run: gcloud auth configure-docker ${{ env.REGISTRY }} --quiet\n      - name: Build and push image (git SHA + latest tags)\n        run: |\n          SHORT_SHA=$(echo $GITHUB_SHA | cut -c1-8)\n          docker build -t $IMAGE:$SHORT_SHA -t $IMAGE:latest .\n          docker push $IMAGE:$SHORT_SHA\n          docker push $IMAGE:latest\n          echo \"IMAGE_TAG=$SHORT_SHA\" >> $GITHUB_ENV\n\n  deploy:\n    name: Deploy to Cloud Run\n    needs: build-and-push\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n      id-token: write\n    environment: production\n    steps:\n      - name: Authenticate to GCP\n        uses: google-github-actions/auth@v2\n        with:\n          workload_identity_provider: projects/123456/locations/global/workloadIdentityPools/github/providers/github\n          service_account: github-actions@my-gcp-project.iam.gserviceaccount.com\n      - name: Deploy to Cloud Run\n        run: |\n          SHORT_SHA=$(echo $GITHUB_SHA | cut -c1-8)\n          gcloud run deploy inference-api             --image ${{ env.IMAGE }}:$SHORT_SHA             --region ${{ env.REGION }}             --platform managed             --allow-unauthenticated             --memory 1Gi             --cpu 1             --concurrency 80             --revision-suffix rev-$SHORT_SHA             --traffic=latest=100\n      - name: Print deployed URL\n        run: gcloud run services describe inference-api --region=${{ env.REGION }} --format=\"value(status.url)\"</code></pre>\n\n<h3>Multi-Stage Dockerfile for FastAPI ML Service</h3>\n<p>A two-stage build keeps the final image small (no compiler toolchain, no build dependencies). The builder stage installs heavy ML libraries; the runtime stage copies only the installed packages and application code.</p>\n\n<pre><code class=\"language-dockerfile\"># ── Stage 1: Build ──────────────────────────────────────────────\nFROM python:3.11-slim AS builder\nWORKDIR /app\n\n# Install build tools (needed for scipy/numpy native extensions)\nRUN apt-get update && apt-get install -y --no-install-recommends     gcc g++ && rm -rf /var/lib/apt/lists/*\n\n# Install uv for fast dependency resolution\nRUN pip install uv\n\n# Install Python dependencies into a prefix directory\nCOPY requirements.txt .\nRUN uv pip install --system --prefix=/install -r requirements.txt\n\n# ── Stage 2: Runtime ────────────────────────────────────────────\nFROM python:3.11-slim AS runtime\nWORKDIR /app\n\n# Copy installed packages from builder\nCOPY --from=builder /install /usr/local\n\n# Copy application source and trained model\nCOPY app/ ./app/\nCOPY model.pkl .\n\n# Non-root user for security\nRUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app\nUSER appuser\n\nEXPOSE 8080\n# Cloud Run passes PORT env var; uvicorn respects it\nCMD [\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8080\", \"--workers\", \"1\"]</code></pre>\n\n<h3>Model Validation Gate Implementation</h3>\n<p>The gate is a pytest file marked with a custom marker (<code>model_gate</code>). If accuracy or P95 latency thresholds are not met, the pytest run exits with a non-zero code and the GitHub Actions step fails, blocking the build-and-push job from running.</p>\n\n<pre><code class=\"language-python\"># tests/test_model.py\nimport time, pickle, pytest\nimport numpy as np\nfrom sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import accuracy_score\n\nACCURACY_THRESHOLD = 0.85\nLATENCY_P95_MS = 100.0\n\n@pytest.fixture(scope=\"module\")\ndef model():\n    with open(\"model.pkl\", \"rb\") as f:\n        return pickle.load(f)\n\n@pytest.fixture(scope=\"module\")\ndef test_data():\n    X, y = load_iris(return_X_y=True)\n    _, X_test, _, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\n    return X_test, y_test\n\n@pytest.mark.model_gate\ndef test_model_accuracy(model, test_data):\n    X_test, y_test = test_data\n    preds = model.predict(X_test)\n    acc = accuracy_score(y_test, preds)\n    assert acc >= ACCURACY_THRESHOLD, (\n        f\"Model accuracy {acc:.3f} is below threshold {ACCURACY_THRESHOLD}. \"\n        \"Blocking deployment.\"\n    )\n\n@pytest.mark.model_gate\ndef test_inference_latency(model, test_data):\n    X_test, _ = test_data\n    latencies = []\n    for sample in X_test:\n        t0 = time.perf_counter()\n        model.predict([sample])\n        latencies.append((time.perf_counter() - t0) * 1000)\n    p95 = float(np.percentile(latencies, 95))\n    assert p95 <= LATENCY_P95_MS, (\n        f\"P95 inference latency {p95:.1f}ms exceeds {LATENCY_P95_MS}ms threshold.\"\n    )</code></pre>\n\n<h3>GCP Artifact Registry: Tagging Strategy</h3>\n<p>Use a dual-tag strategy: <code>git-SHA</code> for immutable traceability and <code>latest</code> for convenience. For production releases, add a semver tag derived from a Git tag event:</p>\n<pre><code class=\"language-bash\"># In a release-triggered workflow:\n# on: push: tags: ['v*.*.*']\nVERSION=${GITHUB_REF#refs/tags/}   # e.g. v1.3.0\ndocker tag $IMAGE:$SHORT_SHA $IMAGE:$VERSION\ndocker push $IMAGE:$VERSION</code></pre>\n\n<h3>Cloud Run Rollback Strategy</h3>\n<p>Because each deployment uses <code>--revision-suffix rev-&lt;SHA&gt;</code>, every deployed version gets a named revision. Rolling back is a single command that shifts 100% of traffic to a known-good revision — no rebuild needed:</p>\n<pre><code class=\"language-bash\"># List revisions with their traffic allocation\ngcloud run revisions list --service=inference-api --region=us-central1\n\n# Roll back: send all traffic to the previous revision\ngcloud run services update-traffic inference-api   --region=us-central1   --to-revisions=rev-a1b2c3d4=100\n\n# Or split traffic for canary testing (10% new, 90% stable)\ngcloud run services update-traffic inference-api   --region=us-central1   --to-revisions=rev-new=10,rev-stable=90</code></pre>",
+  "project": {
+    "icon": "🔄",
+    "num": 19,
+    "title": "Full CI/CD Pipeline for ML — GitHub Actions + Docker + Cloud",
+    "requirements": [
+      "FastAPI ML inference service backed by a trained scikit-learn model (e.g., RandomForestClassifier on Iris)",
+      "GitHub Actions pipeline with at least 5 distinct jobs: lint, test, train-and-validate, build-and-push, deploy",
+      "Model accuracy gate: pytest test that fails CI if accuracy on held-out test set < 85%",
+      "Multi-stage Dockerfile separating build and runtime layers; final image < 300MB",
+      "Successful push of tagged Docker image to GCP Artifact Registry using Workload Identity Federation",
+      "Deployment to Cloud Run with --traffic=latest=100 and named revision suffixes for rollback"
+    ],
+    "deliverables": [
+      ".github/workflows/ml-pipeline.yml — complete 5-job pipeline YAML",
+      "Dockerfile — multi-stage build for FastAPI ML service",
+      "tests/test_model.py — accuracy gate and latency gate with pytest markers",
+      "scripts/train.py — training script that serialises model to model.pkl",
+      "app/main.py — FastAPI service with /predict and /health endpoints",
+      "Deployed Cloud Run URL returning predictions via HTTP POST"
+    ],
+    "steps": [
+      "Initialise the repository: create app/main.py (FastAPI), scripts/train.py (sklearn), requirements.txt",
+      "Write tests/test_model.py with @pytest.mark.model_gate for accuracy (≥85%) and latency (P95 ≤ 100ms)",
+      "Build and test the multi-stage Dockerfile locally: docker build -t ml-api . && docker run -p 8080:8080 ml-api",
+      "Create .github/workflows/ml-pipeline.yml with the lint → test → train-and-validate jobs",
+      "Configure GCP: create Artifact Registry repository, set up Workload Identity Federation for GitHub Actions",
+      "Add build-and-push job using google-github-actions/auth and gcloud auth configure-docker",
+      "Add deploy job using gcloud run deploy with --revision-suffix and --traffic=latest=100, then print the service URL"
+    ]
+  },
+  "exercises": [
+    {
+      "title": "Add pytest-benchmark Latency Gate",
+      "description": "Install pytest-benchmark and add a benchmark test that measures inference latency for 100 samples. Configure pytest-benchmark to fail if the mean latency exceeds 100ms. Add this step to the train-and-validate job in the workflow.",
+      "hint": "Use @pytest.mark.benchmark and the --benchmark-max-time flag. In the workflow, run: pytest tests/test_benchmarks.py --benchmark-json=benchmark.json && python scripts/check_benchmark.py benchmark.json"
+    },
+    {
+      "title": "Matrix Testing Across Python Versions",
+      "description": "Modify the 'test' job to use a matrix strategy that runs the test suite on both Python 3.10 and Python 3.11. Ensure the requirements.txt is compatible with both versions and that both matrix legs must pass before the train-and-validate job runs.",
+      "hint": "Use strategy: matrix: python-version: ['3.10', '3.11'] and reference the matrix variable in actions/setup-python. The needs: [test] dependency automatically waits for all matrix legs."
+    },
+    {
+      "title": "Slack Notification on Deployment Success/Failure",
+      "description": "Add a final 'notify' job that always runs (if: always()) and sends a Slack message via the Slack GitHub Actions integration. The message should include the deployment status (success/failure), the commit SHA, the Cloud Run URL, and a link to the GitHub Actions run.",
+      "hint": "Use slackapi/slack-github-action@v1 with a SLACK_BOT_TOKEN secret. Use needs.deploy.result to determine success or failure. Use ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} for the run link."
+    }
+  ],
+  "resources": [
+    {
+      "title": "GitHub Actions for ML — Official Docs",
+      "url": "https://docs.github.com/en/actions/use-cases-and-examples/publishing-packages/publishing-docker-images",
+      "type": "official"
+    },
+    {
+      "title": "GCP Artifact Registry Documentation",
+      "url": "https://cloud.google.com/artifact-registry/docs/docker/pushing-and-pulling",
+      "type": "official"
+    },
+    {
+      "title": "Cloud Run — Deploy from Container Image",
+      "url": "https://cloud.google.com/run/docs/deploying",
+      "type": "official"
+    },
+    {
+      "title": "Docker Multi-Stage Builds",
+      "url": "https://docs.docker.com/build/building/multi-stage/",
+      "type": "official"
+    },
+    {
+      "title": "Workload Identity Federation for GitHub Actions",
+      "url": "https://cloud.google.com/blog/products/identity-security/enabling-keyless-authentication-from-github-actions",
+      "type": "article"
+    },
+    {
+      "title": "pytest-benchmark Documentation",
+      "url": "https://pytest-benchmark.readthedocs.io/en/latest/",
+      "type": "tool"
+    },
+    {
+      "title": "Google GitHub Actions Auth",
+      "url": "https://github.com/google-github-actions/auth",
+      "type": "tool"
+    },
+    {
+      "title": "Continuous Delivery for Machine Learning (CD4ML)",
+      "url": "https://martinfowler.com/articles/cd4ml.html",
+      "type": "article"
+    },
+    {
+      "title": "GitHub Actions — Workflow Syntax Reference",
+      "url": "https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions",
+      "type": "official"
+    },
+    {
+      "title": "CML (Continuous Machine Learning) — GitHub Repository",
+      "url": "https://github.com/iterative/cml",
+      "type": "tool"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "In a GitHub Actions ML pipeline, what is the correct order of jobs when each depends on the previous?",
+      "options": [
+        "build → lint → test → model-validate → deploy",
+        "lint → test → train-and-validate → build-and-push → deploy",
+        "test → lint → build → deploy → model-validate",
+        "model-validate → test → lint → build → deploy"
+      ],
+      "answer": 1,
+      "explanation": "The correct order is lint (static checks first, cheapest to fail) → test (unit/integration tests) → train-and-validate (train model and run accuracy gate) → build-and-push (only build if model passes) → deploy (only deploy if image is pushed). This ensures the most expensive steps only run if cheaper gates pass."
+    },
+    {
+      "question": "What is the primary benefit of a multi-stage Docker build for an ML service?",
+      "options": [
+        "It allows running multiple ML models simultaneously in the same container",
+        "It enables GPU passthrough from the host to the container",
+        "It separates build-time dependencies (compilers, headers) from the runtime image, dramatically reducing the final image size",
+        "It automatically parallelises the training process across CPU cores"
+      ],
+      "answer": 2,
+      "explanation": "Multi-stage builds solve the classic problem of needing gcc/g++ and other build tools to compile Python extensions like numpy/scipy, but not wanting them in the production image. The builder stage installs everything; the runtime stage copies only the compiled packages. A typical ML image shrinks from ~2GB to ~400MB."
+    },
+    {
+      "question": "Why does the deploy job use --revision-suffix=rev-$SHORT_SHA when deploying to Cloud Run?",
+      "options": [
+        "It is required by Cloud Run and the deployment fails without it",
+        "It creates a named, immutable revision that can be targeted for traffic splitting or instant rollback without rebuilding the image",
+        "It reduces the cold start time by caching the revision configuration",
+        "It prevents multiple deployments from happening in parallel"
+      ],
+      "answer": 1,
+      "explanation": "Named revisions enable zero-downtime rollback: gcloud run services update-traffic --to-revisions=rev-previous=100. Without named revisions, you can only roll back by redeploying an older image. Named revisions also enable canary deployments (split traffic 10/90 between new and old revision)."
+    },
+    {
+      "question": "A model accuracy gate test fails in CI with: 'Model accuracy 0.812 is below threshold 0.850'. What is the correct response?",
+      "options": [
+        "Lower the threshold to 0.80 so the pipeline passes",
+        "Skip the model validation job in the workflow using if: false",
+        "Investigate training data quality, feature engineering, or hyperparameters — the gate is working as designed by blocking a degraded model",
+        "Add --ignore=tests/test_model.py to the pytest command"
+      ],
+      "answer": 2,
+      "explanation": "The accuracy gate is working correctly — it caught a model regression before it reached production. The right response is to investigate why accuracy dropped: Did training data change? Did a feature engineering bug get introduced? Was a hyperparameter accidentally changed? Never lower the threshold or skip the gate just to make the pipeline pass."
+    }
+  ]
+}

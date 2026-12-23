@@ -1,0 +1,153 @@
+{
+  "day": 36,
+  "phase": 3,
+  "week": 8,
+  "weekday": "Friday",
+  "type": "project",
+  "title": "PROJECT 15: Deploying Dockerized AI Services on GCP (Cloud Run & GKE)",
+  "shortTitle": "Docker + GCP Deploy",
+  "description": "Containerise a FastAPI inference service with Docker, push to Artifact Registry, and deploy to both Cloud Run (serverless) and Google Kubernetes Engine (GKE Autopilot), configuring auto-scaling, health checks, and CI/CD with Cloud Build.",
+  "topics": [
+    "docker",
+    "cloud-run",
+    "gke",
+    "artifact-registry",
+    "cloud-build",
+    "fastapi",
+    "kubernetes"
+  ],
+  "estimatedTime": "4 hours",
+  "difficulty": "advanced",
+  "techPills": [
+    "cloud",
+    "python"
+  ],
+  "objectives": [
+    "Build a multi-stage Docker image for a FastAPI ML inference service",
+    "Push the image to Google Artifact Registry using gcloud and Docker credential helper",
+    "Deploy to Cloud Run with auto-scaling from 0 to 10 instances and HTTPS endpoint",
+    "Deploy to GKE Autopilot with a Kubernetes Deployment and HorizontalPodAutoscaler",
+    "Configure liveness and readiness probes for zero-downtime rolling updates",
+    "Automate build-push-deploy with a Cloud Build trigger on git push"
+  ],
+  "theory": "<h3>Project Architecture</h3>\n<pre><code class=\"language-bash\">GitHub repo (push)\n    |\n[Cloud Build Trigger]\n    |\n[Docker Build] → [Artifact Registry]\n    |                      |\n[Cloud Run]         [GKE Autopilot]\n(serverless)        (Kubernetes)\n    |                      |\nHTTPS endpoint     LoadBalancer Service\n(auto-scale 0→N)   (HPA: 1→10 pods)</code></pre>\n\n<h3>1. FastAPI Inference Service</h3>\n<pre><code class=\"language-python\"># app/main.py\nfrom fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel\nimport joblib, numpy as np, os, time\n\napp = FastAPI(title=\"Churn Prediction API\", version=\"1.0.0\")\n\nMODEL_PATH = os.getenv(\"MODEL_PATH\", \"model/churn_model.joblib\")\nmodel = joblib.load(MODEL_PATH)\n\nclass PredictRequest(BaseModel):\n    tenure_months: float\n    monthly_charges: float\n    total_charges: float\n    num_support_tickets: int\n\nclass PredictResponse(BaseModel):\n    prediction: str\n    probability: float\n    latency_ms: float\n\n@app.get(\"/healthz\")\ndef health(): return {\"status\": \"ok\"}\n\n@app.get(\"/readyz\")\ndef ready(): return {\"status\": \"ready\", \"model\": MODEL_PATH}\n\n@app.post(\"/predict\", response_model=PredictResponse)\ndef predict(req: PredictRequest):\n    t0 = time.perf_counter()\n    X = np.array([[req.tenure_months, req.monthly_charges,\n                   req.total_charges, req.num_support_tickets]])\n    prob = float(model.predict_proba(X)[0][1])\n    label = \"churned\" if prob > 0.5 else \"retained\"\n    return PredictResponse(\n        prediction=label,\n        probability=round(prob, 4),\n        latency_ms=round((time.perf_counter() - t0) * 1000, 2),\n    )</code></pre>\n\n<h3>2. Multi-Stage Dockerfile</h3>\n<pre><code class=\"language-dockerfile\"># ── Stage 1: Builder ──────────────────────────────────────────────\nFROM python:3.12-slim AS builder\nWORKDIR /app\n\n# Install deps into a virtual env for isolation\nCOPY requirements.txt .\nRUN python -m venv /opt/venv &&     /opt/venv/bin/pip install --no-cache-dir -r requirements.txt\n\n# ── Stage 2: Runtime ──────────────────────────────────────────────\nFROM python:3.12-slim AS runtime\nWORKDIR /app\n\nCOPY --from=builder /opt/venv /opt/venv\nCOPY app/ ./app/\nCOPY model/ ./model/\n\nENV PATH=\"/opt/venv/bin:$PATH\"     PYTHONDONTWRITEBYTECODE=1     PYTHONUNBUFFERED=1     PORT=8080\n\nEXPOSE 8080\nHEALTHCHECK --interval=30s --timeout=5s     CMD curl -f http://localhost:8080/healthz || exit 1\n\nCMD [\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8080\", \"--workers\", \"2\"]</code></pre>\n\n<h3>3. Build & Push to Artifact Registry</h3>\n<pre><code class=\"language-bash\">PROJECT=my-gcp-project\nREGION=us-central1\nREPO=ml-images\nIMAGE=$REGION-docker.pkg.dev/$PROJECT/$REPO/churn-api\n\n# Create repository (once)\ngcloud artifacts repositories create $REPO     --repository-format=docker     --location=$REGION\n\n# Authenticate Docker to Artifact Registry\ngcloud auth configure-docker $REGION-docker.pkg.dev\n\n# Build (multi-platform for Cloud Run compatibility)\ndocker build --platform linux/amd64 -t $IMAGE:v1 .\n\n# Push\ndocker push $IMAGE:v1\n\n# Tag as latest\ndocker tag $IMAGE:v1 $IMAGE:latest\ndocker push $IMAGE:latest</code></pre>\n\n<h3>4a. Deploy to Cloud Run (Serverless)</h3>\n<pre><code class=\"language-bash\">gcloud run deploy churn-api     --image $IMAGE:v1     --platform managed     --region $REGION     --allow-unauthenticated     --min-instances 0     --max-instances 10     --memory 512Mi     --cpu 1     --concurrency 80     --port 8080     --set-env-vars MODEL_PATH=/app/model/churn_model.joblib\n\n# Test the live endpoint\nURL=$(gcloud run services describe churn-api --region $REGION --format='value(status.url)')\ncurl -X POST \"$URL/predict\"   -H \"Content-Type: application/json\"   -d '{\"tenure_months\":24,\"monthly_charges\":85.5,\"total_charges\":2052.0,\"num_support_tickets\":3}'</code></pre>\n\n<h3>4b. Deploy to GKE Autopilot</h3>\n<pre><code class=\"language-yaml\"># k8s/deployment.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: churn-api\nspec:\n  replicas: 2\n  selector:\n    matchLabels: { app: churn-api }\n  template:\n    metadata:\n      labels: { app: churn-api }\n    spec:\n      containers:\n      - name: churn-api\n        image: us-central1-docker.pkg.dev/my-project/ml-images/churn-api:v1\n        ports:\n        - containerPort: 8080\n        env:\n        - name: MODEL_PATH\n          value: /app/model/churn_model.joblib\n        resources:\n          requests: { memory: \"256Mi\", cpu: \"250m\" }\n          limits:   { memory: \"512Mi\", cpu: \"500m\" }\n        livenessProbe:\n          httpGet: { path: /healthz, port: 8080 }\n          initialDelaySeconds: 10\n          periodSeconds: 15\n        readinessProbe:\n          httpGet: { path: /readyz, port: 8080 }\n          initialDelaySeconds: 5\n          periodSeconds: 10\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: churn-api-svc\nspec:\n  type: LoadBalancer\n  selector: { app: churn-api }\n  ports:\n  - port: 80\n    targetPort: 8080\n---\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: churn-api-hpa\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: churn-api\n  minReplicas: 1\n  maxReplicas: 10\n  metrics:\n  - type: Resource\n    resource:\n      name: cpu\n      target: { type: Utilization, averageUtilization: 70 }</code></pre>\n\n<h3>5. Cloud Build CI/CD</h3>\n<pre><code class=\"language-yaml\"># cloudbuild.yaml\nsteps:\n- name: 'gcr.io/cloud-builders/docker'\n  args: ['build', '--platform', 'linux/amd64', '-t', '$_IMAGE:$COMMIT_SHA', '.']\n\n- name: 'gcr.io/cloud-builders/docker'\n  args: ['push', '$_IMAGE:$COMMIT_SHA']\n\n- name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'\n  args:\n  - gcloud\n  - run\n  - deploy\n  - churn-api\n  - --image=$_IMAGE:$COMMIT_SHA\n  - --region=us-central1\n  - --platform=managed\n\nsubstitutions:\n  _IMAGE: us-central1-docker.pkg.dev/$PROJECT_ID/ml-images/churn-api\n\noptions:\n  logging: CLOUD_LOGGING_ONLY</code></pre>\n\n<div class=\"info-box tip\">💡 <strong>Cloud Run vs GKE:</strong> Use Cloud Run for APIs with bursty traffic and cold-start tolerance — it scales to zero and costs nothing when idle. Use GKE when you need persistent connections (gRPC streaming), custom networking, GPU workloads, or stateful services. GKE Autopilot removes node management overhead while keeping full Kubernetes flexibility.</div>",
+  "project": {
+    "icon": "🐳",
+    "num": 15,
+    "title": "Dockerized AI Service on GCP: Cloud Run + GKE",
+    "requirements": [
+      "FastAPI app with /predict, /healthz, and /readyz endpoints",
+      "Multi-stage Dockerfile producing an image under 500MB",
+      "Image pushed to Artifact Registry",
+      "Deployed to Cloud Run with auto-scaling configured",
+      "Kubernetes manifests (Deployment + Service + HPA) for GKE"
+    ],
+    "deliverables": [
+      "Live Cloud Run URL returning predictions via curl",
+      "docker images output showing final image < 500MB",
+      "cloudbuild.yaml that builds, pushes, and deploys on git push",
+      "GKE deployment YAML with liveness/readiness probes",
+      "Screenshot of Cloud Run metrics showing request count and latency"
+    ],
+    "steps": [
+      "Write FastAPI app with predict, healthz, readyz endpoints",
+      "Train and save a sklearn model to model/churn_model.joblib",
+      "Write multi-stage Dockerfile with builder and runtime stages",
+      "Build locally: docker build --platform linux/amd64 -t churn-api:v1 .",
+      "Test locally: docker run -p 8080:8080 churn-api:v1",
+      "Create Artifact Registry repo and push image",
+      "Deploy to Cloud Run and test with curl",
+      "Write Kubernetes manifests (deployment.yaml, hpa.yaml)",
+      "Create GKE Autopilot cluster and apply manifests",
+      "Write cloudbuild.yaml and connect to GitHub repo trigger"
+    ]
+  },
+  "resources": [
+    {
+      "title": "Cloud Run Documentation",
+      "url": "https://cloud.google.com/run/docs",
+      "type": "official"
+    },
+    {
+      "title": "GKE Autopilot Overview",
+      "url": "https://cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview",
+      "type": "official"
+    },
+    {
+      "title": "Artifact Registry Docker Quickstart",
+      "url": "https://cloud.google.com/artifact-registry/docs/docker/quickstart",
+      "type": "official"
+    },
+    {
+      "title": "Cloud Build Documentation",
+      "url": "https://cloud.google.com/build/docs",
+      "type": "official"
+    },
+    {
+      "title": "FastAPI Production Deployment",
+      "url": "https://fastapi.tiangolo.com/deployment/docker/",
+      "type": "official"
+    },
+    {
+      "title": "Kubernetes HPA Documentation",
+      "url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/",
+      "type": "official"
+    },
+    {
+      "title": "Docker Multi-Stage Builds",
+      "url": "https://docs.docker.com/build/building/multi-stage/",
+      "type": "official"
+    },
+    {
+      "title": "GCP Free Tier & Always Free Products",
+      "url": "https://cloud.google.com/free",
+      "type": "official"
+    },
+    {
+      "title": "Google Cloud Skills Boost — Cloud Run Labs",
+      "url": "https://www.cloudskillsboost.google/catalog?keywords=cloud%20run",
+      "type": "official"
+    },
+    {
+      "title": "12-Factor App Methodology",
+      "url": "https://12factor.net/",
+      "type": "article"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "Add request logging middleware",
+      "description": "Add a FastAPI middleware that logs each request with: method, path, status code, and latency_ms to stdout as JSON. Rebuild the Docker image and verify logs appear in Cloud Run's Logs Explorer.",
+      "hint": "Use `app.middleware('http')` with an async function. Capture time before and after `await call_next(request)`. Use `json.dumps()` to emit structured log lines."
+    },
+    {
+      "title": "Zero-downtime rolling update",
+      "description": "Update the API to return model version in the response (add a `model_version: str` field). Tag the new image as :v2, push it, and redeploy to Cloud Run with `--no-traffic` first. Then shift traffic 10%→50%→100% using `gcloud run services update-traffic`. Verify both versions respond correctly during the transition.",
+      "hint": "Use `gcloud run services update-traffic churn-api --to-revisions=v1=50,v2=50`. Check `gcloud run revisions list` to see active revisions."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Why use a multi-stage Docker build for ML services?",
+      "options": [
+        "It makes images faster to run",
+        "It separates build tools from the runtime image, dramatically reducing image size — the runtime stage only contains the virtual env and app code, not compilers or pip caches",
+        "It enables GPU support",
+        "It is required for Cloud Run"
+      ],
+      "answer": 1,
+      "explanation": "A typical single-stage Python image with build tools can be 1-2GB. A multi-stage build copies only the installed packages and app code into the final slim image, reducing it to 200-400MB. Smaller images mean faster cold starts, cheaper storage, and reduced attack surface."
+    },
+    {
+      "question": "What is the purpose of readiness vs liveness probes in Kubernetes?",
+      "options": [
+        "They are identical",
+        "Liveness probe restarts a container that is stuck/crashed. Readiness probe removes a pod from the load balancer if it is not ready to serve traffic — preventing request failures during startup or under heavy load.",
+        "Readiness probe restarts pods",
+        "Liveness probe removes pods from rotation"
+      ],
+      "answer": 1,
+      "explanation": "Liveness probes detect deadlocks and crashes (container is replaced). Readiness probes detect temporary unavailability (pod is taken out of the load balancer rotation until ready). During a rolling deployment, new pods must pass readiness before old pods are terminated."
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "day": 3,
+  "date": "2026-06-10",
+  "phase": 1,
+  "week": 1,
+  "weekday": "Tuesday",
+  "type": "lesson",
+  "title": "Rust Structs, Enums & Pattern Matching",
+  "shortTitle": "Structs & Enums",
+  "description": "Build complex, expressive data types in Rust. Master the enum + match combo that makes impossible states unrepresentable.",
+  "topics": [
+    "structs",
+    "enums",
+    "pattern-matching",
+    "option",
+    "result",
+    "impl-blocks"
+  ],
+  "estimatedTime": "3 hours",
+  "difficulty": "beginner",
+  "techPills": [
+    "rust"
+  ],
+  "objectives": [
+    "Define structs with named fields and implement methods using `impl` blocks",
+    "Create enums with associated data (algebraic data types)",
+    "Use pattern matching with `match` — exhaustively handling all cases",
+    "Understand Option<T> and Result<T,E> as the Rust alternatives to null and exceptions",
+    "Use `if let` and `while let` for ergonomic pattern matching",
+    "Implement a real-world data model using structs and enums together"
+  ],
+  "theory": "\n<h3>Structs — Custom Data Types</h3>\n<p>Structs are Rust's way to group related data. They're similar to classes in other languages, but without inheritance:</p>\n\n<pre><code class=\"language-rust\">// Named struct — most common\n#[derive(Debug, Clone)]  // Compiler-generated traits\nstruct User {\n    username: String,\n    email: String,\n    age: u32,\n    active: bool,\n}\n\n// Tuple struct — fields accessed by index\nstruct Point(f64, f64, f64);  // x, y, z\n\n// Unit struct — no fields, useful for trait implementations\nstruct Marker;\n\nfn main() {\n    // Creating instances\n    let user1 = User {\n        username: String::from(\"thomas\"),\n        email: String::from(\"thomas@example.com\"),\n        age: 30,\n        active: true,\n    };\n\n    // Struct update syntax — creates new instance reusing fields\n    let user2 = User {\n        email: String::from(\"new@example.com\"),\n        ..user1  // NOTE: user1's String fields are MOVED into user2!\n    };\n\n    // Destructuring\n    let User { username, email, .. } = &user2;\n    println!(\"{}: {}\", username, email);\n\n    let Point(x, y, z) = Point(1.0, 2.0, 3.0);\n    println!(\"{} {} {}\", x, y, z);\n\n    // Debug print (requires #[derive(Debug)])\n    println!(\"{:?}\", user2);   // compact\n    println!(\"{:#?}\", user2);  // pretty-printed\n}</code></pre>\n\n<h3>Implementing Methods with impl</h3>\n<p>Methods are functions defined in an <code>impl</code> block. <code>&self</code> = immutable access, <code>&mut self</code> = mutable access, <code>self</code> = takes ownership:</p>\n\n<pre><code class=\"language-rust\">#[derive(Debug)]\nstruct Rectangle {\n    width: f64,\n    height: f64,\n}\n\nimpl Rectangle {\n    // Associated function (no self) — like a static method / constructor\n    fn new(width: f64, height: f64) -> Self {\n        Rectangle { width, height }  // field init shorthand\n    }\n\n    fn square(size: f64) -> Self {\n        Rectangle { width: size, height: size }\n    }\n\n    // Method — takes shared reference\n    fn area(&self) -> f64 {\n        self.width * self.height\n    }\n\n    fn perimeter(&self) -> f64 {\n        2.0 * (self.width + self.height)\n    }\n\n    fn is_square(&self) -> bool {\n        (self.width - self.height).abs() < f64::EPSILON\n    }\n\n    // Method that takes mutable reference\n    fn scale(&mut self, factor: f64) {\n        self.width *= factor;\n        self.height *= factor;\n    }\n}\n\nfn main() {\n    let mut rect = Rectangle::new(10.0, 5.0);\n    println!(\"Area: {:.2}\", rect.area());\n    println!(\"Is square: {}\", rect.is_square());\n\n    rect.scale(2.0);\n    println!(\"After scaling: {:?}\", rect);\n\n    let sq = Rectangle::square(4.0);\n    println!(\"Square: {:?}\", sq);\n}</code></pre>\n\n<h3>Enums — Algebraic Data Types</h3>\n<p>Rust enums are far more powerful than in most languages. Each variant can carry different associated data:</p>\n\n<pre><code class=\"language-rust\">// Simple enum (like C)\nenum Direction { North, South, East, West }\n\n// Enum with associated data — each variant has its own type\n#[derive(Debug)]\nenum Shape {\n    Circle(f64),                    // radius\n    Rectangle(f64, f64),           // width, height\n    Triangle { base: f64, height: f64 }, // named fields!\n}\n\nimpl Shape {\n    fn area(&self) -> f64 {\n        match self {\n            Shape::Circle(r)                    => std::f64::consts::PI * r * r,\n            Shape::Rectangle(w, h)              => w * h,\n            Shape::Triangle { base: b, height: h } => 0.5 * b * h,\n        }\n    }\n\n    fn name(&self) -> &str {\n        match self {\n            Shape::Circle(_)    => \"circle\",\n            Shape::Rectangle(..) => \"rectangle\",\n            Shape::Triangle {..} => \"triangle\",\n        }\n    }\n}\n\nfn main() {\n    let shapes = vec![\n        Shape::Circle(5.0),\n        Shape::Rectangle(4.0, 6.0),\n        Shape::Triangle { base: 3.0, height: 4.0 },\n    ];\n\n    for shape in &shapes {\n        println!(\"{}: area = {:.2}\", shape.name(), shape.area());\n    }\n}</code></pre>\n\n<h3>Option&lt;T&gt; — Null Safety Done Right</h3>\n<p>Rust has no <code>null</code>. Instead, optionality is expressed as a type — the compiler forces you to handle the \"nothing\" case:</p>\n\n<pre><code class=\"language-rust\">// Option is defined in std as:\n// enum Option&lt;T&gt; { Some(T), None }\n\nfn find_user(id: u32) -> Option&lt;String&gt; {\n    match id {\n        1 => Some(String::from(\"Alice\")),\n        2 => Some(String::from(\"Bob\")),\n        _ => None,\n    }\n}\n\nfn main() {\n    // Method 1: match — explicit\n    match find_user(1) {\n        Some(name) => println!(\"Found: {}\", name),\n        None       => println!(\"Not found\"),\n    }\n\n    // Method 2: if let — ergonomic when you only care about Some\n    if let Some(name) = find_user(2) {\n        println!(\"Found: {}\", name);\n    }\n\n    // Method 3: unwrap_or — provide a default\n    let name = find_user(999).unwrap_or(String::from(\"Anonymous\"));\n    println!(\"{}\", name);\n\n    // Method 4: ? operator (in functions returning Option/Result)\n    // If None, returns None from the calling function immediately\n\n    // Method 5: map — transform the inner value without unwrapping\n    let upper = find_user(1).map(|n| n.to_uppercase());\n    println!(\"{:?}\", upper); // Some(\"ALICE\")\n}</code></pre>\n\n<h3>Result&lt;T, E&gt; — Error Handling Without Exceptions</h3>\n<p>Rust uses <code>Result</code> instead of exceptions. Every error must be handled explicitly:</p>\n\n<pre><code class=\"language-rust\">use std::num::ParseIntError;\n\n// Result is defined as: enum Result&lt;T, E&gt; { Ok(T), Err(E) }\n\nfn parse_and_double(s: &str) -> Result&lt;i32, ParseIntError&gt; {\n    let n: i32 = s.trim().parse()?;  // ? = propagate error up\n    Ok(n * 2)\n}\n\nfn main() {\n    // Explicit match\n    match parse_and_double(\"42\") {\n        Ok(n)  => println!(\"Result: {}\", n),   // 84\n        Err(e) => println!(\"Error: {}\", e),\n    }\n\n    match parse_and_double(\"abc\") {\n        Ok(n)  => println!(\"Result: {}\", n),\n        Err(e) => println!(\"Error: {}\", e),   // invalid digit found in string\n    }\n\n    // Chaining with map and and_then\n    let result = parse_and_double(\"10\")\n        .map(|n| n + 5)           // if Ok, add 5 → Ok(25)\n        .unwrap_or(0);            // if Err, use 0\n    println!(\"Chained: {}\", result);\n}\n\n// The ? operator — early return on error\nfn process_file(path: &str) -> Result&lt;String, std::io::Error&gt; {\n    let contents = std::fs::read_to_string(path)?;  // ? returns Err if fails\n    Ok(contents.to_uppercase())\n}</code></pre>\n\n<h3>Pattern Matching — The Power of match</h3>\n<p>Rust's <code>match</code> is exhaustive — the compiler enforces that every case is handled:</p>\n\n<pre><code class=\"language-rust\">fn describe_number(n: i32) -> &'static str {\n    match n {\n        0            => \"zero\",\n        1..=9        => \"single digit positive\",\n        10..=99      => \"double digit\",\n        100          => \"one hundred exactly\",\n        n if n < 0   => \"negative\",  // match guard\n        _            => \"large\",     // catch-all (must be last)\n    }\n}\n\n// Destructuring in match\n#[derive(Debug)]\nstruct Point { x: i32, y: i32 }\n\nfn describe_point(p: Point) -> &'static str {\n    match p {\n        Point { x: 0, y: 0 }  => \"origin\",\n        Point { x, y: 0 }     => \"on x-axis\",\n        Point { x: 0, y }     => \"on y-axis\",\n        Point { x, y } if x == y => \"on diagonal\",\n        _                      => \"somewhere else\",\n    }\n}\n\n// Binding in match with @\nfn check_range(n: u32) -> String {\n    match n {\n        age @ 0..=17  => format!(\"{} is a minor\", age),\n        age @ 18..=64 => format!(\"{} is an adult\", age),\n        age           => format!(\"{} is a senior\", age),\n    }\n}</code></pre>\n  ",
+  "aiCode": "\n<p>An AI assistant generated this data model for a task management system. Analyze the design choices.</p>\n\n<pre><code class=\"language-rust\">// AI-generated: Task management data model\nuse std::collections::HashMap;\n\n#[derive(Debug, Clone)]\nenum Priority { Low, Medium, High, Critical }\n\n#[derive(Debug, Clone)]\nenum TaskStatus {\n    Todo,\n    InProgress { started_at: String },\n    Done { completed_at: String, duration_hours: f32 },\n    Cancelled(String),  // reason\n}\n\n#[derive(Debug, Clone)]\nstruct Task {\n    id: u32,\n    title: String,\n    priority: Priority,\n    status: TaskStatus,\n    tags: Vec&lt;String&gt;,\n}\n\nimpl Task {\n    fn new(id: u32, title: &str, priority: Priority) -> Self {\n        Task {\n            id,\n            title: title.to_string(),\n            priority,\n            status: TaskStatus::Todo,\n            tags: Vec::new(),\n        }\n    }\n\n    fn is_active(&self) -> bool {\n        matches!(self.status, TaskStatus::Todo | TaskStatus::InProgress { .. })\n    }\n\n    fn add_tag(&mut self, tag: &str) {\n        self.tags.push(tag.to_string());\n    }\n}\n\nstruct TaskManager {\n    tasks: HashMap&lt;u32, Task&gt;,\n    next_id: u32,\n}\n\nimpl TaskManager {\n    fn new() -> Self {\n        TaskManager { tasks: HashMap::new(), next_id: 1 }\n    }\n\n    fn add_task(&mut self, title: &str, priority: Priority) -> u32 {\n        let id = self.next_id;\n        self.tasks.insert(id, Task::new(id, title, priority));\n        self.next_id += 1;\n        id\n    }\n\n    fn active_tasks(&self) -> Vec&lt;&Task&gt; {\n        self.tasks.values().filter(|t| t.is_active()).collect()\n    }\n}\n</code></pre>\n\n<div class=\"info-box note\">\n  <strong>🤖 AI Code Analysis:</strong>\n  <ol>\n    <li>Why does <code>TaskStatus::InProgress</code> use a named field struct syntax <code>{ started_at: String }</code> while <code>TaskStatus::Cancelled</code> uses a tuple <code>(String)</code>? When would you choose each?</li>\n    <li>What does <code>matches!(self.status, ...)</code> do? How does it differ from a full <code>match</code> expression?</li>\n    <li>The <code>title: title.to_string()</code> converts <code>&str</code> to <code>String</code>. Why is this necessary?</li>\n    <li><code>active_tasks()</code> returns <code>Vec&lt;&Task&gt;</code> — a vector of references. Why not <code>Vec&lt;Task&gt;</code>?</li>\n    <li><strong>Missing feature:</strong> Add a method <code>complete_task(&mut self, id: u32, hours: f32) -> Option&lt;()&gt;</code> that transitions a task to Done status.</li>\n  </ol>\n</div>\n  ",
+  "exercises": [
+    {
+      "title": "Build a Shape Calculator",
+      "description": "Create an enum `Shape` with Circle, Rectangle, and Triangle variants (each with appropriate data). Implement area(), perimeter(), and describe() methods. Use match for all calculations.",
+      "hint": "For perimeter of Triangle, you'll need three sides. Consider `Triangle(f64, f64, f64)` for sides a, b, c."
+    },
+    {
+      "title": "Safe Division with Result",
+      "description": "Write `fn safe_divide(a: f64, b: f64) -> Result<f64, String>`. Return `Err(\"Division by zero\".to_string())` if b is 0. Otherwise return `Ok(a / b)`. Write a function that calls this 5 times with the `?` operator.",
+      "hint": "A function that uses `?` must also return `Result<_, _>`. The `?` operator extracts Ok value or returns Err early."
+    },
+    {
+      "title": "Pattern Matching Challenge",
+      "description": "Given `enum Command { Quit, Move { x: i32, y: i32 }, Write(String), ChangeColor(u8, u8, u8) }`, write a function that processes each variant and returns a descriptive String message. Must use `match` with no `_` wildcard — handle every variant explicitly.",
+      "hint": "The compiler will error if you miss any variant — that's the exhaustiveness check working for you!"
+    }
+  ],
+  "resources": [
+    {
+      "title": "The Rust Book — Defining Structs",
+      "url": "https://doc.rust-lang.org/book/ch05-00-structs.html",
+      "type": "official"
+    },
+    {
+      "title": "The Rust Book — Method Syntax",
+      "url": "https://doc.rust-lang.org/book/ch05-03-method-syntax.html",
+      "type": "official"
+    },
+    {
+      "title": "The Rust Book — Enums and Pattern Matching",
+      "url": "https://doc.rust-lang.org/book/ch06-00-enums.html",
+      "type": "official"
+    },
+    {
+      "title": "The Rust Book — The match Control Flow Construct",
+      "url": "https://doc.rust-lang.org/book/ch06-02-match.html",
+      "type": "official"
+    },
+    {
+      "title": "The Rust Book — Concise Control Flow with if let",
+      "url": "https://doc.rust-lang.org/book/ch06-03-if-let.html",
+      "type": "official"
+    },
+    {
+      "title": "The Rust Book — Recoverable Errors with Result",
+      "url": "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html",
+      "type": "official"
+    },
+    {
+      "title": "Rust by Example — Enums",
+      "url": "https://doc.rust-lang.org/rust-by-example/custom_types/enum.html",
+      "type": "official"
+    },
+    {
+      "title": "Rust by Example — match",
+      "url": "https://doc.rust-lang.org/rust-by-example/flow_control/match.html",
+      "type": "official"
+    },
+    {
+      "title": "std::option::Option Documentation",
+      "url": "https://doc.rust-lang.org/std/option/enum.Option.html",
+      "type": "official"
+    },
+    {
+      "title": "std::result::Result Documentation",
+      "url": "https://doc.rust-lang.org/std/result/enum.Result.html",
+      "type": "official"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the key difference between Option<T> and null (in languages like Java)?",
+      "options": [
+        "Option<T> is slower because it uses an enum",
+        "Option<T> forces you to handle the 'empty' case at compile time — the compiler won't let you ignore it",
+        "Option<T> can only be used with String and integers",
+        "There is no difference — Option<T> is just Rust syntax for null"
+      ],
+      "answer": 1,
+      "explanation": "With null, forgetting to check causes a NullPointerException at runtime. With Option<T>, the compiler FORCES you to handle both Some(T) and None before you can access the value. 'Null pointer errors' (one of the most common bugs in history) are impossible in safe Rust."
+    },
+    {
+      "question": "If you have `enum Color { Red, Green, Blue }` and add a new variant `Yellow`, what happens to existing `match` expressions?",
+      "options": [
+        "They continue to work, ignoring Yellow",
+        "They crash at runtime when Yellow is used",
+        "They FAIL TO COMPILE — match must be exhaustive, so you must handle Yellow",
+        "Yellow is automatically handled by the _ wildcard if present"
+      ],
+      "answer": 2,
+      "explanation": "Rust's match is exhaustive — every variant MUST be handled. Adding Yellow to the enum causes compile errors in every match without a wildcard (_). This is a feature: it's impossible to forget to handle new cases. The compiler tells you everywhere you need to update."
+    },
+    {
+      "question": "What is an 'associated function' in a Rust impl block?",
+      "options": [
+        "A function that takes `self` as the first parameter",
+        "A function that takes `&self` for read-only access",
+        "A function that takes `&mut self` for mutation",
+        "A function that does NOT take self — called with :: (like a constructor)"
+      ],
+      "answer": 3,
+      "explanation": "Associated functions (no self parameter) are called with `Type::function()` syntax. They're often used for constructors (`Rectangle::new(w, h)`) or factory methods. Methods (with self/&self/&mut self) are called with dot syntax: `rect.area()`."
+    }
+  ]
+}

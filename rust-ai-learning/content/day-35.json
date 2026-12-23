@@ -1,0 +1,122 @@
+{
+  "day": 35,
+  "phase": 3,
+  "week": 7,
+  "weekday": "Thursday",
+  "type": "lesson",
+  "title": "GCP Deep Dive: Vertex AI, Cloud Storage & BigQuery for ML",
+  "shortTitle": "GCP for ML",
+  "description": "Master Google Cloud Platform's ML ecosystem: store and version datasets in Cloud Storage, run serverless SQL over TB-scale data with BigQuery ML, train custom models on Vertex AI, and deploy them as auto-scaling REST endpoints.",
+  "topics": [
+    "gcp",
+    "vertex-ai",
+    "bigquery",
+    "cloud-storage",
+    "gcloud",
+    "model-registry",
+    "endpoints"
+  ],
+  "estimatedTime": "4 hours",
+  "difficulty": "advanced",
+  "techPills": [
+    "cloud",
+    "ai"
+  ],
+  "objectives": [
+    "Organise ML datasets and model artefacts in Cloud Storage with versioned directory structures",
+    "Run BigQuery ML to train and evaluate a logistic regression model without leaving SQL",
+    "Submit a custom training job on Vertex AI with a containerised Python trainer",
+    "Register a trained model in Vertex AI Model Registry with metadata",
+    "Deploy a model to a Vertex AI Endpoint and send online prediction requests",
+    "Monitor endpoint latency, error rates, and prediction drift in Cloud Monitoring"
+  ],
+  "theory": "<h3>GCP ML Architecture Overview</h3>\n<pre><code class=\"language-bash\">Cloud Storage (gs://my-bucket/)\n├── datasets/          ← raw & processed training data\n│   ├── train.csv\n│   └── eval.csv\n├── models/            ← exported SavedModel / ONNX artefacts\n│   └── v1/\n└── logs/              ← training logs, TensorBoard events\n\nBigQuery            ← EDA + feature engineering at TB scale (SQL)\nVertex AI Training  ← managed custom training jobs (GPU/TPU)\nVertex AI Registry  ← versioned model catalogue\nVertex AI Endpoints ← auto-scaling online prediction REST API\nCloud Monitoring    ← latency, error rate, prediction drift alerts</code></pre>\n\n<h3>1. Cloud Storage: Dataset Management</h3>\n<pre><code class=\"language-bash\"># Create bucket\ngcloud storage buckets create gs://my-ml-bucket --location=us-central1\n\n# Upload dataset\ngcloud storage cp data/train.csv gs://my-ml-bucket/datasets/v1/train.csv\n\n# List with details\ngcloud storage ls -l gs://my-ml-bucket/datasets/</code></pre>\n\n<pre><code class=\"language-python\">from google.cloud import storage\n\ndef upload_dataset(local_path: str, bucket: str, gcs_path: str) -> str:\n    client = storage.Client()\n    bucket_obj = client.bucket(bucket)\n    blob = bucket_obj.blob(gcs_path)\n    blob.upload_from_filename(local_path)\n    uri = f\"gs://{bucket}/{gcs_path}\"\n    print(f\"Uploaded to {uri}\")\n    return uri\n\ndef download_gcs_dir(bucket: str, prefix: str, local_dir: str):\n    client = storage.Client()\n    blobs = client.list_blobs(bucket, prefix=prefix)\n    for blob in blobs:\n        dest = f\"{local_dir}/{blob.name[len(prefix):]}\"\n        blob.download_to_filename(dest)\n        print(f\"Downloaded {blob.name}\")</code></pre>\n\n<h3>2. BigQuery ML: Train Models with SQL</h3>\n<pre><code class=\"language-sql\">-- 1. Create a BigQuery ML logistic regression model\nCREATE OR REPLACE MODEL `my_project.my_dataset.churn_model`\nOPTIONS(\n  model_type='logistic_reg',\n  input_label_cols=['churned'],\n  data_split_method='RANDOM',\n  data_split_eval_fraction=0.2\n) AS\nSELECT\n  tenure_months,\n  monthly_charges,\n  total_charges,\n  num_support_tickets,\n  churned\nFROM `my_project.my_dataset.customers`\nWHERE train_flag = TRUE;\n\n-- 2. Evaluate the model\nSELECT *\nFROM ML.EVALUATE(MODEL `my_project.my_dataset.churn_model`);\n-- Returns: precision, recall, f1_score, roc_auc\n\n-- 3. Predict on new data\nSELECT customer_id, predicted_churned, predicted_churned_probs\nFROM ML.PREDICT(MODEL `my_project.my_dataset.churn_model`,\n  (SELECT * FROM `my_project.my_dataset.customers` WHERE train_flag = FALSE))\nORDER BY predicted_churned_probs[OFFSET(1)].prob DESC\nLIMIT 100;</code></pre>\n\n<h3>3. Vertex AI: Custom Training Job</h3>\n<pre><code class=\"language-python\">from google.cloud import aiplatform\n\naiplatform.init(project=\"my-project\", location=\"us-central1\")\n\n# Submit a custom training job using a pre-built container\njob = aiplatform.CustomTrainingJob(\n    display_name=\"churn-model-v1\",\n    script_path=\"trainer/train.py\",       # local script to upload\n    container_uri=\"us-docker.pkg.dev/vertex-ai/training/pytorch-gpu.1-13:latest\",\n    requirements=[\"scikit-learn==1.4.0\", \"pandas==2.2.0\"],\n    model_serving_container_image_uri=\"us-docker.pkg.dev/vertex-ai/prediction/sklearn-cpu.1-4:latest\",\n)\n\nmodel = job.run(\n    dataset=None,\n    args=[\n        \"--train-path\", \"gs://my-ml-bucket/datasets/v1/train.csv\",\n        \"--model-dir\", \"gs://my-ml-bucket/models/v1/\",\n        \"--n-estimators\", \"200\",\n    ],\n    replica_count=1,\n    machine_type=\"n1-standard-8\",\n    # accelerator_type=\"NVIDIA_TESLA_T4\",  # uncomment for GPU\n    # accelerator_count=1,\n    base_output_dir=\"gs://my-ml-bucket/training-output/\",\n)\nprint(f\"Model resource: {model.resource_name}\")</code></pre>\n\n<h3>4. Deploy to Vertex AI Endpoint</h3>\n<pre><code class=\"language-python\">from google.cloud import aiplatform\n\n# Create endpoint\nendpoint = aiplatform.Endpoint.create(display_name=\"churn-endpoint-v1\")\n\n# Deploy model (auto-scaling: 1-5 replicas)\ndeployed = model.deploy(\n    endpoint=endpoint,\n    deployed_model_display_name=\"churn-v1\",\n    machine_type=\"n1-standard-4\",\n    min_replica_count=1,\n    max_replica_count=5,\n    traffic_percentage=100,\n)\n\n# Online prediction\ninstances = [\n    {\"tenure_months\": 24, \"monthly_charges\": 85.5,\n     \"total_charges\": 2052.0, \"num_support_tickets\": 3}\n]\npredictions = endpoint.predict(instances=instances)\nprint(predictions.predictions)  # [{\"churned\": \"False\", \"prob\": 0.23}]\n\n# Undeploy when done\nendpoint.undeploy_all()</code></pre>\n\n<div class=\"info-box tip\">💡 <strong>Cost Control:</strong> Vertex AI Endpoints charge per node-hour. Always set <code>min_replica_count=0</code> for dev endpoints (scales to zero when idle). Use <code>dedicated-resources</code> only in production. BigQuery ML training is billed per byte processed — partition your tables by date to reduce costs dramatically.</div>",
+  "resources": [
+    {
+      "title": "Vertex AI Documentation",
+      "url": "https://cloud.google.com/vertex-ai/docs",
+      "type": "official"
+    },
+    {
+      "title": "BigQuery ML Guide",
+      "url": "https://cloud.google.com/bigquery/docs/bqml-introduction",
+      "type": "official"
+    },
+    {
+      "title": "Cloud Storage Python Client",
+      "url": "https://cloud.google.com/storage/docs/reference/libraries",
+      "type": "official"
+    },
+    {
+      "title": "Vertex AI Pricing",
+      "url": "https://cloud.google.com/vertex-ai/pricing",
+      "type": "official"
+    },
+    {
+      "title": "Google Cloud Free Tier",
+      "url": "https://cloud.google.com/free",
+      "type": "tool"
+    },
+    {
+      "title": "Vertex AI Samples GitHub",
+      "url": "https://github.com/GoogleCloudPlatform/vertex-ai-samples",
+      "type": "github"
+    },
+    {
+      "title": "BigQuery Documentation",
+      "url": "https://cloud.google.com/bigquery/docs",
+      "type": "official"
+    },
+    {
+      "title": "Vertex AI Model Registry Overview",
+      "url": "https://cloud.google.com/vertex-ai/docs/model-registry/introduction",
+      "type": "official"
+    },
+    {
+      "title": "Vertex AI Endpoints Guide",
+      "url": "https://cloud.google.com/vertex-ai/docs/predictions/get-predictions",
+      "type": "official"
+    },
+    {
+      "title": "gcloud CLI Reference",
+      "url": "https://cloud.google.com/sdk/gcloud/reference",
+      "type": "official"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "BigQuery ML pipeline",
+      "description": "Use BigQuery ML to train a linear regression model predicting house prices from the public `bigquery-public-data.ml_datasets.california_housing` dataset. Evaluate with ML.EVALUATE(), then generate predictions for 10 rows with ML.PREDICT(). Print the RMSE.",
+      "hint": "Use `CREATE OR REPLACE MODEL` with model_type='linear_reg'. Find RMSE in ML.EVALUATE() output under mean_squared_error — take its square root."
+    },
+    {
+      "title": "Vertex AI training job",
+      "description": "Write a minimal trainer/train.py that reads --train-path from args, trains a sklearn RandomForestClassifier, and saves the model to --model-dir using joblib. Submit it as a CustomTrainingJob to Vertex AI (use the free tier or a sandbox project). Check the training logs in Cloud Console.",
+      "hint": "Use aiplatform.CustomTrainingJob with the sklearn pre-built container. Your script must handle GCS paths by downloading files with google-cloud-storage before training."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the key difference between BigQuery ML and Vertex AI Training?",
+      "options": [
+        "BigQuery ML is faster",
+        "BigQuery ML trains models directly on data already in BigQuery using SQL — no code, no data export. Vertex AI Training runs arbitrary Python/PyTorch/TF training jobs on managed compute with GPUs.",
+        "Vertex AI uses more memory",
+        "BigQuery ML only supports regression"
+      ],
+      "answer": 1,
+      "explanation": "BigQuery ML is ideal when your data is already in BigQuery and you want quick model iteration without engineering overhead. Vertex AI Custom Training is for complex models (transformers, custom architectures) requiring GPU/TPU and full Python control."
+    },
+    {
+      "question": "What does `min_replica_count=0` do for a Vertex AI Endpoint?",
+      "options": [
+        "It prevents deployment",
+        "It allows the endpoint to scale down to zero replicas when idle, eliminating cost when not in use (scale-to-zero)",
+        "It sets maximum replicas to zero",
+        "It disables auto-scaling"
+      ],
+      "answer": 1,
+      "explanation": "Scale-to-zero (min_replica_count=0) means no compute cost during idle periods. The first request after idle has cold-start latency (~30-60s for sklearn models). For latency-sensitive production APIs, set min_replica_count=1 to keep one replica warm."
+    }
+  ]
+}

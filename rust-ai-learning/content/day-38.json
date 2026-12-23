@@ -1,0 +1,123 @@
+{
+  "day": 38,
+  "phase": 3,
+  "week": 8,
+  "weekday": "Tuesday",
+  "type": "lesson",
+  "title": "Fine-Tuning LLMs: LoRA, QLoRA & PEFT with HuggingFace",
+  "shortTitle": "LoRA & QLoRA Fine-Tuning",
+  "description": "Master parameter-efficient fine-tuning (PEFT): understand why full fine-tuning is impractical, implement LoRA and QLoRA adapters to fine-tune a 7B LLM on a single GPU, and push your adapter to HuggingFace Hub.",
+  "topics": [
+    "lora",
+    "qlora",
+    "peft",
+    "fine-tuning",
+    "huggingface",
+    "bitsandbytes",
+    "trl",
+    "sft"
+  ],
+  "estimatedTime": "4 hours",
+  "difficulty": "advanced",
+  "techPills": [
+    "python",
+    "ai"
+  ],
+  "objectives": [
+    "Explain why full fine-tuning of 7B+ LLMs requires 80GB+ VRAM and how LoRA reduces this to 6-8GB",
+    "Implement LoRA adapters with PEFT: configure rank, alpha, and target modules",
+    "Apply 4-bit quantisation with bitsandbytes NF4 for QLoRA on consumer GPUs",
+    "Fine-tune a Mistral-7B or LLaMA-3-8B model with HuggingFace TRL's SFTTrainer",
+    "Evaluate fine-tuned model perplexity and task accuracy vs base model",
+    "Push LoRA adapter weights to HuggingFace Hub and merge back into base model"
+  ],
+  "theory": "<h3>Why PEFT? The Parameter Problem</h3>\n<table class=\"comparison-table\">\n  <tr><th>Method</th><th>Trainable Params</th><th>VRAM (7B model)</th><th>Training Speed</th></tr>\n  <tr><td>Full Fine-Tuning</td><td>7,000M (100%)</td><td>~80GB</td><td>Slow</td></tr>\n  <tr><td>LoRA (r=16)</td><td>~4M (0.06%)</td><td>~16GB</td><td>3-5x faster</td></tr>\n  <tr><td>QLoRA (4-bit+LoRA)</td><td>~4M (0.06%)</td><td>~6GB</td><td>Slightly slower than LoRA</td></tr>\n  <tr><td>Prompt Tuning</td><td>~8K (0.0001%)</td><td>~8GB</td><td>Fastest</td></tr>\n</table>\n\n<h3>LoRA: Low-Rank Adaptation Theory</h3>\n<p>A weight matrix W (d x k) is updated as: <strong>W' = W + BA</strong>, where B is (d x r) and A is (r x k), with rank r &lt;&lt; min(d, k). Instead of updating W directly (d*k parameters), we train only B and A (r*(d+k) parameters). For d=4096, k=4096, r=16: full=16.7M params vs LoRA=131K params — 128x reduction!</p>\n\n<pre><code class=\"language-python\">from peft import LoraConfig, get_peft_model, TaskType\nfrom transformers import AutoModelForCausalLM, AutoTokenizer\nimport torch\n\nmodel_id = \"mistralai/Mistral-7B-v0.1\"\n\ntokenizer = AutoTokenizer.from_pretrained(model_id)\ntokenizer.pad_token = tokenizer.eos_token\n\nmodel = AutoModelForCausalLM.from_pretrained(\n    model_id,\n    torch_dtype=torch.float16,\n    device_map=\"auto\",  # Distribute across available GPUs\n)\n\n# Apply LoRA adapter\nlora_config = LoraConfig(\n    task_type=TaskType.CAUSAL_LM,\n    r=16,               # Rank of the low-rank matrices\n    lora_alpha=32,      # Scaling factor (usually 2x rank)\n    target_modules=[\"q_proj\", \"v_proj\", \"k_proj\", \"o_proj\"],  # Attention layers\n    lora_dropout=0.05,\n    bias=\"none\",\n)\n\nmodel = get_peft_model(model, lora_config)\nmodel.print_trainable_parameters()\n# trainable params: 4,194,304 || all params: 7,245,438,976 || trainable%: 0.0579</code></pre>\n\n<h3>QLoRA: 4-bit Quantisation + LoRA</h3>\n<pre><code class=\"language-python\">from transformers import BitsAndBytesConfig\nfrom peft import prepare_model_for_kbit_training\n\n# 4-bit NF4 quantisation config\nbnb_config = BitsAndBytesConfig(\n    load_in_4bit=True,\n    bnb_4bit_use_double_quant=True,   # Nested quantisation for memory savings\n    bnb_4bit_quant_type=\"nf4\",        # Normal Float 4 — better than int4 for LLMs\n    bnb_4bit_compute_dtype=torch.bfloat16,\n)\n\n# Load model in 4-bit (fits 7B model in 6GB VRAM!)\nmodel = AutoModelForCausalLM.from_pretrained(\n    model_id,\n    quantization_config=bnb_config,\n    device_map=\"auto\",\n)\n\n# Prepare for k-bit training (enables gradient checkpointing)\nmodel = prepare_model_for_kbit_training(model)\nmodel = get_peft_model(model, lora_config)\nprint(f\"GPU memory: {torch.cuda.memory_allocated()/1e9:.1f} GB\")</code></pre>\n\n<h3>SFTTrainer: Supervised Fine-Tuning</h3>\n<pre><code class=\"language-python\">from trl import SFTTrainer, SFTConfig\nfrom datasets import load_dataset\n\n# Dataset: instruction-following format\ndataset = load_dataset(\"timdettmers/openassistant-guanaco\", split=\"train[:5000]\")\n\ndef format_example(example):\n    return {\"text\": f\"### Human: {example['text'].split('### Human:')[1].split('### Assistant:')[0].strip()}\n### Assistant: {example['text'].split('### Assistant:')[1].strip()}\"}\n\ndataset = dataset.map(format_example)\n\ntrainer = SFTTrainer(\n    model=model,\n    tokenizer=tokenizer,\n    train_dataset=dataset,\n    args=SFTConfig(\n        output_dir=\"./outputs\",\n        num_train_epochs=1,\n        per_device_train_batch_size=4,\n        gradient_accumulation_steps=4,   # Effective batch = 16\n        gradient_checkpointing=True,\n        optim=\"paged_adamw_32bit\",        # Memory-efficient optimiser for QLoRA\n        learning_rate=2e-4,\n        lr_scheduler_type=\"cosine\",\n        warmup_ratio=0.05,\n        logging_steps=10,\n        save_strategy=\"epoch\",\n        fp16=True,\n        dataset_text_field=\"text\",\n        max_seq_length=512,\n    ),\n)\n\ntrainer.train()</code></pre>\n\n<h3>Save, Push & Merge Adapter</h3>\n<pre><code class=\"language-python\">from peft import PeftModel\n\n# Save adapter only (tiny — just LoRA weights)\nmodel.save_pretrained(\"./lora-adapter\")\ntokenizer.save_pretrained(\"./lora-adapter\")\n\n# Push to HuggingFace Hub\nmodel.push_to_hub(\"your-username/mistral-7b-rust-ai-lora\")\n\n# Inference: load base + adapter\nbase = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.float16)\nmerged = PeftModel.from_pretrained(base, \"./lora-adapter\")\n\n# Merge adapter weights into base (for faster inference, no PEFT overhead)\nmerged = merged.merge_and_unload()\nmerged.save_pretrained(\"./merged-model\")\n\n# Generate text\ninputs = tokenizer(\"Explain Rust ownership:\", return_tensors=\"pt\").to(\"cuda\")\nwith torch.no_grad():\n    output = merged.generate(**inputs, max_new_tokens=200, temperature=0.7)\nprint(tokenizer.decode(output[0], skip_special_tokens=True))</code></pre>\n\n<div class=\"info-box important\">⚠️ <strong>Training Data Quality:</strong> 1000 high-quality, diverse examples outperform 100,000 noisy ones. Use the Alpaca or ShareGPT instruction format consistently. Always evaluate on a held-out set — if perplexity on the eval set is rising while training loss falls, you are overfitting (reduce epochs or increase dropout).</div>",
+  "resources": [
+    {
+      "title": "HuggingFace PEFT Documentation",
+      "url": "https://huggingface.co/docs/peft/index",
+      "type": "official"
+    },
+    {
+      "title": "QLoRA Paper (Dettmers et al. 2023)",
+      "url": "https://arxiv.org/abs/2305.14314",
+      "type": "paper"
+    },
+    {
+      "title": "TRL SFTTrainer Documentation",
+      "url": "https://huggingface.co/docs/trl/sft_trainer",
+      "type": "official"
+    },
+    {
+      "title": "bitsandbytes Documentation",
+      "url": "https://huggingface.co/docs/bitsandbytes/main/en/index",
+      "type": "official"
+    },
+    {
+      "title": "LoRA Paper (Hu et al. 2021)",
+      "url": "https://arxiv.org/abs/2106.09685",
+      "type": "paper"
+    },
+    {
+      "title": "Axolotl Fine-Tuning Framework",
+      "url": "https://github.com/OpenAccess-AI-Collective/axolotl",
+      "type": "github"
+    },
+    {
+      "title": "HuggingFace Fine-Tuning Course",
+      "url": "https://huggingface.co/learn/nlp-course/chapter3/1",
+      "type": "official"
+    },
+    {
+      "title": "Unsloth — 2x Faster Fine-Tuning",
+      "url": "https://github.com/unslothai/unsloth",
+      "type": "github"
+    },
+    {
+      "title": "HuggingFace Hub — Model Upload Guide",
+      "url": "https://huggingface.co/docs/hub/models-uploading",
+      "type": "official"
+    },
+    {
+      "title": "PEFT LoRA Conceptual Guide",
+      "url": "https://huggingface.co/docs/peft/conceptual_guides/lora",
+      "type": "official"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "Inspect LoRA adapter size",
+      "description": "Load any HuggingFace causal LM (e.g., GPT-2 for CPU) and apply a LoraConfig with r=8 on q_proj and v_proj. Call model.print_trainable_parameters(). Compare adapter file size on disk (model.save_pretrained()) vs the full model size. Calculate the compression ratio.",
+      "hint": "Use distilgpt2 or gpt2 (small enough for CPU). The adapter directory will contain adapter_config.json and adapter_model.safetensors. Full model: ~500MB. Adapter: ~1-5MB."
+    },
+    {
+      "title": "Build a fine-tuning dataset",
+      "description": "Create a dataset of 50 instruction-following examples in the Alpaca format: {instruction, input, output} where instruction is a Rust/AI technical question and output is a detailed answer. Save as train.jsonl. Write a format_prompt() function that converts this to the text field format expected by SFTTrainer.",
+      "hint": "Alpaca format: '### Instruction:\\n{instruction}\\n\\n### Input:\\n{input}\\n\\n### Response:\\n{output}'. Use json.dumps() to write each row. Use datasets.load_dataset('json', data_files=...) to load."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "In LoRA, what is the 'rank' r parameter controlling?",
+      "options": [
+        "The number of training epochs",
+        "The dimensionality of the low-rank decomposition matrices — lower rank means fewer parameters and less expressive power, higher rank means more capacity but more memory",
+        "The learning rate",
+        "The number of attention heads"
+      ],
+      "answer": 1,
+      "explanation": "Rank r controls the trade-off between model capacity and parameter efficiency. r=4 adds very few parameters but may underfit complex tasks. r=64 approaches full fine-tuning quality for challenging tasks. For most instruction-tuning tasks, r=16 is a good starting point."
+    },
+    {
+      "question": "What is 'gradient checkpointing' and why is it used in QLoRA training?",
+      "options": [
+        "It saves model checkpoints every N steps",
+        "It recomputes intermediate activations during the backward pass instead of storing them, trading compute for memory — enabling training of large models on limited VRAM",
+        "It checks gradient norms for stability",
+        "It clips gradients to prevent explosion"
+      ],
+      "answer": 1,
+      "explanation": "During backprop, storing all intermediate activations for a 7B model requires ~50GB. Gradient checkpointing recomputes activations on-the-fly during the backward pass, reducing memory to O(sqrt(layers)) at the cost of ~30% slower training — essential for fitting QLoRA in 6-8GB VRAM."
+    }
+  ]
+}

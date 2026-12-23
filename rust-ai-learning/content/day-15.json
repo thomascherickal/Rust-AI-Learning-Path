@@ -1,0 +1,112 @@
+{
+  "day": 15,
+  "date": "2026-06-26",
+  "phase": 1,
+  "week": 3,
+  "weekday": "Thursday",
+  "type": "lesson",
+  "title": "Advanced Python: Type System, Protocols & Generics",
+  "shortTitle": "Python Type System",
+  "description": "Master Python's modern type system for safer, more maintainable AI engineering code with mypy and Protocols.",
+  "topics": [
+    "type-hints",
+    "protocols",
+    "generics",
+    "pep-695",
+    "mypy",
+    "runtime-checking",
+    "TypedDict"
+  ],
+  "estimatedTime": "3 hours",
+  "difficulty": "intermediate",
+  "techPills": [
+    "python"
+  ],
+  "objectives": [
+    "Use Protocol for structural subtyping without inheritance",
+    "Write generic classes and functions with TypeVar (Python 3.9+) and new syntax (3.12+)",
+    "Annotate complex types: Callable, Iterator, Generator, AsyncGenerator",
+    "Use TypedDict for structured dictionaries",
+    "Configure mypy for strict type checking on an AI project",
+    "Understand @runtime_checkable and isinstance with Protocols"
+  ],
+  "theory": "\n<h3>Protocols — Duck Typing With Types</h3>\n<p>Protocols enable structural subtyping — a class satisfies a Protocol without inheriting from it. This is how Python's built-in types work (list is Sequence without inheriting Sequence).</p>\n\n<pre><code class=\"language-python\">from typing import Protocol, runtime_checkable\nfrom collections.abc import Iterator, Sequence\n\n@runtime_checkable\nclass Drawable(Protocol):\n    def draw(self) -> None: ...\n    def area(self) -> float: ...\n\nclass Circle:\n    def __init__(self, r: float): self.r = r\n    def draw(self) -> None: print(f\"Circle r={self.r}\")\n    def area(self) -> float: return 3.14159 * self.r ** 2\n\n# Circle is Drawable without inheriting it!\nc = Circle(5.0)\nassert isinstance(c, Drawable)  # True (runtime_checkable!)\nprint(c.area())  # 78.54\n\ndef render_all(shapes: Sequence[Drawable]) -> float:\n    return sum(s.area() for s in shapes)\n\n# Works with any class that has draw() and area()\ntotal = render_all([Circle(1), Circle(2)])\n</code></pre>\n\n<h3>Generics — Python 3.12+ New Syntax</h3>\n<pre><code class=\"language-python\"># Python 3.12+ syntax (cleaner, less boilerplate)\nclass Stack[T]:\n    def __init__(self) -> None: self._items: list[T] = []\n    def push(self, item: T) -> None: self._items.append(item)\n    def pop(self) -> T:\n        if not self._items: raise IndexError(\"Stack is empty\")\n        return self._items.pop()\n    def peek(self) -> T | None:\n        return self._items[-1] if self._items else None\n    def __len__(self) -> int: return len(self._items)\n    def __iter__(self) -> Iterator[T]: return iter(reversed(self._items))\n\n# Generic functions\ndef first[T](items: list[T]) -> T | None:\n    return items[0] if items else None\n\ndef chunk[T](items: list[T], size: int) -> list[list[T]]:\n    return [items[i:i+size] for i in range(0, len(items), size)]\n\n# Bounded generics\nfrom typing import SupportsFloat\n\ndef to_float[T: SupportsFloat](val: T) -> float:\n    return float(val)\n\ns: Stack[int] = Stack()\ns.push(1); s.push(2); s.push(3)\nprint(s.pop())  # 3\n</code></pre>\n\n<h3>TypedDict — Typed Dictionaries</h3>\n<pre><code class=\"language-python\">from typing import TypedDict, Literal, Required, NotRequired\n\nclass ModelConfig(TypedDict):\n    name: Required[str]\n    architecture: Required[Literal[\"transformer\", \"cnn\", \"rnn\", \"mlp\"]]\n    hidden_dim: Required[int]\n    num_layers: Required[int]\n    dropout: NotRequired[float]    # Optional with default\n    batch_size: NotRequired[int]   # Optional with default\n\ndef train_model(config: ModelConfig) -> None:\n    dropout = config.get(\"dropout\", 0.1)\n    batch_size = config.get(\"batch_size\", 32)\n    print(f\"Training {config['name']} with dropout={dropout}\")\n\n# Type-safe dictionary — mypy catches typos!\nconfig: ModelConfig = {\n    \"name\": \"bert-base\",\n    \"architecture\": \"transformer\",\n    \"hidden_dim\": 768,\n    \"num_layers\": 12,\n    \"dropout\": 0.1,\n}\ntrain_model(config)\n</code></pre>\n\n<h3>Callable Types & Higher-Order Functions</h3>\n<pre><code class=\"language-python\">from collections.abc import Callable\nfrom typing import TypeVar\n\nT = TypeVar(\"T\")\nU = TypeVar(\"U\")\n\n# Callable[[ArgTypes...], ReturnType]\nTransformFn = Callable[[float], float]\nPredicateFn = Callable[[int], bool]\n\ndef apply_twice(f: TransformFn, x: float) -> float:\n    return f(f(x))\n\ndef compose[T, U, V](f: Callable[[U], V], g: Callable[[T], U]) -> Callable[[T], V]:\n    def composed(x: T) -> V: return f(g(x))\n    return composed\n\n# Generator types\nfrom collections.abc import Generator\n\ndef fibonacci() -> Generator[int, None, None]:\n    a, b = 0, 1\n    while True:\n        yield a\n        a, b = b, a + b\n\nfib = fibonacci()\nfor _ in range(10):\n    print(next(fib), end=\" \")\n</code></pre>\n\n<h3>Configuring mypy for AI Projects</h3>\n<pre><code class=\"language-toml\"># pyproject.toml\n[tool.mypy]\npython_version = \"3.12\"\nstrict = true            # Enable all strict checks\nignore_missing_imports = false  # Error on missing stubs\nwarn_return_any = true\nwarn_unused_ignores = true\ndisallow_untyped_defs = true    # All functions must be annotated\ndisallow_any_generics = false   # Allow list without [T] in some cases\n\n# Per-module overrides\n[[tool.mypy.overrides]]\nmodule = [\"torch.*\", \"tensorflow.*\"]\nignore_missing_imports = true   # These have partial stubs\n</code></pre>\n  ",
+  "resources": [
+    {
+      "title": "Python Typing Docs",
+      "url": "https://docs.python.org/3/library/typing.html",
+      "type": "official"
+    },
+    {
+      "title": "PEP 695 — Type Parameter Syntax",
+      "url": "https://peps.python.org/pep-0695/",
+      "type": "official"
+    },
+    {
+      "title": "mypy Documentation",
+      "url": "https://mypy.readthedocs.io/",
+      "type": "official"
+    },
+    {
+      "title": "Pyright — Fast Type Checker",
+      "url": "https://github.com/microsoft/pyright",
+      "type": "tool"
+    },
+    {
+      "title": "Python Protocols — Real Python",
+      "url": "https://realpython.com/python-protocol/",
+      "type": "article"
+    },
+    {
+      "title": "PEP 544 — Protocols",
+      "url": "https://peps.python.org/pep-0544/",
+      "type": "official"
+    },
+    {
+      "title": "Real Python — Python Type Checking Guide",
+      "url": "https://realpython.com/python-type-checking/",
+      "type": "article"
+    },
+    {
+      "title": "PEP 604 — Union Types as X | Y",
+      "url": "https://peps.python.org/pep-0604/",
+      "type": "official"
+    },
+    {
+      "title": "typing — TypedDict Reference",
+      "url": "https://docs.python.org/3/library/typing.html#typing.TypedDict",
+      "type": "official"
+    },
+    {
+      "title": "typing — Generics Reference",
+      "url": "https://docs.python.org/3/library/typing.html#generics",
+      "type": "official"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "Type-Safe Neural Network Config",
+      "description": "Define TypedDict types for: LayerConfig (type: Literal, units, activation), ModelConfig (name, layers, optimizer), TrainingConfig (batch_size, epochs, lr). Write a function build_model(config: ModelConfig) -> tf.keras.Model with full type annotations. Run mypy --strict on it.",
+      "hint": "Use list[LayerConfig] for the layers field. mypy should accept this without errors."
+    },
+    {
+      "title": "Generic Data Batch Processor",
+      "description": "Write a generic BatchProcessor[T] class that: accepts a list of T items, processes them in batches of configurable size, applies a transform function T -> T to each item, returns a list[T]. Make the transform Callable[[T], T] in the type annotation.",
+      "hint": "class BatchProcessor[T]: def __init__(self, batch_size: int, transform: Callable[[T], T]): ..."
+    }
+  ],
+  "aiCode": "\n<pre><code class=\"language-python\"># AI-generated: Type-safe repository pattern\nfrom typing import Protocol, TypeVar, Generic\nfrom abc import abstractmethod\n\nT = TypeVar(\"T\")\nID = TypeVar(\"ID\")\n\nclass Repository(Protocol[T, ID]):\n    @abstractmethod\n    async def get(self, id: ID) -> T | None: ...\n    @abstractmethod\n    async def save(self, entity: T) -> T: ...\n    @abstractmethod\n    async def delete(self, id: ID) -> bool: ...\n    @abstractmethod\n    async def list_all(self, limit: int = 100) -> list[T]: ...\n\n# Concrete implementation\nclass InMemoryRepo(Generic[T, ID]):\n    def __init__(self): self._store: dict[ID, T] = {}\n    async def get(self, id: ID) -> T | None: return self._store.get(id)\n    async def save(self, entity: T) -> T:\n        # BUG: How do we get the ID from the entity?\n        self._store[entity.id] = entity  # type: ignore — AI left this untyped!\n        return entity\n    async def delete(self, id: ID) -> bool:\n        if id in self._store: del self._store[id]; return True\n        return False\n    async def list_all(self, limit=100) -> list[T]:\n        return list(self._store.values())[:limit]\n</code></pre>\n<div class=\"info-box note\">\n  <strong>AI Code Analysis:</strong>\n  <ol>\n    <li>The AI uses both Protocol and Generic together — is InMemoryRepo a Repository? How would you check?</li>\n    <li>The save() method has a # type: ignore comment. What's the real problem and how would you fix it properly?</li>\n    <li>Redesign: add a HasId protocol (has .id attribute) as a type constraint. How does that fix the save() problem?</li>\n  </ol>\n</div>\n  ",
+  "quiz": [
+    {
+      "question": "What is the key advantage of Protocol over abstract base classes (ABC) in Python?",
+      "options": [
+        "Protocols are faster at runtime",
+        "Protocols support structural subtyping — a class satisfies a Protocol without explicit inheritance",
+        "ABCs don't support type checking",
+        "Protocols are required for async methods"
+      ],
+      "answer": 1,
+      "explanation": "ABCs require explicit inheritance: class MyClass(ABC). Protocols use structural (duck) typing: any class with the right methods satisfies the Protocol. This is how TypeScript works and how Python's built-in protocols (Iterable, Sized, etc.) work. It's more flexible and avoids tight coupling."
+    }
+  ]
+}

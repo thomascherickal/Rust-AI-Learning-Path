@@ -1,0 +1,121 @@
+{
+  "day": 21,
+  "phase": 2,
+  "week": 5,
+  "weekday": "Friday",
+  "type": "lesson",
+  "title": "PyTorch Training Loops, Optimizers, Schedulers & Checkpointing",
+  "shortTitle": "Training Loops & Optimizers",
+  "description": "Write production-grade PyTorch training loops with learning rate scheduling, gradient accumulation, mixed precision, experiment metrics, and robust checkpoint recovery.",
+  "topics": [
+    "training-loop",
+    "lr-scheduler",
+    "mixed-precision",
+    "gradient-accumulation",
+    "early-stopping",
+    "checkpointing"
+  ],
+  "estimatedTime": "4 hours",
+  "difficulty": "intermediate",
+  "techPills": [
+    "pytorch",
+    "python"
+  ],
+  "objectives": [
+    "Write a complete train/eval loop with per-epoch metrics tracking",
+    "Apply learning rate schedulers: CosineAnnealingLR, OneCycleLR, ReduceLROnPlateau",
+    "Implement gradient accumulation to simulate large batch sizes on limited GPU memory",
+    "Use torch.cuda.amp for automatic mixed precision (AMP) FP16 training",
+    "Implement early stopping and best-model checkpointing logic",
+    "Log metrics with tqdm progress bars and structured JSON run logs"
+  ],
+  "theory": "<h3>Production Training Loop Pattern</h3>\n<pre><code class=\"language-python\">import torch, math, json\nfrom torch.cuda.amp import GradScaler, autocast\nfrom torch.optim.lr_scheduler import OneCycleLR\nfrom tqdm import tqdm\n\ndef train_epoch(model, loader, optimizer, scheduler, scaler, device):\n    model.train()\n    total_loss, correct, total = 0.0, 0, 0\n    for batch in tqdm(loader, desc=\"Train\", leave=False):\n        x, y = batch[0].to(device), batch[1].to(device)\n        with autocast(device_type=\"cuda\"):         # FP16 forward pass\n            logits = model(x)\n            loss   = criterion(logits, y)\n        scaler.scale(loss).backward()\n        scaler.unscale_(optimizer)\n        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)\n        scaler.step(optimizer)\n        scaler.update()\n        optimizer.zero_grad(set_to_none=True)\n        scheduler.step()                           # OneCycleLR steps per batch\n        total_loss += loss.item() * y.size(0)\n        correct    += (logits.argmax(1) == y).sum().item()\n        total      += y.size(0)\n    return total_loss / total, correct / total</code></pre>\n\n<h3>Gradient Accumulation — Large Effective Batch Sizes</h3>\n<pre><code class=\"language-python\">ACCUM_STEPS = 4     # Simulate batch_size * 4 without extra GPU memory\n\nmodel.train()\noptimizer.zero_grad(set_to_none=True)\nfor step, (x, y) in enumerate(loader):\n    x, y = x.to(device), y.to(device)\n    with autocast(device_type=\"cuda\"):\n        loss = criterion(model(x), y) / ACCUM_STEPS   # Scale loss\n    scaler.scale(loss).backward()\n\n    if (step + 1) % ACCUM_STEPS == 0:\n        scaler.unscale_(optimizer)\n        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)\n        scaler.step(optimizer)\n        scaler.update()\n        optimizer.zero_grad(set_to_none=True)</code></pre>\n\n<h3>Learning Rate Schedulers</h3>\n<pre><code class=\"language-python\">from torch.optim.lr_scheduler import CosineAnnealingLR, ReduceLROnPlateau, OneCycleLR\n\n# OneCycleLR — best for single-run training (fast convergence)\noptimizer = torch.optim.AdamW(model.parameters(), lr=1e-4)\nscheduler = OneCycleLR(optimizer, max_lr=1e-3,\n                       steps_per_epoch=len(train_loader), epochs=20,\n                       pct_start=0.1, anneal_strategy=\"cos\")\n\n# CosineAnnealingLR — smooth decay without plateau detection\nscheduler = CosineAnnealingLR(optimizer, T_max=20, eta_min=1e-6)\n\n# ReduceLROnPlateau — adaptive (good for val_loss plateau)\nscheduler = ReduceLROnPlateau(optimizer, mode=\"min\", factor=0.5, patience=3)\n# Call after each epoch: scheduler.step(val_loss)</code></pre>\n\n<h3>Early Stopping & Best Model Checkpointing</h3>\n<pre><code class=\"language-python\">class EarlyStopper:\n    def __init__(self, patience=5, min_delta=1e-4):\n        self.patience = patience; self.min_delta = min_delta\n        self.counter = 0; self.best_loss = float(\"inf\")\n\n    def should_stop(self, val_loss: float) -> bool:\n        if val_loss < self.best_loss - self.min_delta:\n            self.best_loss = val_loss; self.counter = 0\n        else:\n            self.counter += 1\n        return self.counter >= self.patience\n\nstopper = EarlyStopper(patience=7)\nbest_acc = 0.0\nhistory = []\n\nfor epoch in range(100):\n    tr_loss, tr_acc = train_epoch(model, train_loader, optimizer, scheduler, scaler, device)\n    val_loss, val_acc = eval_epoch(model, val_loader, device)\n    scheduler.step(val_loss)  # ReduceLROnPlateau\n\n    history.append({\"epoch\": epoch, \"tr_loss\": tr_loss, \"val_loss\": val_loss,\n                     \"tr_acc\": tr_acc, \"val_acc\": val_acc, \"lr\": optimizer.param_groups[0][\"lr\"]})\n\n    if val_acc > best_acc:\n        best_acc = val_acc\n        torch.save({\"epoch\": epoch, \"model\": model.state_dict(),\n                    \"opt\": optimizer.state_dict(), \"val_acc\": val_acc}, \"best_ckpt.pt\")\n\n    if stopper.should_stop(val_loss):\n        print(f\"Early stop at epoch {epoch}. Best val_acc: {best_acc:.4f}\")\n        break\n\njson.dump(history, open(\"run_log.json\", \"w\"), indent=2)</code></pre>\n\n<div class=\"info-box tip\">💡 <strong>AMP Memory Savings:</strong> Automatic Mixed Precision (AMP) stores activations in FP16 (half the memory) while keeping a master copy of weights in FP32. On modern GPUs with Tensor Cores, this doubles throughput and halves VRAM usage with zero accuracy loss.</div>",
+  "resources": [
+    {
+      "title": "PyTorch AMP — Automatic Mixed Precision",
+      "url": "https://pytorch.org/docs/stable/amp.html",
+      "type": "official"
+    },
+    {
+      "title": "PyTorch Optim Documentation",
+      "url": "https://pytorch.org/docs/stable/optim.html",
+      "type": "official"
+    },
+    {
+      "title": "OneCycleLR Paper (Smith & Topin)",
+      "url": "https://arxiv.org/abs/1708.07120",
+      "type": "paper"
+    },
+    {
+      "title": "Gradient Accumulation Explained",
+      "url": "https://huggingface.co/docs/accelerate/usage_guides/gradient_accumulation",
+      "type": "article"
+    },
+    {
+      "title": "tqdm Documentation",
+      "url": "https://tqdm.github.io/",
+      "type": "tool"
+    },
+    {
+      "title": "PyTorch AMP Recipe Tutorial",
+      "url": "https://pytorch.org/tutorials/recipes/recipes/amp_recipe.html",
+      "type": "tutorial"
+    },
+    {
+      "title": "PyTorch Gradient Clipping Docs",
+      "url": "https://pytorch.org/docs/stable/generated/torch.nn.utils.clip_grad_norm_.html",
+      "type": "official"
+    },
+    {
+      "title": "CosineAnnealingLR Documentation",
+      "url": "https://pytorch.org/docs/stable/generated/torch.optim.lr_scheduler.CosineAnnealingLR.html",
+      "type": "official"
+    },
+    {
+      "title": "ReduceLROnPlateau Documentation",
+      "url": "https://pytorch.org/docs/stable/generated/torch.optim.lr_scheduler.ReduceLROnPlateau.html",
+      "type": "official"
+    },
+    {
+      "title": "Saving and Loading Models Tutorial",
+      "url": "https://pytorch.org/tutorials/beginner/saving_loading_models.html",
+      "type": "tutorial"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "Full training run with AMP",
+      "description": "Train a ResNet-18 (torchvision.models.resnet18) on CIFAR-10 for 10 epochs using AMP, OneCycleLR, gradient clipping, and early stopping. Log val_acc per epoch and save the best checkpoint.",
+      "hint": "Use torchvision.datasets.CIFAR10 with standard augmentation. target num_classes=10 (modify fc layer)."
+    },
+    {
+      "title": "Benchmark AMP speedup",
+      "description": "Train the same model for 3 epochs with and without AMP. Record time per epoch and peak GPU memory (torch.cuda.max_memory_allocated()). Print the speedup ratio.",
+      "hint": "Reset memory stats before each run with torch.cuda.reset_peak_memory_stats()."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does `autocast(device_type='cuda')` do during training?",
+      "options": [
+        "It moves the model to CUDA",
+        "It automatically casts eligible operations to FP16 precision, reducing memory and increasing compute throughput on Tensor Core GPUs",
+        "It disables gradient tracking",
+        "It enables multi-GPU parallelism"
+      ],
+      "answer": 1,
+      "explanation": "autocast identifies operations that can safely run in FP16 (matmuls, convolutions) and casts their inputs automatically. Loss scaling via GradScaler compensates for FP16's reduced dynamic range."
+    },
+    {
+      "question": "Why does gradient accumulation enable larger effective batch sizes?",
+      "options": [
+        "It copies gradients across GPUs",
+        "It accumulates gradients over multiple mini-batches before applying optimizer.step(), so the weight update reflects a sum of gradients equivalent to a larger batch",
+        "It increases GPU memory",
+        "It averages weights across layers"
+      ],
+      "answer": 1,
+      "explanation": "By accumulating gradients over N steps and dividing loss by N, we simulate training with N*batch_size samples without storing all of them in GPU memory simultaneously."
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "day": 56,
+  "phase": 4,
+  "week": 12,
+  "weekday": "Monday",
+  "type": "project",
+  "title": "PROJECT 24: Feature Store + Model Registry + Serving Pattern Implementation",
+  "shortTitle": "ML Patterns in Practice",
+  "description": "Implement three key ML design patterns end-to-end: a Feast feature store pipeline, MLflow model registry with stage gates, and a two-phase prediction serving system with shadow mode and A/B testing.",
+  "topics": [
+    "feast-feature-store",
+    "mlflow-registry",
+    "two-phase-prediction",
+    "canary-serving",
+    "shadow-mode",
+    "a-b-testing"
+  ],
+  "estimatedTime": "5 hours",
+  "difficulty": "advanced",
+  "techPills": [
+    "python",
+    "ai"
+  ],
+  "objectives": [
+    "Configure a Feast feature store with offline and online storage, defining Entity and FeatureView objects for user-level features",
+    "Materialise features from the offline store to the online store and retrieve them both historically and in real-time",
+    "Register two sklearn models (LogisticRegression and RandomForest) in the MLflow Model Registry and promote the best model to Production stage",
+    "Implement the Two-Phase Prediction pattern in FastAPI: cheap model handles most requests, expensive model handles low-confidence cases",
+    "Build a Shadow Mode endpoint that serves predictions from Model A while silently evaluating Model B in a background task",
+    "Implement an A/B testing endpoint that assigns users deterministically to model variants using user_id hashing"
+  ],
+  "theory": "<h3>Three Patterns That Power Production ML Systems</h3>\n<p>Most ML tutorials stop at model training. Production ML engineering requires three additional infrastructure concerns that are invisible in notebooks but critical at scale: <strong>where do features come from?</strong> (feature stores), <strong>how do models graduate from experiments to production?</strong> (model registries), and <strong>how do you serve multiple model versions safely?</strong> (serving patterns). This project implements all three in a cohesive system.</p>\n\n<p>The patterns reinforce each other: the feature store ensures training-serving skew is eliminated (same feature computation logic for both), the model registry ensures only validated models reach production, and the serving patterns ensure new models can be introduced safely without risking user experience.</p>\n\n<h3>Feast Feature Store: Setup and Architecture</h3>\n<p>Feast (Feature Store) decouples feature computation from model training and serving. It maintains two stores: an <strong>offline store</strong> (typically BigQuery or Parquet files) for historical feature retrieval during training, and an <strong>online store</strong> (Redis or SQLite for local dev) for low-latency feature retrieval during inference. Materialisation is the process of copying features from offline to online store.</p>\n\n<pre><code class=\"language-yaml\"># feast/feature_store.yaml\nproject: user_prediction_store\nregistry: data/registry.db\nprovider: local\nonline_store:\n  type: sqlite\n  path: data/online_store.db\noffline_store:\n  type: file\nentity_key_serialization_version: 2</code></pre>\n\n<p>Feature definitions use Python objects. An <code>Entity</code> is the primary key (e.g., user_id), and a <code>FeatureView</code> groups related features computed from a data source:</p>\n\n<pre><code class=\"language-python\"># feast/feature_definitions.py\nfrom datetime import timedelta\nfrom feast import Entity, FeatureView, Field, FileSource\nfrom feast.types import Float32, Int64\n\n# Define the entity (primary key)\nuser_entity = Entity(\n    name=\"user_id\",\n    description=\"Unique identifier for a user\",\n)\n\n# Define the data source (offline store — parquet file)\nuser_stats_source = FileSource(\n    path=\"data/user_stats.parquet\",\n    timestamp_field=\"event_timestamp\",\n)\n\n# Define the feature view\nuser_features_view = FeatureView(\n    name=\"user_features\",\n    entities=[user_entity],\n    ttl=timedelta(days=7),  # Features expire after 7 days\n    schema=[\n        Field(name=\"age\", dtype=Int64),\n        Field(name=\"purchase_count\", dtype=Int64),\n        Field(name=\"avg_order_value\", dtype=Float32),\n    ],\n    online=True,  # Enable online serving\n    source=user_stats_source,\n)</code></pre>\n\n<pre><code class=\"language-python\"># Materialise features to online store\n# feast/materialise.py\nimport subprocess\nfrom datetime import datetime, timezone\n\ndef materialise_features():\n    # Apply feature definitions to the registry\n    subprocess.run([\"feast\", \"-c\", \"feast/\", \"apply\"], check=True)\n\n    # Materialise from offline to online store (last 7 days of data)\n    subprocess.run([\n        \"feast\", \"-c\", \"feast/\", \"materialize-incremental\",\n        datetime.now(timezone.utc).isoformat()\n    ], check=True)\n    print(\"Materialisation complete — online store is up to date\")\n\nif __name__ == \"__main__\":\n    materialise_features()</code></pre>\n\n<h3>Feature Retrieval: Training vs Serving</h3>\n<p>The critical insight of a feature store is that <em>the same feature definition</em> powers both training (historical batch retrieval) and serving (online point-in-time retrieval). This eliminates training-serving skew — the most common source of silent production ML bugs.</p>\n\n<pre><code class=\"language-python\"># Historical feature retrieval for model training\nfrom feast import FeatureStore\nimport pandas as pd\n\nstore = FeatureStore(repo_path=\"feast/\")\n\n# Entity DataFrame: which users, at which point in time?\nentity_df = pd.DataFrame({\n    \"user_id\": [1001, 1002, 1003, 1004, 1005],\n    \"event_timestamp\": pd.to_datetime([\n        \"2024-01-15\", \"2024-01-15\", \"2024-01-16\",\n        \"2024-01-16\", \"2024-01-17\"\n    ], utc=True)\n})\n\n# Feast performs a point-in-time join — only uses features\n# that existed BEFORE the event_timestamp (prevents data leakage)\ntraining_df = store.get_historical_features(\n    entity_df=entity_df,\n    features=[\"user_features:age\", \"user_features:purchase_count\",\n               \"user_features:avg_order_value\"],\n).to_df()\n\nprint(training_df.head())\n\n# Online feature retrieval for serving (sub-millisecond)\nonline_features = store.get_online_features(\n    features=[\"user_features:age\", \"user_features:purchase_count\",\n               \"user_features:avg_order_value\"],\n    entity_rows=[{\"user_id\": 1001}],  # Real-time user ID from request\n).to_dict()\n\nprint(online_features)\n# {'user_id': [1001], 'age': [34], 'purchase_count': [12], 'avg_order_value': [47.5]}</code></pre>\n\n<h3>MLflow Model Registry: Registering and Promoting Models</h3>\n<p>The MLflow Model Registry provides a centralised model hub with stage gates: <code>None → Staging → Production → Archived</code>. Only models that pass validation are promoted. This creates an auditable lineage of every model version in production.</p>\n\n<pre><code class=\"language-python\"># mlflow_registry.py\nimport mlflow\nimport mlflow.sklearn\nfrom mlflow import MlflowClient\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.datasets import make_classification\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import accuracy_score\nimport numpy as np\n\nmlflow.set_tracking_uri(\"sqlite:///mlflow.db\")\nclient = MlflowClient()\n\nX, y = make_classification(n_samples=1000, n_features=3, random_state=42)\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)\n\n# Train and register LogisticRegression (fast, cheap model)\nwith mlflow.start_run(run_name=\"logistic_regression_v1\"):\n    lr = LogisticRegression(max_iter=200, random_state=42)\n    lr.fit(X_train, y_train)\n    acc = accuracy_score(y_test, lr.predict(X_test))\n    mlflow.log_metric(\"accuracy\", acc)\n    mlflow.sklearn.log_model(\n        lr, artifact_path=\"model\",\n        registered_model_name=\"fast_model\"  # Auto-registers in registry\n    )\n\n# Train and register RandomForest (slow, accurate model)\nwith mlflow.start_run(run_name=\"random_forest_v1\"):\n    rf = RandomForestClassifier(n_estimators=200, random_state=42)\n    rf.fit(X_train, y_train)\n    acc = accuracy_score(y_test, rf.predict(X_test))\n    mlflow.log_metric(\"accuracy\", acc)\n    mlflow.sklearn.log_model(\n        rf, artifact_path=\"model\",\n        registered_model_name=\"accurate_model\"\n    )\n\n# Promote both models to Production stage\nfor model_name in [\"fast_model\", \"accurate_model\"]:\n    versions = client.search_model_versions(f\"name='{model_name}'\")\n    latest_version = max(int(v.version) for v in versions)\n    client.transition_model_version_stage(\n        name=model_name,\n        version=str(latest_version),\n        stage=\"Production\",\n        archive_existing_versions=True,  # Archive older Production versions\n    )\n    print(f\"Promoted {model_name} v{latest_version} to Production\")\n\n# Load Production models for serving\nfast_model = mlflow.sklearn.load_model(\"models:/fast_model/Production\")\naccurate_model = mlflow.sklearn.load_model(\"models:/accurate_model/Production\")</code></pre>\n\n<h3>Two-Phase Prediction Pattern</h3>\n<p>The Two-Phase pattern (also called \"cascading classifiers\" or \"model cascade\") saves compute cost: a cheap model handles the majority of predictions with sufficient confidence, while an expensive model is invoked only when confidence is below a threshold. A typical system might see 80% of predictions handled by the cheap model, reducing GPU/CPU costs by 60-70%.</p>\n\n<pre><code class=\"language-python\"># api/main.py (excerpt)\nfrom fastapi import FastAPI, BackgroundTasks\nfrom pydantic import BaseModel\nimport numpy as np, mlflow.sklearn, hashlib\n\napp = FastAPI()\n\n# Load models at startup\nfast_model = mlflow.sklearn.load_model(\"models:/fast_model/Production\")\naccurate_model = mlflow.sklearn.load_model(\"models:/accurate_model/Production\")\n\nCONFIDENCE_THRESHOLD = 0.80  # Escalate if max probability < 80%\n\nclass PredictRequest(BaseModel):\n    user_id: int\n    features: list[float]  # [age, purchase_count, avg_order_value]\n\n@app.post(\"/predict\")\ndef predict_two_phase(req: PredictRequest):\n    X = np.array([req.features])\n    # Phase 1: Fast model\n    probas = fast_model.predict_proba(X)[0]\n    confidence = float(np.max(probas))\n\n    if confidence >= CONFIDENCE_THRESHOLD:\n        return {\"prediction\": int(np.argmax(probas)),\n                \"confidence\": confidence, \"model_used\": \"fast\"}\n    else:\n        # Phase 2: Escalate to accurate model\n        probas = accurate_model.predict_proba(X)[0]\n        return {\"prediction\": int(np.argmax(probas)),\n                \"confidence\": float(np.max(probas)),\n                \"model_used\": \"accurate\", \"escalated\": True}</code></pre>\n\n<h3>Shadow Mode: Safe Model Evaluation in Production</h3>\n<p>Shadow mode lets you run a new model against real production traffic without exposing its predictions to users. Model A serves the actual response; Model B runs asynchronously in a background task. Both predictions are logged for comparison. When Model B's logged predictions match Model A's at high rates, you have confidence to promote it.</p>\n\n<pre><code class=\"language-python\">import asyncio, logging\nshadow_log = logging.getLogger(\"shadow\")\n\nasync def log_shadow_prediction(features: list, shadow_pred: int, primary_pred: int):\n    \"\"\"Runs in background — does not block the response\"\"\"\n    agreement = shadow_pred == primary_pred\n    shadow_log.info(f\"shadow_pred={shadow_pred} primary_pred={primary_pred} \"\n                    f\"agreement={agreement} features={features}\")\n    # In production: write to BigQuery, Kafka, or a metrics store\n\n@app.post(\"/predict/shadow\")\nasync def predict_shadow(req: PredictRequest, background_tasks: BackgroundTasks):\n    X = np.array([req.features])\n    # Primary model response (returned to user)\n    primary_pred = int(fast_model.predict(X)[0])\n    # Shadow model runs in background (user never waits for this)\n    shadow_pred = int(accurate_model.predict(X)[0])\n    background_tasks.add_task(\n        log_shadow_prediction, req.features, shadow_pred, primary_pred\n    )\n    return {\"prediction\": primary_pred, \"model\": \"primary\"}</code></pre>\n\n<h3>A/B Testing: Deterministic Traffic Splitting</h3>\n<p>A/B testing exposes different user populations to different model versions. Using <code>user_id % 2</code> (or a hash-based approach for more buckets) ensures each user is always assigned to the same variant — critical for consistent UX and for measuring per-user metrics over time. Log the variant assignment so analysts can query \"which variant did user X receive?\"</p>\n\n<pre><code class=\"language-python\">@app.post(\"/predict/ab\")\ndef predict_ab(req: PredictRequest):\n    X = np.array([req.features])\n    # Deterministic assignment: same user always gets same variant\n    variant = \"A\" if req.user_id % 2 == 0 else \"B\"\n    model = fast_model if variant == \"A\" else accurate_model\n    pred = int(model.predict(X)[0])\n    # Log variant for downstream analysis\n    # In production: write to feature store or analytics DB\n    return {\"prediction\": pred, \"variant\": variant, \"user_id\": req.user_id}</code></pre>",
+  "project": {
+    "icon": "🎨",
+    "num": 24,
+    "title": "Feature Store + Model Registry + Serving Pattern Implementation",
+    "requirements": [
+      "Feast feature store configured with SQLite online store, defining a user Entity and user_features FeatureView with age, purchase_count, avg_order_value",
+      "Parquet data file with at least 100 synthetic user records and event timestamps for offline feature storage",
+      "Two sklearn models: LogisticRegression (fast) and RandomForest (accurate), both trained on Feast-retrieved features",
+      "Both models registered in MLflow Model Registry under 'fast_model' and 'accurate_model' and promoted to Production stage",
+      "FastAPI application with /predict (two-phase), /predict/shadow, and /predict/ab endpoints all loading from MLflow registry",
+      "Jupyter notebook demonstrating feature materialisation, historical retrieval, model registration, and all three serving endpoints with sample outputs"
+    ],
+    "deliverables": [
+      "feast/ directory containing feature_store.yaml, feature_definitions.py, and materialise.py",
+      "data/user_stats.parquet — synthetic user feature data with event timestamps",
+      "mlflow_registry.py — trains, logs, and promotes both models to Production",
+      "api/main.py — FastAPI app with /predict, /predict/shadow, /predict/ab endpoints",
+      "notebooks/demo.ipynb — end-to-end demonstration with cell outputs showing all patterns working",
+      "mlflow.db and data/registry.db — local MLflow and Feast registry databases committed for reproducibility"
+    ],
+    "steps": [
+      "Generate synthetic data: create data/user_stats.parquet with pandas (100 users, 3 features, event_timestamp column)",
+      "Write feast/feature_store.yaml and feast/feature_definitions.py; run 'feast apply' to initialise the registry",
+      "Run materialise.py to push features to the SQLite online store; verify with store.get_online_features()",
+      "Write mlflow_registry.py: retrieve historical features, train LogisticRegression and RandomForest, log both to MLflow",
+      "Promote both models to Production stage using MlflowClient.transition_model_version_stage()",
+      "Implement api/main.py: load both Production models, implement /predict with two-phase confidence threshold",
+      "Add /predict/shadow endpoint using FastAPI BackgroundTasks to log shadow predictions asynchronously",
+      "Add /predict/ab endpoint with deterministic user_id-based variant assignment and variant logging"
+    ]
+  },
+  "exercises": [
+    {
+      "title": "Confidence Calibration Before Two-Phase Threshold",
+      "description": "The default predict_proba() from sklearn models is often poorly calibrated — a model that outputs 0.85 confidence might be right only 70% of the time. Wrap both models with CalibratedClassifierCV(cv='prefit', method='isotonic') after training. Retrain the calibrators on a held-out calibration set (15% of data). Verify calibration with sklearn.calibration.calibration_curve and compare the calibration curves before and after. Only then apply the 0.80 confidence threshold in the two-phase endpoint.",
+      "hint": "Use CalibratedClassifierCV(estimator=lr, cv='prefit') after fitting lr. You need a separate calibration set (not the training set) to fit the calibrator. Use joblib.dump() to serialise the calibrated models alongside the raw models in MLflow."
+    },
+    {
+      "title": "Log Escalation Rate as MLflow Metric",
+      "description": "The two-phase pattern's cost savings depend on the escalation rate — how often the expensive model is invoked. Add an endpoint /predict/batch that accepts a list of up to 100 prediction requests, runs the two-phase pattern, and logs the escalation rate (escalations / total_requests) as an MLflow metric using mlflow.log_metric('escalation_rate', rate) in a new MLflow run. Print a report showing the confidence distribution of the batch.",
+      "hint": "Use mlflow.start_run(run_name='serving_batch') as a context manager. Compute escalation_rate = sum(1 for r in results if r['escalated']) / len(results). Log the threshold value as an mlflow.log_param() so you can compare rates across different threshold experiments."
+    },
+    {
+      "title": "Feature Freshness Validation",
+      "description": "Stale features cause silent model degradation. Add a /predict/validated endpoint that first checks the feature timestamp from Feast before making a prediction. If the user's most recent feature record is older than 24 hours (comparing event_timestamp to datetime.now(UTC)), return a 422 Unprocessable Entity error with a message explaining the freshness violation. This simulates a production freshness SLA check.",
+      "hint": "After calling store.get_online_features(), check the returned feature metadata for the timestamp. You may need to query the offline store with a direct parquet read to get the max event_timestamp per user_id. Use FastAPI's HTTPException(status_code=422, detail='Feature freshness violation: ...') to return the error."
+    }
+  ],
+  "resources": [
+    {
+      "title": "Feast Feature Store Documentation",
+      "url": "https://docs.feast.dev/",
+      "type": "official"
+    },
+    {
+      "title": "MLflow Model Registry Guide",
+      "url": "https://mlflow.org/docs/latest/model-registry.html",
+      "type": "official"
+    },
+    {
+      "title": "FastAPI Background Tasks",
+      "url": "https://fastapi.tiangolo.com/tutorial/background-tasks/",
+      "type": "official"
+    },
+    {
+      "title": "sklearn Calibrated Classifier",
+      "url": "https://scikit-learn.org/stable/modules/calibration.html",
+      "type": "official"
+    },
+    {
+      "title": "Feature Store Comparison: Feast vs Tecton vs Hopsworks",
+      "url": "https://www.featurestore.org/",
+      "type": "article"
+    },
+    {
+      "title": "Feast — Quickstart Guide",
+      "url": "https://docs.feast.dev/getting-started/quickstart",
+      "type": "official"
+    },
+    {
+      "title": "MLflow Tracking — Quickstart Tutorial",
+      "url": "https://mlflow.org/docs/latest/getting-started/intro-quickstart/index.html",
+      "type": "official"
+    },
+    {
+      "title": "Canary Release — Martin Fowler",
+      "url": "https://martinfowler.com/bliki/CanaryRelease.html",
+      "type": "article"
+    },
+    {
+      "title": "Dark Launching (Shadow Testing) — Martin Fowler",
+      "url": "https://martinfowler.com/bliki/DarkLaunching.html",
+      "type": "article"
+    },
+    {
+      "title": "Google Cloud — ML Design Patterns Blog Series",
+      "url": "https://cloud.google.com/blog/topics/developers-practitioners/ml-design-patterns",
+      "type": "article"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does Feast 'materialisation' do, and why is it necessary?",
+      "options": [
+        "It trains ML models using features from the offline store",
+        "It copies feature values from the offline store (e.g., Parquet/BigQuery) to the online store (Redis/SQLite) so they can be retrieved with low latency during serving",
+        "It converts Python feature definitions into SQL queries for the data warehouse",
+        "It validates that features in the offline store match the schema defined in FeatureView objects"
+      ],
+      "answer": 1,
+      "explanation": "Materialisation bridges the offline store (optimised for large batch reads during training) and the online store (optimised for low-latency single-entity lookups during serving). Without materialisation, serving would query the slow offline store on every prediction request. You run materialisation on a schedule (e.g., hourly) to keep the online store fresh."
+    },
+    {
+      "question": "When calling MlflowClient.transition_model_version_stage() with archive_existing_versions=True, what happens to the previous Production model?",
+      "options": [
+        "It is permanently deleted from the Model Registry",
+        "It remains in Production stage alongside the new version",
+        "It is automatically moved to the Archived stage, preserving its artifacts but marking it as no longer active",
+        "It is moved to the Staging stage for further testing"
+      ],
+      "answer": 2,
+      "explanation": "archive_existing_versions=True is a safety mechanism: when you promote a new version to Production, any existing Production versions are automatically moved to Archived. Archived models retain all artifacts and metadata — you can always reload an Archived model with models:/model_name/Archived. This prevents two models from both being in Production simultaneously."
+    },
+    {
+      "question": "In the Two-Phase Prediction pattern, what should the confidence threshold be set to if you want to minimise cost while maintaining accuracy equal to the accurate model alone?",
+      "options": [
+        "0.50 — anything above random chance uses the cheap model",
+        "1.00 — always use the accurate model",
+        "It should be determined empirically: find the threshold where the cheap model's accuracy on a validation set equals the accurate model's accuracy on the same samples",
+        "0.80 is always the optimal threshold regardless of the dataset"
+      ],
+      "answer": 2,
+      "explanation": "The optimal threshold is dataset-dependent. You find it by: (1) running the cheap model on a validation set, (2) sorting predictions by confidence, (3) finding the confidence cutoff where the cheap model's accuracy among high-confidence predictions matches the accurate model's overall accuracy. This is usually done offline as a calibration step, not hardcoded."
+    },
+    {
+      "question": "What is the key difference between Shadow Mode and A/B Testing in ML serving?",
+      "options": [
+        "Shadow mode only works with neural networks; A/B testing works with any model",
+        "In shadow mode, users see predictions from BOTH models; in A/B testing, users see predictions from only ONE model",
+        "Shadow mode runs the challenger model silently in the background without affecting user responses, while A/B testing exposes each user population to a different model's actual predictions",
+        "Shadow mode requires more infrastructure than A/B testing and should always be preferred"
+      ],
+      "answer": 2,
+      "explanation": "Shadow mode is risk-free evaluation: users always receive Model A's prediction, but Model B also runs and its prediction is logged. This lets you measure Model B's accuracy on real traffic without any user impact. A/B testing actually changes what users see — group A gets Model A's prediction, group B gets Model B's prediction — so it can measure downstream business metrics (click-through rate, conversion) but carries risk if Model B is worse."
+    }
+  ]
+}

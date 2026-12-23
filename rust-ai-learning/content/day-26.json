@@ -1,0 +1,147 @@
+{
+  "day": 26,
+  "phase": 2,
+  "week": 6,
+  "weekday": "Friday",
+  "type": "project",
+  "title": "PROJECT 11: Rust Python Extension with PyO3 & Polars",
+  "shortTitle": "PyO3 + Polars Extension",
+  "description": "Implement a Python performance library in Rust: receive a Polars DataFrame from Python, apply high-speed parallel transformations in Rust using Rayon, and return the modified DataFrame with zero data copies.",
+  "topics": [
+    "pyo3",
+    "maturin",
+    "polars-interop",
+    "pyo3-polars",
+    "rayon",
+    "zero-copy",
+    "benchmarking"
+  ],
+  "estimatedTime": "4 hours",
+  "difficulty": "advanced",
+  "techPills": [
+    "rust",
+    "python",
+    "polars"
+  ],
+  "objectives": [
+    "Configure pyo3-polars to accept Polars DataFrames and Series across the FFI boundary",
+    "Extract Arrow arrays from Polars Series and process them in Rust",
+    "Apply parallel element-wise and grouped transformations using Rayon",
+    "Return modified DataFrames to Python without copying underlying Arrow buffers",
+    "Write a comprehensive Python benchmark comparing Rust extension vs Polars native vs Pandas",
+    "Package and distribute the extension as a Python wheel"
+  ],
+  "theory": "<h3>Why Extend Polars with Custom Rust Code?</h3>\n<p>Polars already executes in Rust, but its expression system has limits. Complex domain-specific algorithms (e.g., custom statistical models, domain encoders) that don't fit into Polars expressions can be implemented as Rust extensions via pyo3-polars — with zero-copy Arrow data sharing.</p>\n\n<h3>Cargo.toml for Polars Extension</h3>\n<pre><code class=\"language-toml\">[lib]\nname = \"polars_ext\"\ncrate-type = [\"cdylib\"]\n\n[dependencies]\npyo3 = { version = \"0.21\", features = [\"extension-module\"] }\npyo3-polars = \"0.14\"\npolars = { version = \"0.43\", features = [\"lazy\"] }\nrayon = \"1\"\nanyhow = \"1\"</code></pre>\n\n<h3>Receiving &amp; Transforming DataFrames in Rust</h3>\n<pre><code class=\"language-rust\">use pyo3::prelude::*;\nuse pyo3_polars::PyDataFrame;\nuse polars::prelude::*;\nuse rayon::prelude::*;\n\n/// Standardise a numeric column: (x - mean) / std — in parallel Rust\n#[pyfunction]\nfn standardise_column(py: Python, df: PyDataFrame, col_name: &amp;str) -&gt; PyResult&lt;PyDataFrame&gt; {\n    py.allow_threads(|| {\n        let df: DataFrame = df.into();   // Extract the Polars DataFrame\n        let col = df.column(col_name)\n            .map_err(|e| anyhow::anyhow!(\"{}\", e))?\n            .f64()\n            .map_err(|e| anyhow::anyhow!(\"{}\", e))?;\n\n        let values: Vec&lt;f64&gt; = col.into_iter()\n            .map(|v| v.unwrap_or(f64::NAN))\n            .collect();\n\n        // Parallel mean and std\n        let mean: f64 = values.par_iter().sum::&lt;f64&gt;() / values.len() as f64;\n        let variance: f64 = values.par_iter()\n            .map(|&amp;x| (x - mean).powi(2))\n            .sum::&lt;f64&gt;() / values.len() as f64;\n        let std = variance.sqrt();\n\n        let standardised: Vec&lt;f64&gt; = values.par_iter()\n            .map(|&amp;x| if std &gt; 0.0 { (x - mean) / std } else { 0.0 })\n            .collect();\n\n        // Build new DataFrame with standardised column\n        let new_col = Series::new(col_name, standardised);\n        let mut new_df = df.clone();\n        new_df.replace(col_name, new_col)\n            .map_err(|e| anyhow::anyhow!(\"{}\", e))?;\n\n        Ok(PyDataFrame(new_df))\n    }).map_err(|e: anyhow::Error| PyErr::new::&lt;pyo3::exceptions::PyRuntimeError, _&gt;(e.to_string()))\n}\n\n/// Apply a custom scoring function across row groups in parallel\n#[pyfunction]\nfn batch_score(py: Python, df: PyDataFrame, feature_cols: Vec&lt;String&gt;) -&gt; PyResult&lt;Vec&lt;f64&gt;&gt; {\n    py.allow_threads(|| -&gt; anyhow::Result&lt;Vec&lt;f64&gt;&gt; {\n        let df: DataFrame = df.into();\n        let n = df.height();\n        let scores: Vec&lt;f64&gt; = (0..n).into_par_iter().map(|i| {\n            let row_sum: f64 = feature_cols.iter().map(|col| {\n                df.column(col).ok()\n                    .and_then(|s| s.get(i).ok())\n                    .and_then(|v| if let AnyValue::Float64(f) = v { Some(f) } else { None })\n                    .unwrap_or(0.0)\n            }).sum();\n            row_sum / feature_cols.len() as f64\n        }).collect();\n        Ok(scores)\n    }).map_err(|e| PyErr::new::&lt;pyo3::exceptions::PyRuntimeError, _&gt;(e.to_string()))\n}\n\n#[pymodule]\nfn polars_ext(m: &amp;Bound&lt;'_, PyModule&gt;) -&gt; PyResult&lt;()&gt; {\n    m.add_function(wrap_pyfunction!(standardise_column, m)?)?;\n    m.add_function(wrap_pyfunction!(batch_score, m)?)?;\n    Ok(())\n}</code></pre>\n\n<h3>Python Benchmark</h3>\n<pre><code class=\"language-python\">import polars as pl, polars_ext, time, numpy as np\n\n# Generate test data\nn = 1_000_000\ndf = pl.DataFrame({\"value\": np.random.randn(n), \"a\": np.random.randn(n), \"b\": np.random.randn(n)})\n\n# Benchmark 1: Rust extension\nt0 = time.perf_counter()\ndf_std = polars_ext.standardise_column(df, \"value\")\nrust_time = time.perf_counter() - t0\n\n# Benchmark 2: Native Polars\nt0 = time.perf_counter()\ndf_std_pl = df.with_columns(\n    ((pl.col(\"value\") - pl.col(\"value\").mean()) / pl.col(\"value\").std()).alias(\"value\")\n)\npolars_time = time.perf_counter() - t0\n\n# Benchmark 3: Pandas\nimport pandas as pd\npdf = df.to_pandas()\nt0 = time.perf_counter()\npdf[\"value\"] = (pdf[\"value\"] - pdf[\"value\"].mean()) / pdf[\"value\"].std()\npandas_time = time.perf_counter() - t0\n\nprint(f\"Rust ext:       {rust_time*1000:.1f}ms\")\nprint(f\"Native Polars:  {polars_time*1000:.1f}ms\")\nprint(f\"Pandas:         {pandas_time*1000:.1f}ms\")</code></pre>\n\n<div class=\"info-box tip\">💡 <strong>Zero-Copy Arrow:</strong> PyO3-Polars passes DataFrames as raw Apache Arrow buffers. The data is not copied across the Python-Rust boundary — only the metadata pointer is transferred. This makes even large DataFrames (100M+ rows) extremely cheap to pass to Rust.</div>",
+  "project": {
+    "icon": "🦀",
+    "num": 11,
+    "title": "Rust Python Extension with PyO3 & Polars",
+    "requirements": [
+      "maturin project compiling with `maturin develop --release`",
+      "standardise_column function working with 1M row DataFrame",
+      "batch_score function applying parallel row scoring",
+      "Benchmark script comparing Rust ext vs Polars native vs Pandas"
+    ],
+    "deliverables": [
+      "Installed Python wheel (polars_ext importable in Python)",
+      "Benchmark table showing time for all three implementations",
+      "Rust outperforms Pandas by at least 5x on the standardise task"
+    ],
+    "steps": [
+      "maturin new polars-ext --bindings pyo3 && add pyo3-polars dependency",
+      "Implement standardise_column function with Rayon parallelism",
+      "Implement batch_score for parallel row-wise scoring",
+      "maturin develop --release to install into current venv",
+      "Write Python benchmark comparing all three implementations",
+      "Run benchmark and record results in a markdown table"
+    ]
+  },
+  "resources": [
+    {
+      "title": "pyo3-polars crate documentation",
+      "url": "https://docs.rs/pyo3-polars/latest/pyo3_polars/",
+      "type": "official"
+    },
+    {
+      "title": "Polars Plugin Guide",
+      "url": "https://docs.pola.rs/user-guide/plugins/",
+      "type": "official"
+    },
+    {
+      "title": "Maturin — Building Python Extensions",
+      "url": "https://www.maturin.rs/distribution.html",
+      "type": "official"
+    },
+    {
+      "title": "PyO3 Guide — Calling Rust from Python",
+      "url": "https://pyo3.rs/v0.21.2/python_from_rust.html",
+      "type": "official"
+    },
+    {
+      "title": "Rayon crate documentation",
+      "url": "https://docs.rs/rayon/latest/rayon/",
+      "type": "official"
+    },
+    {
+      "title": "Rayon GitHub Repository",
+      "url": "https://github.com/rayon-rs/rayon",
+      "type": "github"
+    },
+    {
+      "title": "Polars Python API Reference",
+      "url": "https://docs.pola.rs/py-polars/html/reference/",
+      "type": "official"
+    },
+    {
+      "title": "Apache Arrow Columnar Format Specification",
+      "url": "https://arrow.apache.org/docs/format/Columnar.html",
+      "type": "doc"
+    },
+    {
+      "title": "PyO3 GitHub Repository",
+      "url": "https://github.com/PyO3/pyo3",
+      "type": "github"
+    },
+    {
+      "title": "Maturin GitHub Repository",
+      "url": "https://github.com/PyO3/maturin",
+      "type": "github"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "Add percentile calculation",
+      "description": "Add a percentile_column(df, col_name, p) Rust function that computes the p-th percentile (e.g., p=0.95) of a numeric column in parallel. Return the scalar value.",
+      "hint": "Sort values with par_sort_unstable_by, then index at (n as f64 * p) as usize."
+    },
+    {
+      "title": "String processing extension",
+      "description": "Write a Rust extension function clean_text(df, col_name) that applies: lowercase, remove punctuation, collapse whitespace — to every string in a Polars Utf8 column, in parallel using rayon.",
+      "hint": "Extract the Utf8Chunked, apply par_iter() with regex or char filtering, build new Series."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the key zero-copy mechanism when passing a Polars DataFrame to PyO3?",
+      "options": [
+        "The data is serialised to JSON first",
+        "The DataFrame's Apache Arrow buffer pointers are shared across the FFI boundary without copying the underlying data",
+        "Rust makes a full copy to ensure safety",
+        "The data is written to a temp file"
+      ],
+      "answer": 1,
+      "explanation": "Polars DataFrames are backed by Apache Arrow columnar buffers. pyo3-polars passes the buffer references (not the data) across the Python-Rust boundary, making even gigabyte-scale DataFrames nearly free to transfer."
+    },
+    {
+      "question": "Why must `py.allow_threads()` wrap the Rust computation in the Polars extension?",
+      "options": [
+        "To enable Arrow compatibility",
+        "To release the Python GIL so Rayon's thread pool can use multiple CPU cores for parallel computation",
+        "To prevent memory leaks",
+        "To ensure exception safety"
+      ],
+      "answer": 1,
+      "explanation": "Rayon spawns a thread pool. Without releasing the GIL, all Rayon threads would block waiting for the lock, and parallel execution would be impossible. allow_threads() makes multi-core Rust computation possible from Python."
+    }
+  ]
+}

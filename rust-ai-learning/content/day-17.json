@@ -1,0 +1,121 @@
+{
+  "day": 17,
+  "phase": 2,
+  "week": 4,
+  "weekday": "Monday",
+  "type": "lesson",
+  "title": "PyTorch Custom Datasets, DataLoaders & Augmentation",
+  "shortTitle": "Datasets & DataLoaders",
+  "description": "Build custom Dataset classes, configure high-performance DataLoaders with multiprocessing, and apply GPU-accelerated augmentation with torchvision transforms v2.",
+  "topics": [
+    "pytorch-dataset",
+    "dataloader",
+    "transforms",
+    "augmentation",
+    "collate-fn",
+    "prefetching"
+  ],
+  "estimatedTime": "4 hours",
+  "difficulty": "intermediate",
+  "techPills": [
+    "pytorch",
+    "python"
+  ],
+  "objectives": [
+    "Subclass torch.utils.data.Dataset to wrap any data source",
+    "Configure DataLoader with num_workers, pin_memory, and prefetch_factor for maximum throughput",
+    "Apply deterministic and random transforms using torchvision.transforms.v2",
+    "Write custom collate_fn for variable-length sequences and nested data",
+    "Use WeightedRandomSampler for class-imbalanced datasets",
+    "Profile DataLoader bottlenecks and eliminate I/O as the training bottleneck"
+  ],
+  "theory": "<h3>Custom Dataset — Wrap Any Data Source</h3>\n<pre><code class=\"language-python\">import torch\nfrom torch.utils.data import Dataset, DataLoader\nfrom pathlib import Path\nfrom PIL import Image\nimport torchvision.transforms.v2 as T\n\nclass ImageClassDataset(Dataset):\n    # Generic image classification dataset from folder structure.\n    def __init__(self, root: str, transform=None):\n        self.root = Path(root)\n        self.classes = sorted([d.name for d in self.root.iterdir() if d.is_dir()])\n        self.class_to_idx = {c: i for i, c in enumerate(self.classes)}\n        self.samples = []\n        for cls in self.classes:\n            for img_path in (self.root / cls).glob(\"*.jpg\"):\n                self.samples.append((img_path, self.class_to_idx[cls]))\n        self.transform = transform\n\n    def __len__(self) -> int:\n        return len(self.samples)\n\n    def __getitem__(self, idx: int):\n        img_path, label = self.samples[idx]\n        img = Image.open(img_path).convert(\"RGB\")\n        if self.transform:\n            img = self.transform(img)\n        return img, label</code></pre>\n\n<h3>High-Performance DataLoader Configuration</h3>\n<pre><code class=\"language-python\">import torch, os\nfrom torch.utils.data import DataLoader, WeightedRandomSampler\n\n# Transforms v2 — composable, GPU-acceleratable\ntrain_transform = T.Compose([\n    T.RandomResizedCrop(224, scale=(0.7, 1.0)),\n    T.RandomHorizontalFlip(p=0.5),\n    T.ColorJitter(brightness=0.3, contrast=0.3, saturation=0.2),\n    T.RandomGrayscale(p=0.05),\n    T.ToImage(),\n    T.ToDtype(torch.float32, scale=True),   # [0,255] → [0.0,1.0]\n    T.Normalize(mean=[0.485,0.456,0.406], std=[0.229,0.224,0.225]),\n])\nval_transform = T.Compose([\n    T.Resize(256), T.CenterCrop(224),\n    T.ToImage(), T.ToDtype(torch.float32, scale=True),\n    T.Normalize(mean=[0.485,0.456,0.406], std=[0.229,0.224,0.225]),\n])\n\ntrain_ds = ImageClassDataset(\"data/train\", transform=train_transform)\nval_ds   = ImageClassDataset(\"data/val\",   transform=val_transform)\n\n# WeightedRandomSampler for class imbalance\nlabels = [label for _, label in train_ds.samples]\nclass_counts = torch.bincount(torch.tensor(labels))\nweights = 1.0 / class_counts.float()\nsample_weights = weights[torch.tensor(labels)]\nsampler = WeightedRandomSampler(sample_weights, num_samples=len(train_ds), replacement=True)\n\n# Optimal DataLoader settings\nn_cpus = os.cpu_count() or 4\ntrain_loader = DataLoader(\n    train_ds, batch_size=64, sampler=sampler,\n    num_workers=min(n_cpus, 8),   # Parallel loading workers\n    pin_memory=True,              # Page-lock memory for faster GPU transfer\n    prefetch_factor=2,            # Pre-fetch 2 batches per worker\n    persistent_workers=True,      # Keep workers alive between epochs\n    drop_last=True,               # Avoid partial batches messing up BatchNorm\n)\nval_loader = DataLoader(val_ds, batch_size=128, shuffle=False,\n                        num_workers=4, pin_memory=True)</code></pre>\n\n<h3>Custom collate_fn for Variable-Length Data</h3>\n<pre><code class=\"language-python\">from torch.nn.utils.rnn import pad_sequence\n\ndef text_collate_fn(batch):\n    # Pad token sequences to same length within a batch.\n    tokens, labels = zip(*batch)\n    padded = pad_sequence(tokens, batch_first=True, padding_value=0)\n    lengths = torch.tensor([len(t) for t in tokens])\n    labels  = torch.tensor(labels)\n    return padded, lengths, labels\n\ntext_loader = DataLoader(text_ds, batch_size=32, collate_fn=text_collate_fn)</code></pre>\n\n<div class=\"info-box important\">⚠️ <strong>DataLoader Bottleneck Check:</strong> If GPU utilisation is below 90%, your DataLoader is the bottleneck. Profile with <code>torch.utils.benchmark</code> and increase <code>num_workers</code>, enable <code>pin_memory=True</code>, and use faster storage (NVMe SSD or RAM disk).</div>",
+  "resources": [
+    {
+      "title": "PyTorch Dataset & DataLoader Tutorial",
+      "url": "https://pytorch.org/tutorials/beginner/basics/data_tutorial.html",
+      "type": "official"
+    },
+    {
+      "title": "torchvision.transforms.v2 Reference",
+      "url": "https://pytorch.org/vision/stable/transforms.html",
+      "type": "official"
+    },
+    {
+      "title": "PyTorch Performance Tuning — DataLoader",
+      "url": "https://pytorch.org/tutorials/recipes/recipes/tuning_guide.html#dataloader",
+      "type": "official"
+    },
+    {
+      "title": "WeightedRandomSampler Docs",
+      "url": "https://pytorch.org/docs/stable/data.html#torch.utils.data.WeightedRandomSampler",
+      "type": "official"
+    },
+    {
+      "title": "torch.utils.data Full Reference",
+      "url": "https://pytorch.org/docs/stable/data.html",
+      "type": "official"
+    },
+    {
+      "title": "Writing Custom Datasets, DataLoaders and Transforms",
+      "url": "https://pytorch.org/tutorials/beginner/data_loading_tutorial.html",
+      "type": "official"
+    },
+    {
+      "title": "torchvision transforms v2 Getting Started",
+      "url": "https://pytorch.org/vision/stable/auto_examples/transforms/plot_transforms_getting_started.html",
+      "type": "official"
+    },
+    {
+      "title": "pad_sequence Docs",
+      "url": "https://pytorch.org/docs/stable/generated/torch.nn.utils.rnn.pad_sequence.html",
+      "type": "official"
+    },
+    {
+      "title": "torch.utils.benchmark Docs",
+      "url": "https://pytorch.org/docs/stable/benchmark_utils.html",
+      "type": "official"
+    },
+    {
+      "title": "NVIDIA DALI Documentation",
+      "url": "https://docs.nvidia.com/deeplearning/dali/user-guide/docs/",
+      "type": "official"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "Build a Text Token Dataset",
+      "description": "Create a TextDataset class that reads a .txt file, tokenises by whitespace, and converts words to integer IDs using a vocabulary dict. Implement __len__ and __getitem__. Wrap it in a DataLoader with the text_collate_fn above.",
+      "hint": "Build vocab with {word: idx for idx, word in enumerate(sorted(set(words)))}. Return torch.tensor(token_ids)."
+    },
+    {
+      "title": "Measure DataLoader Throughput",
+      "description": "Measure how many samples/second your DataLoader delivers for num_workers in [0, 2, 4, 8]. Print a comparison table. At what num_workers does throughput plateau?",
+      "hint": "Use time.perf_counter() around a full iteration loop. samples_per_sec = total_samples / elapsed."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the purpose of `pin_memory=True` in DataLoader?",
+      "options": [
+        "It caches data on the GPU",
+        "It locks host memory pages so GPU DMA transfers are faster",
+        "It prevents CPU memory from being freed",
+        "It duplicates data for safety"
+      ],
+      "answer": 1,
+      "explanation": "Page-locked (pinned) memory can be transferred to the GPU much faster than pageable memory because the OS guarantees it won't be swapped. It's critical for high-throughput training pipelines."
+    },
+    {
+      "question": "Why use `drop_last=True` in training DataLoaders?",
+      "options": [
+        "To reduce dataset size",
+        "To avoid partial batches that break BatchNorm statistics and skew gradient estimates",
+        "To speed up DataLoader",
+        "To prevent data leakage"
+      ],
+      "answer": 1,
+      "explanation": "BatchNorm computes mean and variance per batch. A partial batch of size 1 causes division issues. drop_last=True ensures all batches have exactly batch_size samples."
+    }
+  ]
+}

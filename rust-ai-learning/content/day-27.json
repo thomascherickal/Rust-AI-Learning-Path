@@ -1,0 +1,121 @@
+{
+  "day": 27,
+  "phase": 2,
+  "week": 6,
+  "weekday": "Monday",
+  "type": "lesson",
+  "title": "Rust WebAssembly: wasm-pack, wasm-bindgen & Browser ML",
+  "shortTitle": "Rust WebAssembly",
+  "description": "Compile Rust to WebAssembly with wasm-pack, expose Rust functions to JavaScript, and run lightweight ML inference directly in the browser at near-native speed.",
+  "topics": [
+    "webassembly",
+    "wasm-pack",
+    "wasm-bindgen",
+    "javascript-interop",
+    "browser-ml",
+    "wgpu-wasm"
+  ],
+  "estimatedTime": "4 hours",
+  "difficulty": "advanced",
+  "techPills": [
+    "rust",
+    "webassembly"
+  ],
+  "objectives": [
+    "Compile a Rust project to WebAssembly using wasm-pack build",
+    "Use #[wasm_bindgen] to expose Rust functions and structs to JavaScript",
+    "Pass typed arrays (Float32Array) between JavaScript and Rust/WASM",
+    "Import JavaScript APIs (Math, console, fetch) into Rust via wasm-bindgen",
+    "Run a simple ML inference algorithm (k-NN, linear model) entirely in WASM",
+    "Benchmark Rust WASM vs JavaScript for numerical compute tasks"
+  ],
+  "theory": "<h3>Why WebAssembly for AI?</h3>\n<p>WebAssembly (WASM) executes at near-native speed in all modern browsers and Node.js, without plugins. Rust compiles to WASM with zero-cost abstractions and no garbage collector pauses — perfect for low-latency browser-side ML inference.</p>\n\n<h3>Project Setup</h3>\n<pre><code class=\"language-bash\"># Install wasm-pack\ncurl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh\n\n# Create WASM project\ncargo new --lib wasm-ml\ncd wasm-ml</code></pre>\n\n<pre><code class=\"language-toml\"># Cargo.toml\n[lib]\ncrate-type = [\"cdylib\", \"rlib\"]\n\n[dependencies]\nwasm-bindgen = \"0.2\"\njs-sys        = \"0.3\"\nweb-sys       = { version = \"0.3\", features = [\"console\",\"Window\",\"Document\"] }\nserde         = { version = \"1\", features = [\"derive\"] }\nserde-wasm-bindgen = \"0.6\"\ngetrandom     = { version = \"0.2\", features = [\"js\"] }\n\n[profile.release]\nopt-level = \"z\"     # Optimise for size\nlto = true          # Link-time optimisation</code></pre>\n\n<h3>Exposing Rust to JavaScript</h3>\n<pre><code class=\"language-rust\">use wasm_bindgen::prelude::*;\nuse js_sys::Float32Array;\n\n/// K-Nearest Neighbour classifier running in WASM\n#[wasm_bindgen]\npub struct KnnClassifier {\n    train_x: Vec&lt;Vec&lt;f32&gt;&gt;,\n    train_y: Vec&lt;u32&gt;,\n    k: usize,\n}\n\n#[wasm_bindgen]\nimpl KnnClassifier {\n    #[wasm_bindgen(constructor)]\n    pub fn new(k: usize) -&gt; KnnClassifier {\n        KnnClassifier { train_x: vec![], train_y: vec![], k }\n    }\n\n    pub fn fit(&amp;mut self, x_flat: &amp;[f32], y: &amp;[u32], n_features: usize) {\n        self.train_x = x_flat.chunks(n_features).map(|c| c.to_vec()).collect();\n        self.train_y = y.to_vec();\n    }\n\n    pub fn predict(&amp;self, point: &amp;[f32]) -&gt; u32 {\n        let mut dists: Vec&lt;(f32, u32)&gt; = self.train_x.iter()\n            .zip(self.train_y.iter())\n            .map(|(x, &amp;y)| {\n                let d = x.iter().zip(point.iter())\n                    .map(|(a, b)| (a - b).powi(2))\n                    .sum::&lt;f32&gt;()\n                    .sqrt();\n                (d, y)\n            })\n            .collect();\n        dists.sort_by(|a, b| a.0.partial_cmp(&amp;b.0).unwrap());\n        let mut votes = std::collections::HashMap::new();\n        for (_, label) in dists.iter().take(self.k) {\n            *votes.entry(label).or_insert(0) += 1;\n        }\n        **votes.iter().max_by_key(|(_, v)| *v).unwrap().0\n    }\n\n    pub fn predict_batch(&amp;self, x_flat: &amp;[f32], n_features: usize) -&gt; Vec&lt;u32&gt; {\n        x_flat.chunks(n_features).map(|p| self.predict(p)).collect()\n    }\n}\n\n/// Fast dot product: Float32Array in, scalar out\n#[wasm_bindgen]\npub fn dot_product(a: &amp;[f32], b: &amp;[f32]) -&gt; f32 {\n    a.iter().zip(b.iter()).map(|(x, y)| x * y).sum()\n}\n\n/// Log to browser console\n#[wasm_bindgen]\npub fn greet(name: &amp;str) {\n    web_sys::console::log_1(&amp;format!(\"Hello from Rust WASM, {name}!\").into());\n}</code></pre>\n\n<h3>Using in JavaScript / TypeScript</h3>\n<pre><code class=\"language-javascript\">// Build: wasm-pack build --target bundler\n// Install: npm install\n\nimport init, { KnnClassifier, dot_product, greet } from \"./pkg/wasm_ml.js\";\n\nawait init();   // Load the WASM module\n\ngreet(\"World\");  // Logs to console\n\n// Train and predict in WASM\nconst knn = new KnnClassifier(3);\nconst trainX = new Float32Array([0,0, 0,1, 1,0, 1,1, 5,5, 5,6, 6,5, 6,6]);\nconst trainY = new Uint32Array( [0,  0,  0,  0,  1,  1,  1,  1]);\nknn.fit(trainX, trainY, 2);   // n_features=2\n\nconst testPoint = new Float32Array([0.5, 0.5]);\nconsole.log(\"Predicted class:\", knn.predict(testPoint));  // 0\n\n// Benchmark: Rust WASM vs JS dot product\nconst a = new Float32Array(1_000_000).fill(1.5);\nconst b = new Float32Array(1_000_000).fill(2.0);\n\nconst t0 = performance.now();\nconst rust_result = dot_product(a, b);\nconsole.log(`Rust WASM: ${performance.now()-t0:.2f}ms, result=${rust_result}`);\n\nconst t1 = performance.now();\nlet js_result = 0; for (let i=0; i&lt;a.length; i++) js_result += a[i]*b[i];\nconsole.log(`JavaScript: ${performance.now()-t1:.2f}ms, result=${js_result}`);</code></pre>\n\n<div class=\"info-box tip\">💡 <strong>WASM Size Optimisation:</strong> Use <code>opt-level = \"z\"</code> and <code>wasm-opt</code> (included in wasm-pack) to minimise WASM binary size. A typical KNN classifier compiles to under 50KB — smaller than most JavaScript framework bundles.</div>",
+  "resources": [
+    {
+      "title": "wasm-pack Official Guide",
+      "url": "https://rustwasm.github.io/wasm-pack/book/",
+      "type": "official"
+    },
+    {
+      "title": "wasm-bindgen Documentation",
+      "url": "https://rustwasm.github.io/docs/wasm-bindgen/",
+      "type": "official"
+    },
+    {
+      "title": "Rust WASM Book",
+      "url": "https://rustwasm.github.io/docs/book/",
+      "type": "official"
+    },
+    {
+      "title": "web-sys API Docs",
+      "url": "https://rustwasm.github.io/wasm-bindgen/api/web_sys/",
+      "type": "official"
+    },
+    {
+      "title": "wasm-pack GitHub",
+      "url": "https://github.com/rustwasm/wasm-pack",
+      "type": "official"
+    },
+    {
+      "title": "MDN — WebAssembly Documentation",
+      "url": "https://developer.mozilla.org/en-US/docs/WebAssembly",
+      "type": "doc"
+    },
+    {
+      "title": "js-sys crate documentation",
+      "url": "https://docs.rs/js-sys/latest/js_sys/",
+      "type": "official"
+    },
+    {
+      "title": "web-sys crate documentation (docs.rs)",
+      "url": "https://docs.rs/web-sys/latest/web_sys/",
+      "type": "official"
+    },
+    {
+      "title": "wasm-bindgen GitHub Repository",
+      "url": "https://github.com/rustwasm/wasm-bindgen",
+      "type": "github"
+    },
+    {
+      "title": "WebAssembly.org — Official Site",
+      "url": "https://webassembly.org/",
+      "type": "doc"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "Build and test in browser",
+      "description": "Create a wasm-pack project that exposes a matrix_multiply(a, b, n) function taking two Float32Array inputs and returning a Float32Array result. Test it from an HTML page using <script type='module'>.",
+      "hint": "Use wasm-pack build --target web for direct browser use without a bundler."
+    },
+    {
+      "title": "WASM linear model",
+      "description": "Implement a LinearModel WASM struct with fit(x, y) using least squares and predict(x) methods. Verify predictions match sklearn's LinearRegression for the same dataset.",
+      "hint": "Least squares: coef = (X^T X)^{-1} X^T y. Implement 2x2 matrix inversion manually for 1-feature case."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the primary advantage of Rust WASM over JavaScript for numerical computation?",
+      "options": [
+        "It has access to more APIs",
+        "Rust compiles to WASM that executes at near-native CPU speed without garbage collection pauses, unlike JavaScript's JIT-compiled code with GC interruptions",
+        "It is easier to debug",
+        "It uses less bandwidth"
+      ],
+      "answer": 1,
+      "explanation": "JavaScript's V8 JIT is impressive but pauses for GC. Rust WASM has no allocator in the hot path (when using stack allocation), executes at predictable near-native speed, and can use SIMD intrinsics via wasm-simd."
+    },
+    {
+      "question": "What does `#[wasm_bindgen]` do to a Rust struct or function?",
+      "options": [
+        "It compiles the item to native code",
+        "It generates JavaScript bindings so the struct/function can be imported and used directly from JavaScript with TypeScript type definitions",
+        "It enables async execution",
+        "It serialises to JSON automatically"
+      ],
+      "answer": 1,
+      "explanation": "wasm_bindgen generates the JavaScript glue code, TypeScript .d.ts type definitions, and handles ABI conversions between WASM memory and JavaScript types. The wasm-pack tool bundles all of this into an NPM package."
+    }
+  ]
+}

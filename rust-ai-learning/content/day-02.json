@@ -1,0 +1,149 @@
+{
+  "day": 2,
+  "date": "2026-06-09",
+  "phase": 1,
+  "week": 1,
+  "weekday": "Monday",
+  "type": "lesson",
+  "title": "Rust Ownership, Borrowing & the Borrow Checker",
+  "shortTitle": "Ownership & Borrowing",
+  "description": "Master Rust's most revolutionary concept — the ownership model that eliminates entire classes of bugs at compile time with zero runtime cost.",
+  "topics": [
+    "ownership",
+    "borrowing",
+    "lifetimes",
+    "move-semantics",
+    "borrow-checker",
+    "stack-heap"
+  ],
+  "estimatedTime": "3 hours",
+  "difficulty": "beginner",
+  "techPills": [
+    "rust"
+  ],
+  "objectives": [
+    "Explain Rust's three ownership rules from memory",
+    "Understand the difference between moving and copying a value",
+    "Use shared references (&T) and mutable references (&mut T) correctly",
+    "Understand why the borrow checker exists and what bugs it prevents",
+    "Identify the difference between stack allocation and heap allocation in Rust",
+    "Write a function that borrows data without taking ownership"
+  ],
+  "theory": "\n<h3>Why Ownership Exists — The Problem It Solves</h3>\n<p>Every programming language faces the same fundamental challenge: <strong>how do you manage memory safely without sacrificing performance?</strong></p>\n\n<table class=\"comparison-table\">\n  <tr><th>Approach</th><th>Language</th><th>Safety</th><th>Performance</th><th>Problem</th></tr>\n  <tr><td>Garbage Collection</td><td>Java, Go, Python</td><td>✅ Safe</td><td>❌ GC pauses, overhead</td><td>Unpredictable latency</td></tr>\n  <tr><td>Manual Memory</td><td>C, C++</td><td>❌ Unsafe</td><td>✅ Maximum</td><td>Buffer overflows, use-after-free, memory leaks</td></tr>\n  <tr class=\"highlight\"><td>Ownership System</td><td>Rust</td><td>✅ Safe</td><td>✅ Maximum</td><td>Steeper learning curve</td></tr>\n</table>\n\n<p>Rust's ownership system is enforced <strong>at compile time</strong>. There is no garbage collector, no runtime checks, and no performance cost. The borrow checker is a static analysis tool built into the compiler.</p>\n\n<h3>The Three Rules of Ownership</h3>\n<div class=\"info-box important\">\n  <strong>Memorize These — They Are the Foundation of Everything in Rust:</strong>\n  <ol>\n    <li>Each value in Rust has a single <strong>owner</strong> (a variable).</li>\n    <li>There can only be <strong>one owner at a time</strong>.</li>\n    <li>When the owner goes out of <strong>scope</strong>, the value is dropped (memory freed).</li>\n  </ol>\n</div>\n\n<pre><code class=\"language-rust\">fn main() {\n    // Rule 1: s1 is the owner of the String \"hello\"\n    let s1 = String::from(\"hello\");\n\n    // Rule 2: MOVE — s1's ownership transfers to s2.\n    // After this line, s1 is INVALID. The borrow checker\n    // will give a compile error if you try to use s1.\n    let s2 = s1;\n\n    // println!(\"{}\", s1); // ❌ COMPILE ERROR: value borrowed after move\n\n    println!(\"{}\", s2); // ✅ Works fine\n\n    // Rule 3: When s2 goes out of scope (end of main),\n    // Rust automatically calls s2's Drop trait,\n    // which frees the heap memory. No GC needed!\n} // s2 dropped here — memory freed automatically</code></pre>\n\n<h3>Stack vs. Heap — The Critical Distinction</h3>\n<p>Understanding this is key to understanding ownership:</p>\n\n<pre><code class=\"language-rust\">fn main() {\n    // STACK — fixed-size, known at compile time\n    // These types implement the Copy trait — no ownership transfer!\n    let x: i32 = 5;\n    let y = x;       // ✅ COPY — x and y are both valid\n    println!(\"{} {}\", x, y); // Both work!\n\n    // HEAP — variable-size or unknown at compile time\n    // String is heap-allocated — NO Copy, must Move or Borrow\n    let s1 = String::from(\"hello\");\n    let s2 = s1.clone(); // ✅ EXPLICIT DEEP COPY — expensive but clear\n    println!(\"{} {}\", s1, s2); // Both work because we cloned\n}\n\n// Types that implement Copy (stack-only, cheap to copy):\n// i8, i16, i32, i64, i128, isize\n// u8, u16, u32, u64, u128, usize\n// f32, f64\n// bool, char\n// Tuples of Copy types: (i32, f64) is Copy\n// &T (shared references) are Copy</code></pre>\n\n<h3>Borrowing — The Solution to Ownership Transfer</h3>\n<p>Moving ownership is often too restrictive. <strong>Borrowing</strong> lets you use a value without taking ownership:</p>\n\n<pre><code class=\"language-rust\">fn main() {\n    let s1 = String::from(\"hello world\");\n\n    // Pass a REFERENCE (&s1) instead of the value itself.\n    // The function borrows s1 — s1 is still valid after the call.\n    let len = calculate_length(&s1);\n\n    // s1 is still valid here! We only lent it out.\n    println!(\"'{}' has {} characters\", s1, len);\n}\n\n// The function accepts a reference: &String (not String)\n// It can READ the string but CANNOT modify it or take ownership\nfn calculate_length(s: &String) -> usize {\n    s.len()\n    // s goes out of scope here, but since it's a REFERENCE (not owner),\n    // the underlying String is NOT dropped. The borrow simply ends.\n}</code></pre>\n\n<h3>The Borrowing Rules</h3>\n<div class=\"info-box important\">\n  <strong>Rules of References (also enforced at compile time):</strong>\n  <ol>\n    <li>At any given time, you can have <strong>either</strong>:<br>\n      &nbsp;&nbsp;• One <strong>mutable</strong> reference (<code>&amp;mut T</code>)<br>\n      &nbsp;&nbsp;• Any number of <strong>shared/immutable</strong> references (<code>&amp;T</code>)\n    </li>\n    <li>References must always be <strong>valid</strong> (no dangling references)</li>\n  </ol>\n</div>\n\n<pre><code class=\"language-rust\">fn main() {\n    let mut s = String::from(\"hello\");\n\n    // ✅ Multiple shared (immutable) references — allowed\n    let r1 = &s;\n    let r2 = &s;\n    println!(\"{} and {}\", r1, r2);\n    // r1 and r2 are no longer used after this point (Non-Lexical Lifetimes!)\n\n    // ✅ Now we can have a mutable reference — r1 and r2 are done\n    let r3 = &mut s;\n    r3.push_str(\", world\");\n    println!(\"{}\", r3);\n}\n\nfn bad_example() {\n    let mut s = String::from(\"hello\");\n\n    let r1 = &s;       // shared borrow starts\n    let r2 = &mut s;   // ❌ COMPILE ERROR: cannot borrow `s` as mutable\n                       //    because it is also borrowed as immutable\n    println!(\"{} {}\", r1, r2);\n    // The borrow checker PREVENTS data races — guaranteed at compile time!\n}</code></pre>\n\n<h3>Why This Prevents Real Bugs</h3>\n<p>In C++, this is a real bug that compiles fine but crashes at runtime:</p>\n\n<pre><code class=\"language-cpp\">// C++ — UNDEFINED BEHAVIOR at runtime (use-after-free)\nstd::vector&lt;int&gt; vec = {1, 2, 3};\nauto ref = &vec[0];   // reference to first element\nvec.push_back(4);     // might reallocate memory!\nstd::cout << *ref;    // CRASH: ref now points to freed memory!</code></pre>\n\n<p>In Rust, this is a compile error:</p>\n\n<pre><code class=\"language-rust\">fn rust_equivalent() {\n    let mut vec = vec![1, 2, 3];\n    let ref_ = &vec[0];      // shared borrow of vec\n    vec.push(4);             // ❌ COMPILE ERROR: cannot borrow 'vec' as\n                             //    mutable because it is also borrowed as immutable\n    println!(\"{}\", ref_);\n    // The borrow checker just saved you from a crash!\n}</code></pre>\n\n<h3>Lifetimes — The Third Pillar</h3>\n<p>Lifetimes tell Rust how long references must remain valid. Usually they're inferred, but sometimes you must annotate them:</p>\n\n<pre><code class=\"language-rust\">// Explicit lifetime: 'a means \"the returned reference lives as long\n// as both input references\"\nfn longest&lt;'a&gt;(x: &'a str, y: &'a str) -> &'a str {\n    if x.len() > y.len() { x } else { y }\n}\n\nfn main() {\n    let s1 = String::from(\"long string\");\n    {\n        let s2 = String::from(\"xyz\");\n        let result = longest(&s1, &s2);\n        println!(\"Longest: {}\", result); // ✅ Both s1 and s2 are valid here\n    } // s2 dropped here — but result's lifetime is tied to s2!\n}\n\n// The compiler would reject this:\nfn dangling_reference() -> &String {\n    let s = String::from(\"hello\");\n    &s  // ❌ COMPILE ERROR: s will be dropped when function returns,\n        //    so the reference would be dangling!\n}</code></pre>\n\n<div class=\"info-box tip\">💡 <strong>Don't panic about lifetimes!</strong> In 90% of Rust code, the compiler infers them automatically using \"lifetime elision rules.\" You'll rarely need to write explicit lifetime annotations until you're building libraries or complex data structures.</div>\n  ",
+  "aiCode": "\n<p>Here's a Rust ownership pattern generated by AI. Read it carefully and answer the analysis questions.</p>\n\n<pre><code class=\"language-rust\">// AI-generated: String processing with ownership patterns\nfn process_message(message: String) -> String {\n    format!(\"[PROCESSED] {}\", message.to_uppercase())\n}\n\nfn get_length(s: &str) -> usize {\n    s.len()\n}\n\nfn append_exclamation(s: &mut String) {\n    s.push('!');\n}\n\nfn main() {\n    let mut msg = String::from(\"hello rust\");\n\n    // Pattern 1: Borrowing for read\n    let len = get_length(&msg);\n    println!(\"Length: {}\", len);\n\n    // Pattern 2: Mutable borrow for in-place modification\n    append_exclamation(&mut msg);\n    println!(\"After: {}\", msg);\n\n    // Pattern 3: Move into function (msg is consumed)\n    let processed = process_message(msg);\n    println!(\"{}\", processed);\n\n    // msg is now invalid — it was moved\n    // println!(\"{}\", msg); // Would be compile error\n}</code></pre>\n\n<div class=\"info-box note\">\n  <strong>🤖 AI Code Analysis Questions:</strong>\n  <ol>\n    <li>Why does <code>process_message</code> take <code>String</code> (owned) instead of <code>&String</code> (reference)?</li>\n    <li>Why does <code>get_length</code> take <code>&str</code> instead of <code>&String</code>? What's the difference?</li>\n    <li>Could you call <code>get_length(&msg)</code> after the <code>append_exclamation</code> call? Why?</li>\n    <li>What happens to memory at the end of <code>main()</code>? Who frees what?</li>\n    <li><strong>Improvement:</strong> Rewrite <code>process_message</code> to take <code>&str</code> instead of <code>String</code>. What changes?</li>\n  </ol>\n</div>\n  ",
+  "exercises": [
+    {
+      "title": "Fix the Borrow Checker Errors",
+      "description": "The following code has 3 ownership/borrow errors. Find and fix each one:\n\n<pre><code>fn main() {\n    let s = String::from(\"hello\");\n    let r1 = &s;\n    let r2 = &mut s;  // Error 1\n    \n    let s2 = s;\n    println!(\"{}\", r1); // Error 2\n    println!(\"{}\", s);  // Error 3\n}</code></pre>",
+      "hint": "Error 1: Can't have mutable reference while shared reference exists. Error 2: r1 references moved value. Error 3: s was moved to s2."
+    },
+    {
+      "title": "Write a Word Counter",
+      "description": "Write a function `count_words(text: &str) -> usize` that counts words in a string. The function must BORROW the string (not take ownership). Call it twice on the same string to prove ownership is not taken.",
+      "hint": "Use `text.split_whitespace().count()`. Note that &str is automatically derived from &String."
+    },
+    {
+      "title": "Implement a String Builder",
+      "description": "Create a function `build_sentence(words: &[&str]) -> String` that takes a slice of string slices and joins them with spaces. Return a new owned String. Test with: `build_sentence(&[\"Rust\", \"is\", \"amazing\"])`",
+      "hint": "Use `words.join(\" \")` or manually iterate with a String buffer and `.push_str()`."
+    }
+  ],
+  "resources": [
+    {
+      "title": "The Rust Book — What is Ownership?",
+      "url": "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
+      "type": "official"
+    },
+    {
+      "title": "The Rust Book — References and Borrowing",
+      "url": "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html",
+      "type": "official"
+    },
+    {
+      "title": "The Rust Book — The Slice Type",
+      "url": "https://doc.rust-lang.org/book/ch04-03-slices.html",
+      "type": "official"
+    },
+    {
+      "title": "The Rust Book — Validating References with Lifetimes",
+      "url": "https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html",
+      "type": "official"
+    },
+    {
+      "title": "Rust by Example — Ownership and Moves",
+      "url": "https://doc.rust-lang.org/rust-by-example/scope/move.html",
+      "type": "official"
+    },
+    {
+      "title": "Rust by Example — Borrowing",
+      "url": "https://doc.rust-lang.org/rust-by-example/scope/borrow.html",
+      "type": "official"
+    },
+    {
+      "title": "Rust by Example — Lifetimes",
+      "url": "https://doc.rust-lang.org/rust-by-example/scope/lifetime.html",
+      "type": "official"
+    },
+    {
+      "title": "The Rustonomicon — Ownership and Lifetimes",
+      "url": "https://doc.rust-lang.org/nomicon/ownership.html",
+      "type": "official"
+    },
+    {
+      "title": "The Rust Reference — Variables",
+      "url": "https://doc.rust-lang.org/reference/variables.html",
+      "type": "official"
+    },
+    {
+      "title": "Learn Rust With Entirely Too Many Linked Lists",
+      "url": "https://rust-unofficial.github.io/too-many-lists/",
+      "type": "article"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What happens when you assign a String to another variable in Rust (e.g., `let s2 = s1`)?",
+      "options": [
+        "Both s1 and s2 point to the same data — a copy of the pointer",
+        "The data is deep-copied on the heap — both s1 and s2 are valid",
+        "Ownership MOVES to s2 — s1 becomes invalid. This is a compile-time rule.",
+        "s1 is automatically cloned, so both remain valid"
+      ],
+      "answer": 2,
+      "explanation": "Rust performs a MOVE for heap-allocated types like String. The ownership transfers to s2, and s1 is invalidated. The borrow checker prevents you from using s1 after the move. This eliminates use-after-free bugs."
+    },
+    {
+      "question": "Which of these correctly demonstrates the 'one mutable reference OR multiple shared references' rule?",
+      "options": [
+        "let r1 = &mut s; let r2 = &mut s; (both valid simultaneously)",
+        "let r1 = &s; let r2 = &s; (both valid simultaneously) — then separately let r3 = &mut s;",
+        "let r1 = &s; let r2 = &mut s; (both valid simultaneously)",
+        "You can never mix mutable and immutable references to the same value"
+      ],
+      "answer": 1,
+      "explanation": "Multiple shared (&T) references are fine simultaneously. A mutable (&mut T) reference requires exclusive access. In modern Rust with Non-Lexical Lifetimes (NLL), you CAN use &mut after the last use of &T — the compiler tracks this precisely."
+    },
+    {
+      "question": "Why does `fn get_length(s: &str)` prefer `&str` over `&String`?",
+      "options": [
+        "&str is faster than &String",
+        "&str is more flexible: it works with string literals, String references, and string slices. &String only works with String.",
+        "&String is only for mutable strings, &str is for immutable",
+        "There is no difference — they're interchangeable"
+      ],
+      "answer": 1,
+      "explanation": "&str is a 'string slice' — a reference to any contiguous sequence of UTF-8 bytes. &String coerces to &str automatically (Deref coercion), but &str also accepts &'static str (string literals). Always prefer &str in function parameters — it's more general."
+    },
+    {
+      "question": "What is the key guarantee the borrow checker provides about concurrent code?",
+      "options": [
+        "It makes all Rust code run on a single thread",
+        "It prevents data races at compile time: you cannot have concurrent mutable access to the same data",
+        "It automatically adds mutex locks where needed",
+        "It ensures all threads complete before main() exits"
+      ],
+      "answer": 1,
+      "explanation": "Data races (concurrent mutable access) are impossible in safe Rust because the borrow checker enforces: only ONE mutable reference at a time, or multiple shared references. This rule applies across threads too, making Rust's concurrency 'fearless'."
+    }
+  ]
+}

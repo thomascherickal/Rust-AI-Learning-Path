@@ -1,0 +1,110 @@
+{
+  "day": 77,
+  "phase": 7,
+  "week": 16,
+  "weekday": "Tuesday",
+  "type": "lesson",
+  "title": "Rust for Local LLM Inference: Candle, Mistral.rs & Edge AI",
+  "shortTitle": "Rust LLM Inference",
+  "description": "Implement local LLM inference in Rust using Candle (HuggingFace's ML framework) and mistral.rs for production-grade performance. Benchmark against Python implementations and build a Rust inference service.",
+  "topics": [
+    "candle",
+    "mistral-rs",
+    "rust-inference",
+    "edge-ai",
+    "wasm-ai",
+    "tokenizers"
+  ],
+  "estimatedTime": "4 hours",
+  "difficulty": "advanced",
+  "techPills": [
+    "rust",
+    "ai"
+  ],
+  "objectives": [
+    "Implement text generation inference in Rust using Candle: load a GGUF model, tokenize input, run a generation loop with KV caching, and detokenize output",
+    "Compare Candle's Rust inference against llama.cpp Python bindings on identical hardware — quantify the latency and memory advantages",
+    "Build a production Rust inference service using mistral.rs: configure quantization, context length, and concurrent request handling",
+    "Compile a Rust LLM inference module to WebAssembly and run it in the browser: demonstrate AI inference without a server",
+    "Profile Rust inference code with cargo flamegraph: identify and eliminate performance bottlenecks in the inference loop",
+    "Understand the Candle tensor operations API: compare to PyTorch, identify missing operations, and implement a custom CUDA kernel binding"
+  ],
+  "theory": "<h3>1. Why Rust for LLM Inference?</h3>\n<p>Python's GIL prevents true multi-threading; async is cooperative concurrency. Rust's async runtime (tokio) provides true multi-threading with zero-cost abstractions, no GIL, and predictable latency without garbage collection pauses. For inference services where P99 latency matters, Rust's deterministic memory management eliminates GC pause spikes that inflate P99 in Python services.</p>\n\n<table class=\"comparison-table\">\n  <tr><th>Criterion</th><th>Python (llama-cpp-python)</th><th>Rust (mistral.rs / Candle)</th></tr>\n  <tr><td>P50 latency</td><td>~200ms (7B, Q4)</td><td>~180ms (similar compute)</td></tr>\n  <tr><td>P99 latency</td><td>~350ms (GC spike risk)</td><td>~195ms (no GC)</td></tr>\n  <tr><td>Memory overhead</td><td>~150MB Python runtime</td><td>~2MB binary</td></tr>\n  <tr><td>Concurrent requests</td><td>Limited by GIL</td><td>True tokio multi-threading</td></tr>\n  <tr><td>Compilation target</td><td>x86_64 only</td><td>Any target: ARM, WASM, RISC-V</td></tr>\n  <tr><td>Cold start (serverless)</td><td>~3-5s</td><td>~200ms</td></tr>\n</table>\n\n<h3>2. Candle: HuggingFace's Rust ML Framework</h3>\n<pre><code class=\"language-rust\">// Cargo.toml\n// [dependencies]\n// candle-core = { version = \"0.8\", features = [\"cuda\"] }\n// candle-nn = \"0.8\"\n// candle-transformers = \"0.8\"\n// tokenizers = \"0.21\"\n// hf-hub = \"0.3\"\n// anyhow = \"1\"\n// tokio = { version = \"1\", features = [\"full\"] }\n\nuse anyhow::Result;\nuse candle_core::{Device, Tensor, DType};\nuse candle_transformers::models::llama::{Llama, LlamaConfig, Cache};\nuse tokenizers::Tokenizer;\nuse hf_hub::{api::sync::Api, Repo, RepoType};\n\n/// Minimal LLM inference with Candle — greedy decoding\npub fn run_inference(\n    model_id: &str,\n    prompt: &str,\n    max_new_tokens: usize,\n    device: &Device,\n) -> Result<String> {\n    let api = Api::new()?;\n    let repo = api.repo(Repo::new(model_id.to_string(), RepoType::Model));\n    \n    // Load tokenizer\n    let tokenizer_path = repo.get(\"tokenizer.json\")?;\n    let tokenizer = Tokenizer::from_file(tokenizer_path)\n        .map_err(|e| anyhow::anyhow!(\"Tokenizer error: {}\", e))?;\n    \n    // Load model config\n    let config_path = repo.get(\"config.json\")?;\n    let config: LlamaConfig = serde_json::from_reader(\n        std::fs::File::open(config_path)?\n    )?;\n    \n    // Tokenize input\n    let tokens = tokenizer\n        .encode(prompt, true)\n        .map_err(|e| anyhow::anyhow!(\"{}\", e))?;\n    let input_ids: Vec<u32> = tokens.get_ids().to_vec();\n    let mut input_tensor = Tensor::new(input_ids.as_slice(), device)?\n        .unsqueeze(0)?;  // Add batch dimension: [1, seq_len]\n    \n    // Load model weights (simplified — in practice use safetensors)\n    let vb = candle_nn::VarBuilder::from_pth(\n        repo.get(\"pytorch_model.bin\")?,\n        DType::F16,\n        device,\n    )?;\n    let mut model = Llama::load(vb, &config)?;\n    \n    // KV cache for efficient generation\n    let mut cache = Cache::new(true, DType::F16, &config, device)?;\n    \n    // Generation loop — greedy decoding\n    let mut generated_tokens: Vec<u32> = Vec::new();\n    let mut position = 0usize;\n    \n    for _ in 0..max_new_tokens {\n        // Forward pass\n        let logits = model.forward(&input_tensor, position, &mut cache)?;\n        \n        // Greedy: take argmax of the last token's logits\n        let next_token = logits\n            .squeeze(0)?       // Remove batch dim: [seq_len, vocab_size]\n            .get(logits.dim(0)? - 1)?  // Last token: [vocab_size]\n            .argmax(0)?        // Index of max logit\n            .to_scalar::<u32>()?;\n        \n        generated_tokens.push(next_token);\n        \n        // Check for EOS token\n        if next_token == config.eos_token_id.unwrap_or(2) {\n            break;\n        }\n        \n        // Next input: just the new token (KV cache handles prior tokens)\n        input_tensor = Tensor::new(&[next_token], device)?.unsqueeze(0)?;\n        position += 1;\n    }\n    \n    // Decode generated tokens\n    let decoded = tokenizer\n        .decode(&generated_tokens, true)\n        .map_err(|e| anyhow::anyhow!(\"{}\", e))?;\n    \n    Ok(decoded)\n}</code></pre>\n\n<h3>3. mistral.rs: Production Rust Inference Server</h3>\n<pre><code class=\"language-bash\"># Install mistral.rs\ngit clone https://github.com/EricLBuehler/mistral.rs\ncd mistral.rs\ncargo build --release --features cuda   # CUDA-accelerated\n\n# Run OpenAI-compatible server\n./target/release/mistralrs-server   --port 1234   --log info   plain     --model-id microsoft/Phi-4-mini-instruct     --arch phi3     --dtype bfloat16     gguf       --quantized-model-id bartowski/Phi-4-mini-instruct-GGUF       --quantized-filename Phi-4-mini-instruct-Q4_K_M.gguf</code></pre>\n\n<pre><code class=\"language-rust\">// Rust client for mistral.rs server (or any OpenAI-compatible server)\nuse reqwest::Client;\nuse serde::{Deserialize, Serialize};\n\n#[derive(Serialize)]\nstruct ChatRequest {\n    model:       String,\n    messages:    Vec<Message>,\n    max_tokens:  u32,\n    temperature: f32,\n}\n\n#[derive(Serialize, Deserialize)]\nstruct Message {\n    role:    String,\n    content: String,\n}\n\n#[derive(Deserialize)]\nstruct ChatResponse {\n    choices: Vec<Choice>,\n}\n\n#[derive(Deserialize)]\nstruct Choice {\n    message: Message,\n}\n\npub async fn local_llm_complete(\n    base_url: &str,\n    model: &str,\n    user_message: &str,\n) -> anyhow::Result<String> {\n    let client = Client::new();\n    \n    let request = ChatRequest {\n        model:       model.to_string(),\n        messages:    vec![Message { role: \"user\".to_string(), content: user_message.to_string() }],\n        max_tokens:  200,\n        temperature: 0.7,\n    };\n    \n    let response: ChatResponse = client\n        .post(format!(\"{base_url}/v1/chat/completions\"))\n        .header(\"Authorization\", \"Bearer not-needed\")\n        .json(&request)\n        .send()\n        .await?\n        .json()\n        .await?;\n    \n    Ok(response.choices[0].message.content.clone())\n}\n\n// Axum server wrapping local inference\nuse axum::{routing::post, Router, Json, extract::State};\nuse std::sync::Arc;\n\npub fn build_inference_server(model_path: String) -> Router {\n    let state = Arc::new(model_path);\n    Router::new()\n        .route(\"/v1/chat/completions\", post(chat_handler))\n        .with_state(state)\n}\n\nasync fn chat_handler(\n    State(model_path): State<Arc<String>>,\n    Json(req): Json<ChatRequest>,\n) -> Json<ChatResponse> {\n    // In practice: call into Candle/mistral.rs inference here\n    let response_text = format!(\"[Local inference from {}]\", model_path);\n    Json(ChatResponse {\n        choices: vec![Choice { message: Message { role: \"assistant\".to_string(), content: response_text } }],\n    })\n}</code></pre>\n\n<h3>4. WebAssembly AI with Candle</h3>\n<pre><code class=\"language-rust\">// src/lib.rs — compile to WASM for browser inference\nuse wasm_bindgen::prelude::*;\nuse candle_core::{Device, Tensor};\n\n#[wasm_bindgen]\npub struct BrowserInference {\n    // Lightweight model weights loaded from browser IndexedDB or fetch\n}\n\n#[wasm_bindgen]\nimpl BrowserInference {\n    #[wasm_bindgen(constructor)]\n    pub fn new() -> Self {\n        BrowserInference {}\n    }\n    \n    /// Run inference in the browser — no server required!\n    #[wasm_bindgen]\n    pub fn generate(&self, prompt: &str) -> String {\n        // In practice: use candle_core with CPU device for WASM\n        // Current limitation: WASM can't use GPU; CPU-only at ~2-5 t/s for 1-3B models\n        format!(\"Browser AI response to: {}\", prompt)\n    }\n}\n\n// Build for WASM:\n// wasm-pack build --target web --release --features wasm</code></pre>",
+  "exercises": [
+    {
+      "title": "Build a Rust Inference CLI with Candle",
+      "description": "Create a Rust CLI tool (use clap for argument parsing) that: (1) accepts --model (HuggingFace model ID or local path), --prompt, --max-tokens, --device (cpu/cuda), (2) loads the model using Candle (start with a small model like TinyLlama-1.1B), (3) runs greedy decoding generation, (4) prints the output with timing: 'Generated N tokens in X.Xs (Y tok/s)'. Add a --benchmark flag that runs the same prompt 5 times and reports P50/P95 latency. Compare your implementation's throughput against llama-cpp-python running the same model. Profile with cargo flamegraph and identify where most time is spent.",
+      "hint": "Use candle_transformers::models::llama for TinyLlama. Load weights from HuggingFace: use hf-hub crate with api.model('TinyLlama/TinyLlama-1.1B-Chat-v1.0'). For the timing: use std::time::Instant::now() before and after the generation loop. The flamegraph will likely show most time in the attention computation — this is expected and confirms you need Flash Attention or CUDA kernels for production performance."
+    },
+    {
+      "title": "Profile and Optimise a Rust Inference Server for Low P99 Latency",
+      "description": "Build an Axum-based Rust inference server that wraps Ollama's HTTP API (avoiding the Python wrapper overhead). Implement: (1) connection pooling to Ollama (use reqwest::Client with pool_max_idle_per_host=10), (2) request queuing with tokio::sync::Semaphore to limit concurrent inference to avoid GPU memory contention, (3) request-level tracing with tokio-tracing and opentelemetry export to Jaeger. Run a load test with 20 concurrent users for 60 seconds using wrk or hey. Record P50, P95, P99 latency. Then deliberately introduce a bug (unbounded semaphore) and re-run the load test to show that P99 spikes. Fix it and show the improvement. Document: why does the semaphore matter? At what concurrency does GPU memory contention begin to hurt latency?",
+      "hint": "The Semaphore pattern: let semaphore = Arc::new(Semaphore::new(4)); let _permit = semaphore.acquire().await.unwrap(); // forward request to Ollama. Without semaphore, 20 concurrent GPU requests compete for VRAM → memory pressure → latency spikes. With Semaphore(4), at most 4 requests run simultaneously on the GPU; others queue. Install hey: go install github.com/rakyll/hey@latest. Run: hey -n 1000 -c 20 http://localhost:3000/v1/chat/completions."
+    }
+  ],
+  "resources": [
+    {
+      "title": "Candle — Minimalist ML Framework in Rust",
+      "url": "https://github.com/huggingface/candle",
+      "type": "official"
+    },
+    {
+      "title": "mistral.rs — Blazingly Fast LLM Inference in Rust",
+      "url": "https://github.com/EricLBuehler/mistral.rs",
+      "type": "tool"
+    },
+    {
+      "title": "wasm-pack — WebAssembly Packaging Tool",
+      "url": "https://rustwasm.github.io/docs/wasm-pack/",
+      "type": "official"
+    },
+    {
+      "title": "cargo-flamegraph — Rust Profiling",
+      "url": "https://github.com/flamegraph-rs/flamegraph",
+      "type": "tool"
+    },
+    {
+      "title": "Axum — Ergonomic Async Rust Web Framework",
+      "url": "https://docs.rs/axum/latest/axum/",
+      "type": "official"
+    },
+    {
+      "title": "tokenizers — HuggingFace Tokenizers Rust Library",
+      "url": "https://docs.rs/tokenizers/latest/tokenizers/",
+      "type": "official"
+    },
+    {
+      "title": "wasm-bindgen Guide",
+      "url": "https://rustwasm.github.io/docs/wasm-bindgen/",
+      "type": "official"
+    },
+    {
+      "title": "The Rust Performance Book",
+      "url": "https://nnethercote.github.io/perf-book/",
+      "type": "article"
+    },
+    {
+      "title": "Tonic — Rust gRPC Implementation",
+      "url": "https://docs.rs/tonic/latest/tonic/",
+      "type": "official"
+    },
+    {
+      "title": "candle-transformers — Model Implementations",
+      "url": "https://github.com/huggingface/candle/tree/main/candle-transformers",
+      "type": "github"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Why does Rust-based LLM inference typically have lower P99 latency than Python-based inference, even though the P50 latency may be similar?",
+      "options": [
+        "Rust uses more efficient matrix multiplication algorithms than Python's NumPy",
+        "Python's garbage collector and GIL can cause unpredictable stop-the-world pauses and thread contention that inflate P99 latency. Rust has no GC (memory is freed at scope exit, deterministically) and no GIL (tokio enables true parallel processing), making latency more predictable",
+        "Rust inference uses a larger context window than Python, reducing the number of forward passes needed",
+        "Python APIs add HTTP serialization overhead that accumulates in the 99th percentile distribution"
+      ],
+      "answer": 1,
+      "explanation": "P50 (median) latency is dominated by the actual GPU computation — this is roughly the same in Python and Rust because both ultimately call into the same CUDA kernels (cuBLAS, cuDNN). The difference appears at P99 (99th percentile) where outlier latencies live. In Python: the GIL means only one OS thread runs Python bytecode at a time; async concurrency is cooperative, not preemptive; the garbage collector runs periodically and can pause all threads (especially if reference cycles are detected). These mechanisms cause occasional latency spikes of 50-200ms. In Rust: memory deallocation is deterministic (happens exactly when values go out of scope), there is no GIL (tokio uses OS thread pools with async I/O), and there are no GC pauses. For a P99 SLO of <500ms, Rust eliminates a major class of violations that Python cannot reliably prevent."
+    }
+  ]
+}

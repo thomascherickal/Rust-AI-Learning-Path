@@ -1,0 +1,138 @@
+{
+  "day": 5,
+  "date": "2026-06-12",
+  "phase": 1,
+  "week": 1,
+  "weekday": "Thursday",
+  "type": "lesson",
+  "title": "Rust Traits, Generics & Trait Objects",
+  "shortTitle": "Traits & Generics",
+  "description": "Master Rust's polymorphism mechanisms — zero-cost static dispatch through generics, and dynamic dispatch through trait objects.",
+  "topics": [
+    "traits",
+    "generics",
+    "trait-objects",
+    "dynamic-dispatch",
+    "monomorphization",
+    "where-clauses"
+  ],
+  "estimatedTime": "3 hours",
+  "difficulty": "intermediate",
+  "techPills": [
+    "rust"
+  ],
+  "objectives": [
+    "Define and implement traits for shared behavior across types",
+    "Write generic functions and structs with trait bounds",
+    "Understand the difference between static dispatch (generics) and dynamic dispatch (dyn Trait)",
+    "Know when to use generics vs trait objects and the performance tradeoffs",
+    "Implement standard library traits: Display, Debug, Iterator, From/Into",
+    "Use `where` clauses for complex trait bounds"
+  ],
+  "theory": "\n<h3>Traits — Shared Behavior Contracts</h3>\n<p>Traits define behavior that types must implement. They're similar to interfaces in Java or protocols in Swift, but more powerful:</p>\n\n<pre><code class=\"language-rust\">// Define a trait\ntrait Summarize {\n    // Required method — must be implemented\n    fn summary(&self) -> String;\n\n    // Default method — can be overridden\n    fn preview(&self) -> String {\n        format!(\"{}...\", &self.summary()[..50.min(self.summary().len())])\n    }\n}\n\nstruct Article {\n    title: String,\n    author: String,\n    content: String,\n}\n\nstruct Tweet {\n    username: String,\n    content: String,\n}\n\nimpl Summarize for Article {\n    fn summary(&self) -> String {\n        format!(\"{}, by {} — {}\", self.title, self.author, &self.content[..100.min(self.content.len())])\n    }\n}\n\nimpl Summarize for Tweet {\n    fn summary(&self) -> String {\n        format!(\"{}: {}\", self.username, self.content)\n    }\n    // Uses default preview() implementation\n}\n\nfn notify(item: &impl Summarize) {\n    println!(\"Breaking: {}\", item.summary());\n}</code></pre>\n\n<h3>Generics — Zero-Cost Static Dispatch</h3>\n<p>Generics allow writing code that works with multiple types. Rust <strong>monomorphizes</strong> generics — at compile time, a separate version is generated for each concrete type used. This means <strong>zero runtime overhead</strong>:</p>\n\n<pre><code class=\"language-rust\">// Generic function — T must implement PartialOrd + Display\nfn largest&lt;T: PartialOrd + std::fmt::Display&gt;(list: &[T]) -> &T {\n    let mut largest = &list[0];\n    for item in list.iter() {\n        if item > largest {\n            largest = item;\n        }\n    }\n    println!(\"Largest: {}\", largest);\n    largest\n}\n\n// Where clause for cleaner syntax with complex bounds\nfn compare_and_display&lt;T, U&gt;(t: &T, u: &U)\nwhere\n    T: std::fmt::Display + PartialOrd,\n    U: std::fmt::Display + PartialOrd + Clone,\n{\n    println!(\"Comparing {} and {}\", t, u);\n}\n\n// Generic struct\n#[derive(Debug)]\nstruct Pair&lt;T&gt; {\n    first: T,\n    second: T,\n}\n\nimpl&lt;T: std::fmt::Display + PartialOrd&gt; Pair&lt;T&gt; {\n    fn new(first: T, second: T) -> Self { Pair { first, second } }\n\n    fn cmp_display(&self) {\n        if self.first >= self.second {\n            println!(\"First is larger: {}\", self.first);\n        } else {\n            println!(\"Second is larger: {}\", self.second);\n        }\n    }\n}\n\nfn main() {\n    let numbers = vec![34, 50, 25, 100, 65];\n    largest(&numbers);\n\n    let pair = Pair::new(\"hello\", \"world\");\n    pair.cmp_display();\n}</code></pre>\n\n<h3>Trait Objects — Dynamic Dispatch</h3>\n<p>Sometimes you need a collection of different types that share a trait. This requires <strong>trait objects</strong> (<code>dyn Trait</code>) — the type is erased at compile time and dispatched at runtime via a vtable:</p>\n\n<pre><code class=\"language-rust\">trait Draw {\n    fn draw(&self);\n    fn area(&self) -> f64;\n}\n\nstruct Circle { radius: f64 }\nstruct Rectangle { width: f64, height: f64 }\n\nimpl Draw for Circle {\n    fn draw(&self) { println!(\"Drawing circle r={}\", self.radius); }\n    fn area(&self) -> f64 { std::f64::consts::PI * self.radius * self.radius }\n}\n\nimpl Draw for Rectangle {\n    fn draw(&self) { println!(\"Drawing rectangle {}x{}\", self.width, self.height); }\n    fn area(&self) -> f64 { self.width * self.height }\n}\n\n// Screen holds a Vec of trait objects — types are erased!\nstruct Screen {\n    components: Vec&lt;Box&lt;dyn Draw&gt;&gt;,  // Box&lt;dyn Trait&gt; = heap-allocated trait object\n}\n\nimpl Screen {\n    fn render(&self) {\n        for component in &self.components {\n            component.draw();\n            println!(\"  Area: {:.2}\", component.area());\n        }\n    }\n}\n\nfn main() {\n    let screen = Screen {\n        components: vec![\n            Box::new(Circle { radius: 5.0 }),\n            Box::new(Rectangle { width: 10.0, height: 3.0 }),\n            Box::new(Circle { radius: 2.0 }),\n        ],\n    };\n    screen.render();\n}</code></pre>\n\n<h3>Static vs. Dynamic Dispatch — When to Use Which</h3>\n\n<table class=\"comparison-table\">\n  <tr><th>Aspect</th><th>Generics (impl Trait / &lt;T: Trait&gt;)</th><th>Trait Objects (dyn Trait)</th></tr>\n  <tr><td>Dispatch</td><td>Static — resolved at compile time</td><td>Dynamic — vtable lookup at runtime</td></tr>\n  <tr class=\"highlight\"><td>Performance</td><td>✅ Zero cost — function inlined</td><td>❌ Small overhead — pointer indirection</td></tr>\n  <tr><td>Binary size</td><td>Larger — one copy per type</td><td>Smaller — single code path</td></tr>\n  <tr><td>Heterogeneous collections</td><td>❌ All same type in a Vec</td><td>✅ Different types in same Vec</td></tr>\n  <tr><td>Return different types</td><td>❌ Must return one concrete type</td><td>✅ Box&lt;dyn Trait&gt; can be any implementor</td></tr>\n  <tr><td>Object safety</td><td>No restriction</td><td>Trait must be \"object-safe\" (no generic methods)</td></tr>\n</table>\n\n<h3>Implementing Standard Library Traits</h3>\n<pre><code class=\"language-rust\">use std::fmt;\n\nstruct Matrix {\n    data: [[f64; 2]; 2],\n}\n\n// Display trait — for user-facing formatting (println!(\"{}\", m))\nimpl fmt::Display for Matrix {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        write!(f, \"[[{:.2}, {:.2}], [{:.2}, {:.2}]]\",\n            self.data[0][0], self.data[0][1],\n            self.data[1][0], self.data[1][1])\n    }\n}\n\n// From trait — conversion without failure\nimpl From&lt;[[f64; 2]; 2]&gt; for Matrix {\n    fn from(data: [[f64; 2]; 2]) -> Self { Matrix { data } }\n}\n\n// Add trait — operator overloading for +\nimpl std::ops::Add for Matrix {\n    type Output = Matrix;\n    fn add(self, rhs: Matrix) -> Matrix {\n        Matrix {\n            data: [\n                [self.data[0][0] + rhs.data[0][0], self.data[0][1] + rhs.data[0][1]],\n                [self.data[1][0] + rhs.data[1][0], self.data[1][1] + rhs.data[1][1]],\n            ]\n        }\n    }\n}\n\nfn main() {\n    let m1 = Matrix::from([[1.0, 2.0], [3.0, 4.0]]);\n    let m2 = Matrix::from([[5.0, 6.0], [7.0, 8.0]]);\n    let sum = m1 + m2;\n    println!(\"{}\", sum); // [[6.00, 8.00], [10.00, 12.00]]\n\n    // Into is automatically implemented when From is implemented!\n    let m3: Matrix = [[1.0, 0.0], [0.0, 1.0]].into();\n}</code></pre>\n\n<h3>The Iterator Trait — Extremely Powerful</h3>\n<pre><code class=\"language-rust\">struct Counter {\n    count: u32,\n    max: u32,\n}\n\nimpl Counter {\n    fn new(max: u32) -> Self { Counter { count: 0, max } }\n}\n\n// Implement Iterator — only need to define next()\nimpl Iterator for Counter {\n    type Item = u32;\n\n    fn next(&mut self) -> Option&lt;Self::Item&gt; {\n        if self.count &lt; self.max {\n            self.count += 1;\n            Some(self.count)\n        } else {\n            None\n        }\n    }\n    // ALL other iterator methods (map, filter, fold, zip, etc.)\n    // are automatically available for free!\n}\n\nfn main() {\n    let sum: u32 = Counter::new(5)\n        .zip(Counter::new(5).skip(1))\n        .map(|(a, b)| a * b)\n        .filter(|x| x % 3 == 0)\n        .sum();\n    println!(\"Sum: {}\", sum);  // 6\n}</code></pre>\n  ",
+  "aiCode": "\n<p>An AI assistant wrote this generic data processing pipeline. Analyze the trait usage patterns:</p>\n\n<pre><code class=\"language-rust\">use std::fmt;\n\ntrait Processor: fmt::Debug {\n    type Input;\n    type Output;\n    fn process(&self, input: Self::Input) -> Self::Output;\n    fn name(&self) -> &str;\n}\n\n#[derive(Debug)]\nstruct Uppercase;\n\n#[derive(Debug)]\nstruct Trim;\n\n#[derive(Debug)]\nstruct WordCount;\n\nimpl Processor for Uppercase {\n    type Input = String;\n    type Output = String;\n    fn process(&self, input: String) -> String { input.to_uppercase() }\n    fn name(&self) -> &str { \"uppercase\" }\n}\n\nimpl Processor for Trim {\n    type Input = String;\n    type Output = String;\n    fn process(&self, input: String) -> String { input.trim().to_string() }\n    fn name(&self) -> &str { \"trim\" }\n}\n\nimpl Processor for WordCount {\n    type Input = String;\n    type Output = usize;\n    fn process(&self, input: String) -> usize { input.split_whitespace().count() }\n    fn name(&self) -> &str { \"word-count\" }\n}\n</code></pre>\n\n<div class=\"info-box note\">\n  <strong>🤖 AI Code Analysis:</strong>\n  <ol>\n    <li>What are <strong>associated types</strong> (<code>type Input; type Output;</code>)? How do they differ from generic parameters on the trait itself (e.g., <code>trait Processor&lt;I, O&gt;</code>)?</li>\n    <li>Why can't you put <code>Uppercase</code>, <code>Trim</code>, and <code>WordCount</code> in the same <code>Vec&lt;Box&lt;dyn Processor&gt;&gt;</code>? What constraint prevents this?</li>\n    <li>The <code>: fmt::Debug</code> supertrait bound — what does this require of implementors? Why is it useful?</li>\n    <li>How would you chain Trim → Uppercase into a pipeline that processes a String?</li>\n    <li><strong>Design Challenge:</strong> Redesign this pipeline so all processors operate on the same type (String → String). What changes in the trait definition?</li>\n  </ol>\n</div>\n  ",
+  "exercises": [
+    {
+      "title": "Build an Animal Trait Hierarchy",
+      "description": "Define a trait `Animal` with methods `name() -> &str`, `sound() -> &str`, and a default method `describe() -> String`. Implement it for Dog, Cat, and Bird structs. Create a `Vec<Box<dyn Animal>>` and call describe() on each.",
+      "hint": "The default describe() can call self.name() and self.sound() to build its message."
+    },
+    {
+      "title": "Generic Stack Implementation",
+      "description": "Implement a generic `Stack<T>` struct with methods `push(T)`, `pop() -> Option<T>`, `peek() -> Option<&T>`, `is_empty() -> bool`, and `len() -> usize`. Use it with i32, String, and a custom struct.",
+      "hint": "Use `Vec<T>` internally. `peek()` returns `self.data.last()` which is already an Option<&T>."
+    },
+    {
+      "title": "Implement Display for Your Structs",
+      "description": "Take the Todo struct from Day 4's project. Implement `std::fmt::Display` for Todo (human-readable format) and ensure Debug is derived. Also implement `From<&str> for Priority` (converts \"low\"/\"medium\"/\"high\" strings).",
+      "hint": "For Display: `write!(f, \"[{}] {}\", if self.completed { 'x' } else { ' ' }, self.title)`"
+    }
+  ],
+  "resources": [
+    {
+      "title": "The Rust Book — Generic Data Types",
+      "url": "https://doc.rust-lang.org/book/ch10-00-generic-types-traits-and-lifetimes.html",
+      "type": "official"
+    },
+    {
+      "title": "The Rust Book — Traits: Defining Shared Behavior",
+      "url": "https://doc.rust-lang.org/book/ch10-02-traits.html",
+      "type": "official"
+    },
+    {
+      "title": "Rust by Example — Generics",
+      "url": "https://doc.rust-lang.org/rust-by-example/generics.html",
+      "type": "official"
+    },
+    {
+      "title": "Rust by Example — Traits",
+      "url": "https://doc.rust-lang.org/rust-by-example/trait.html",
+      "type": "official"
+    },
+    {
+      "title": "Rust by Example — where Clauses",
+      "url": "https://doc.rust-lang.org/rust-by-example/generics/where.html",
+      "type": "official"
+    },
+    {
+      "title": "Rust by Example — Returning Trait Objects with dyn",
+      "url": "https://doc.rust-lang.org/rust-by-example/trait/dyn.html",
+      "type": "official"
+    },
+    {
+      "title": "The Rust Reference — Trait Objects",
+      "url": "https://doc.rust-lang.org/reference/types/trait-object.html",
+      "type": "official"
+    },
+    {
+      "title": "The Rust Reference — Generic Parameters",
+      "url": "https://doc.rust-lang.org/reference/items/generics.html",
+      "type": "official"
+    },
+    {
+      "title": "std::fmt::Display Documentation",
+      "url": "https://doc.rust-lang.org/std/fmt/trait.Display.html",
+      "type": "official"
+    },
+    {
+      "title": "std::boxed::Box Documentation",
+      "url": "https://doc.rust-lang.org/std/boxed/struct.Box.html",
+      "type": "official"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is 'monomorphization' in the context of Rust generics?",
+      "options": [
+        "A process that makes code slower by adding runtime type checks",
+        "The compiler generates a separate, concrete version of generic code for each type it's called with — at compile time, with no runtime overhead",
+        "A way to share a single code path among all types — like Java's type erasure",
+        "A trait that enables generic types to be stored in trait objects"
+      ],
+      "answer": 1,
+      "explanation": "Monomorphization is Rust's (and C++'s) approach to zero-cost generics. If you call `largest::<i32>()` and `largest::<f64>()`, the compiler generates two separate functions. Each is optimized for its type. This is unlike Java's type erasure (which uses the same bytecode for all types at runtime)."
+    },
+    {
+      "question": "When is `dyn Trait` (trait objects) necessary over generics?",
+      "options": [
+        "When you want zero runtime overhead",
+        "When you need a heterogeneous collection of different types that implement the same trait (e.g., Vec<Box<dyn Draw>>)",
+        "When you're writing performance-critical code",
+        "When the trait has generic methods"
+      ],
+      "answer": 1,
+      "explanation": "Trait objects (dyn Trait) are needed when: (1) you have a collection of mixed types (Vec<Box<dyn Draw>>), (2) you're returning different concrete types from a function (Box<dyn Error>), or (3) the concrete type is unknown at compile time. They incur a small vtable lookup cost but enable true runtime polymorphism."
+    },
+    {
+      "question": "What does implementing `From<A> for B` automatically give you for free?",
+      "options": [
+        "impl Into<A> for B",
+        "impl Into<B> for A — the blanket impl in std automatically provides this",
+        "impl Display for B",
+        "impl Clone for B"
+      ],
+      "answer": 1,
+      "explanation": "The standard library has a blanket impl: `impl<T, U: From<T>> Into<T> for U`. So if you implement `From<A> for B`, you automatically get `Into<B> for A`. This is why you only need to implement `From` — `Into` comes for free. This is called a 'blanket implementation'."
+    }
+  ]
+}

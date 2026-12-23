@@ -1,0 +1,112 @@
+{
+  "day": 80,
+  "phase": 7,
+  "week": 16,
+  "weekday": "Friday",
+  "type": "lesson",
+  "title": "Edge AI & WebAssembly: On-Device Models, Browser AI & IoT Deployment",
+  "shortTitle": "Edge AI & WASM",
+  "description": "Deploy AI at the edge: run SLMs on Raspberry Pi and Jetson Nano, implement WebLLM for browser-native inference, use TensorFlow Lite and ONNX Runtime for IoT, and build real-time AI pipelines for resource-constrained hardware.",
+  "topics": [
+    "edge-ai",
+    "webllm",
+    "tensorflow-lite",
+    "onnx-runtime-edge",
+    "raspberry-pi",
+    "jetson-nano",
+    "browser-inference"
+  ],
+  "estimatedTime": "4 hours",
+  "difficulty": "advanced",
+  "techPills": [
+    "rust",
+    "python",
+    "ai"
+  ],
+  "objectives": [
+    "Deploy a quantised SLM (Q4_K_M GGUF) on a Raspberry Pi 4 and optimise for throughput: threading, memory mapping, and context length tuning",
+    "Use WebLLM to run a language model entirely in the browser using WebGPU — build a Chrome extension with offline AI capabilities",
+    "Convert a PyTorch model to TensorFlow Lite for Android/iOS deployment: understand the quantisation path and runtime optimisations available on mobile",
+    "Deploy ONNX Runtime on a Jetson Nano (ARM64 + CUDA): configure provider priorities (CUDA > TensorRT > CPU) for optimal hardware utilisation",
+    "Build a real-time edge AI pipeline: camera → ONNX object detection → decision logic → action, running at 15+ FPS on embedded hardware",
+    "Profile battery and power consumption of edge AI: measure mAh per inference on mobile and optimise the inference graph for energy efficiency"
+  ],
+  "theory": "<h3>1. Edge AI Deployment Targets and Their Constraints</h3>\n<table class=\"comparison-table\">\n  <tr><th>Target</th><th>RAM</th><th>Compute</th><th>Power Budget</th><th>Max Model Size</th></tr>\n  <tr><td>Browser (WebGPU)</td><td>4-16 GB shared</td><td>dGPU / iGPU</td><td>Unlimited (plugged)</td><td>7B Q4 (if 8GB VRAM)</td></tr>\n  <tr><td>Raspberry Pi 4</td><td>4 or 8 GB</td><td>4-core ARM Cortex-A72</td><td>~5W</td><td>3B Q4_K_M</td></tr>\n  <tr><td>Jetson Nano</td><td>4 GB (shared CPU/GPU)</td><td>128-core Maxwell GPU</td><td>~10W</td><td>3B Q4_K_M (GPU)</td></tr>\n  <tr><td>Raspberry Pi 5</td><td>4 or 8 GB</td><td>4-core ARM Cortex-A76</td><td>~8W</td><td>7B Q4_K_M (slow)</td></tr>\n  <tr><td>Android (mid-range)</td><td>4-8 GB</td><td>ARM Mali GPU</td><td>~3W (battery)</td><td>1-3B Q4 via MNN/ONNX</td></tr>\n  <tr><td>iPhone 15 (Neural Engine)</td><td>6 GB</td><td>Apple Neural Engine</td><td>~2W (battery)</td><td>3B (Llama via CoreML)</td></tr>\n</table>\n\n<h3>2. Raspberry Pi Deployment with llama.cpp</h3>\n<pre><code class=\"language-bash\"># On Raspberry Pi 4 (8GB RAM recommended)\n\n# Install build dependencies\nsudo apt-get update && sudo apt-get install -y cmake build-essential\n\n# Build llama.cpp with optimisations for ARM\ngit clone https://github.com/ggerganov/llama.cpp && cd llama.cpp\n\n# For Raspberry Pi 4/5: ARM NEON optimisations\ncmake -B build   -DGGML_NATIVE=ON        # Use CPU-specific optimisations (NEON for ARM)\n  -DGGML_OPENMP=ON        # Multi-thread with OpenMP\n  -DGGML_RPC=OFF   -DCMAKE_BUILD_TYPE=Release\n\ncmake --build build --config Release -j4   # 4 cores on Pi 4\n\n# Download a small model (~2.5 GB for Phi-4-mini Q4_K_M)\nwget https://huggingface.co/bartowski/Phi-4-mini-instruct-GGUF/resolve/main/Phi-4-mini-instruct-Q4_K_M.gguf\n\n# Optimised inference for Pi 4\n./build/bin/llama-cli   --model ./Phi-4-mini-instruct-Q4_K_M.gguf   --n-threads 4           # Use all 4 cores\n  --ctx-size 512          # Small context to reduce RAM\n  --batch-size 8          # Small batch for memory efficiency  \n  --mlock                 # Lock model in RAM (prevent SD card thrashing)\n  --prompt \"Explain Rust in one sentence.\"\n\n# Expected throughput: ~2-5 tokens/second on Pi 4 with Q4_K_M</code></pre>\n\n<h3>3. WebLLM: Browser-Native AI with WebGPU</h3>\n<pre><code class=\"language-html\"><!DOCTYPE html>\n<html>\n<head>\n  <title>Browser AI — No Server Required</title>\n  <script type=\"module\">\n    import { CreateMLCEngine } from \"https://esm.run/@mlc-ai/web-llm\";\n    \n    let engine = null;\n    \n    async function initModel() {\n      const statusEl = document.getElementById(\"status\");\n      \n      // ── WebLLM: downloads and runs model entirely in browser ─────────────\n      // Uses WebGPU for acceleration (Chrome 113+, Edge 113+)\n      // First run: downloads model to browser cache (IndexedDB) — ~2GB for Phi-1.5\n      engine = await CreateMLCEngine(\n        \"Phi-1_5-q4f16_1-MLC\",   // Small model for browser deployment\n        {\n          initProgressCallback: (progress) => {\n            statusEl.textContent = `Loading: ${Math.round(progress.progress * 100)}%`;\n          },\n        }\n      );\n      \n      statusEl.textContent = \"✓ Model loaded — 100% local, no API calls!\";\n    }\n    \n    async function generate() {\n      if (!engine) {\n        alert(\"Click 'Load Model' first!\");\n        return;\n      }\n      \n      const prompt    = document.getElementById(\"prompt\").value;\n      const outputEl  = document.getElementById(\"output\");\n      outputEl.textContent = \"\";\n      \n      // Streaming generation directly in the browser\n      const stream = await engine.chat.completions.create({\n        messages: [{ role: \"user\", content: prompt }],\n        stream: true,\n        max_tokens: 200,\n      });\n      \n      for await (const chunk of stream) {\n        const delta = chunk.choices[0]?.delta?.content || \"\";\n        outputEl.textContent += delta;\n      }\n    }\n    \n    document.getElementById(\"loadBtn\").onclick   = initModel;\n    document.getElementById(\"generateBtn\").onclick = generate;\n  </script>\n</head>\n<body>\n  <h1>🌐 Browser AI (WebGPU)</h1>\n  <p>This demo runs an LLM entirely in your browser. No server. No API calls. 100% local.</p>\n  \n  <button id=\"loadBtn\">Load AI Model (~2GB download, cached after first run)</button>\n  <p id=\"status\">Model not loaded</p>\n  \n  <textarea id=\"prompt\" rows=\"4\" cols=\"60\" placeholder=\"Enter your prompt...\"></textarea>\n  <br>\n  <button id=\"generateBtn\">Generate</button>\n  \n  <h3>Output:</h3>\n  <pre id=\"output\"></pre>\n</body>\n</html></code></pre>\n\n<h3>4. ONNX Runtime on Jetson Nano</h3>\n<pre><code class=\"language-python\"># On Jetson Nano (ARM64 + 128-core Maxwell GPU)\n# ONNX Runtime with CUDA + TensorRT providers\n\nimport onnxruntime as ort\nimport numpy as np\n\ndef create_jetson_session(model_path: str) -> ort.InferenceSession:\n    \"\"\"\n    Configure ONNX Runtime with optimal provider order for Jetson Nano.\n    Provider priority: TensorRT (fastest) > CUDA > CPU\n    \"\"\"\n    # TensorRT provider: compiles model to TensorRT engine on first run (~2 min)\n    # Subsequent runs use cached engine — much faster\n    trt_options = {\n        \"device_id\": 0,\n        \"trt_max_workspace_size\": 1 << 30,   # 1GB TensorRT workspace\n        \"trt_fp16_enable\": True,              # FP16 inference on Maxwell GPU\n        \"trt_engine_cache_enable\": True,\n        \"trt_engine_cache_path\": \"./trt_cache\",\n    }\n    \n    cuda_options = {\n        \"device_id\": 0,\n        \"cudnn_conv_algo_search\": \"HEURISTIC\",\n    }\n    \n    providers = [\n        (\"TensorrtExecutionProvider\", trt_options),\n        (\"CUDAExecutionProvider\", cuda_options),\n        \"CPUExecutionProvider\",   # Fallback if GPU unavailable\n    ]\n    \n    return ort.InferenceSession(model_path, providers=providers)\n\n# ── Real-time Edge AI Pipeline ─────────────────────────────────────────────\n# Camera → ONNX Inference → Decision → Action\nimport cv2\nimport time\n\ndef real_time_detection_pipeline(\n    model_path: str,\n    confidence_threshold: float = 0.5,\n    target_fps: int = 15,\n) -> None:\n    \"\"\"\n    Real-time object detection pipeline optimised for Jetson Nano.\n    \"\"\"\n    session = create_jetson_session(model_path)\n    \n    cap = cv2.VideoCapture(0)   # USB camera\n    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)\n    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)\n    \n    frame_time = 1.0 / target_fps\n    \n    while True:\n        loop_start = time.perf_counter()\n        \n        ret, frame = cap.read()\n        if not ret:\n            break\n        \n        # Preprocess: resize + normalize\n        input_frame = cv2.resize(frame, (640, 640))\n        input_array = input_frame.astype(np.float32) / 255.0\n        input_array = np.transpose(input_array, (2, 0, 1))   # HWC → CHW\n        input_array = np.expand_dims(input_array, 0)          # Add batch dim\n        \n        # ONNX inference\n        infer_start = time.perf_counter()\n        outputs = session.run(None, {\"images\": input_array})\n        infer_time_ms = (time.perf_counter() - infer_start) * 1000\n        \n        # Post-process detections\n        detections = outputs[0][0]   # Shape: (N, 6) — x1,y1,x2,y2,conf,cls\n        \n        for det in detections:\n            if det[4] > confidence_threshold:\n                x1, y1, x2, y2 = int(det[0]), int(det[1]), int(det[2]), int(det[3])\n                cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)\n        \n        # Display FPS and inference time\n        cv2.putText(frame, f\"{infer_time_ms:.0f}ms  {1000/infer_time_ms:.0f} FPS\",\n                    (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)\n        cv2.imshow(\"Edge AI\", frame)\n        \n        # Maintain target FPS\n        elapsed = time.perf_counter() - loop_start\n        if elapsed < frame_time:\n            time.sleep(frame_time - elapsed)\n        \n        if cv2.waitKey(1) & 0xFF == ord(\"q\"):\n            break\n    \n    cap.release()\n    cv2.destroyAllWindows()</code></pre>",
+  "exercises": [
+    {
+      "title": "Build a Browser AI Chrome Extension",
+      "description": "Create a Chrome extension that adds an AI assistant powered by WebLLM (running 100% in the browser). The extension: (1) adds a side panel that opens when you click the extension icon, (2) loads Phi-1.5-q4f16 on first open (shows download progress bar), (3) on subsequent opens, loads from IndexedDB cache (~2 seconds), (4) allows: 'Summarise this page' (extracts page text via content script), 'Explain selected text' (reads selection), 'Answer a question' (free-form chat). All computation happens in the browser tab — no server, no API calls. Verify with the Network DevTools tab that zero external API requests are made during inference.",
+      "hint": "Chrome extension manifest v3 with side_panel support. Content script reads document.body.innerText for page content. The WebLLM engine runs in the side panel's JavaScript context. Loading: if (await IndexedDB.has('webllm_model_phi')) { load from cache } else { download and cache }. The WebLLM library (web-llm npm package) handles model caching in IndexedDB automatically. Summarisation prompt: 'Summarise this webpage in 3 bullet points: {page_text[:2000]}'"
+    },
+    {
+      "title": "Optimise a Model for Raspberry Pi Deployment",
+      "description": "Take a 3B GGUF model (Phi-4-mini or Llama-3.2-3B). Systematically test optimisation parameters on a Raspberry Pi (or simulate with CPU-only llama.cpp on your laptop with --n-gpu-layers 0). For each configuration, measure: tokens/second, peak RAM usage, inference latency for a 100-word prompt, and model quality (5 representative prompts, GPT-4 judge score). Test configurations: (A) Q4_K_M + 4 threads + 512 context, (B) Q4_K_M + 4 threads + 2048 context, (C) Q4_0 + 4 threads + 512 context, (D) Q2_K + 4 threads + 512 context, (E) Q4_K_M + 2 threads + 512 context. Create a recommendation: which configuration gives the best quality-speed tradeoff for a Raspberry Pi 4 with 4GB RAM?",
+      "hint": "Run with CPU-only on your laptop: ./llama-cli --n-gpu-layers 0 --n-threads 4 --ctx-size 512 --model phi4mini-Q4_K_M.gguf --prompt 'test'. Measure tokens/sec from the output (llama.cpp prints 'eval time: Xms, N tokens, X t/s'). RAM: use htop or /proc/PID/status VmRSS field. Expected results: Q4_K_M at 512 context is the recommended default; Q2_K is 30% faster but significantly lower quality; larger context significantly increases RAM."
+    }
+  ],
+  "resources": [
+    {
+      "title": "WebLLM — Browser-Native LLM Inference",
+      "url": "https://webllm.mlc.ai/",
+      "type": "official"
+    },
+    {
+      "title": "MLC LLM — Efficient LLM Deployment for Any Platform",
+      "url": "https://llm.mlc.ai/",
+      "type": "official"
+    },
+    {
+      "title": "ONNX Runtime — Edge and Mobile",
+      "url": "https://onnxruntime.ai/docs/tutorials/mobile/",
+      "type": "official"
+    },
+    {
+      "title": "TensorFlow Lite Guide",
+      "url": "https://www.tensorflow.org/lite/guide",
+      "type": "official"
+    },
+    {
+      "title": "Jetson Nano Getting Started",
+      "url": "https://developer.nvidia.com/embedded/learn/get-started-jetson-nano-devkit",
+      "type": "official"
+    },
+    {
+      "title": "llama.cpp Android Build Guide",
+      "url": "https://github.com/ggerganov/llama.cpp/blob/master/docs/android.md",
+      "type": "article"
+    },
+    {
+      "title": "WebGPU — W3C Specification",
+      "url": "https://www.w3.org/TR/webgpu/",
+      "type": "official"
+    },
+    {
+      "title": "MLC-LLM — GitHub Repository",
+      "url": "https://github.com/mlc-ai/mlc-llm",
+      "type": "github"
+    },
+    {
+      "title": "Raspberry Pi Documentation",
+      "url": "https://www.raspberrypi.com/documentation/",
+      "type": "official"
+    },
+    {
+      "title": "ONNX — Open Neural Network Exchange Docs",
+      "url": "https://onnx.ai/onnx/",
+      "type": "official"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "WebLLM runs language models entirely in the browser using WebGPU. What is the fundamental difference between WebGPU and WebGL that makes WebGPU suitable for ML inference?",
+      "options": [
+        "WebGPU supports larger textures than WebGL, allowing bigger model weights to be stored",
+        "WebGPU exposes compute shaders — general-purpose GPU programs that can execute arbitrary parallel computations like matrix multiplications. WebGL only exposes graphics rendering pipelines (vertex + fragment shaders) that are not designed for general compute",
+        "WebGPU is faster than WebGL because it uses Vulkan instead of OpenGL as the underlying API",
+        "WebGPU supports FP16 precision while WebGL only supports FP32"
+      ],
+      "answer": 1,
+      "explanation": "This is the key architectural difference. WebGL was designed for 3D graphics: its pipeline is vertex shader → rasterisation → fragment shader, which maps well to rendering 3D scenes but poorly to ML computations like matrix multiplication. You could abuse fragment shaders to do some compute, but it was hacky and inefficient. WebGPU introduces compute shaders — programs that run in parallel on the GPU without any rendering pipeline involvement. This is the same concept as CUDA kernels, but portable across all GPU vendors (NVIDIA, AMD, Apple Silicon, Intel Arc) and accessible from browsers without plugins. WebGPU compute shaders can implement attention, matrix multiplication, and other ML operations with near-native GPU efficiency, enabling WebLLM to run 1-7B parameter models at 10-40 tokens/second in Chrome."
+    }
+  ]
+}

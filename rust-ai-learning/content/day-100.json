@@ -1,0 +1,154 @@
+{
+  "day": 100,
+  "phase": 9,
+  "week": 20,
+  "weekday": "Friday",
+  "type": "project",
+  "title": "PROJECT 38: Capstone — Production-Grade Autonomous Agent Platform",
+  "shortTitle": "Agent Platform Capstone",
+  "description": "Synthesise Days 91-99 into a deployable agent platform: multi-agent orchestration, persistent memory, tool registry, tracing/observability, an evaluation harness, and a Dockerised deployment.",
+  "topics": [
+    "agent-platform",
+    "multi-agent-orchestration",
+    "memory-store",
+    "eval-harness",
+    "observability",
+    "deployment"
+  ],
+  "estimatedTime": "5 hours",
+  "difficulty": "expert",
+  "techPills": [
+    "python",
+    "ai",
+    "docker"
+  ],
+  "objectives": [
+    "Architect a single cohesive platform that integrates orchestration, memory, tools, tracing, evaluation, and deployment from across Phase 9",
+    "Implement a multi-agent orchestrator that routes tasks to specialist sub-agents and aggregates their results",
+    "Wire in a persistent memory store (episodic + semantic) so the platform retains context and lessons across sessions",
+    "Build a tool registry supporting both static tools and dynamically synthesized ones, with sandboxed execution",
+    "Integrate full trajectory tracing and your Day 97 evaluation harness so every production run is observable and regression-tested",
+    "Containerize and deploy the entire platform with Docker Compose, including a health check and a minimal operations runbook"
+  ],
+  "theory": "<h3>Phase 9 Synthesis: What You've Built</h3>\n<p>Over Days 91-99 you built the individual capabilities that make up modern agentic AI systems. The capstone's job is not to learn anything fundamentally new — it's to <strong>integrate</strong> everything into one coherent, deployable system, which is the actual job of an AI engineer building agent products in production.</p>\n\n<table class=\"comparison-table\">\n  <tr><th>Phase 9 Day</th><th>Capability</th><th>Role in the Capstone Platform</th></tr>\n  <tr><td>91-95 (multi-agent, memory, tools)</td><td>Orchestration, planning, persistent memory, tool use</td><td>The core reasoning/execution engine of every agent in the platform</td></tr>\n  <tr><td>96</td><td>Trajectory tracing, benchmarks, failure taxonomy</td><td>Observability layer wrapping every agent run</td></tr>\n  <tr><td>97</td><td>LLM-as-judge evaluation harness, regression suite</td><td>The platform's CI/regression gate before any deploy</td></tr>\n  <tr><td>98</td><td>Reflexion, Tree-of-Thought, critic agents, voting</td><td>Optional \"reliability mode\" for high-stakes tasks</td></tr>\n  <tr><td>99</td><td>Agentic RAG, browser/computer-use, tool synthesis</td><td>Extended tool surface for real-world information gathering</td></tr>\n</table>\n\n<h3>Platform Architecture</h3>\n<pre><code class=\"language-text\">                        ┌─────────────────────────┐\n  User / API request -->│      Orchestrator        │\n                        │  (routes task -> agent)  │\n                        └───────────┬─────────────┘\n                                    │\n          ┌─────────────────────────┼─────────────────────────┐\n          │                         │                          │\n   ┌──────▼──────┐          ┌───────▼───────┐          ┌───────▼───────┐\n   │ Research     │          │ Coding         │          │ Ops/Browser   │\n   │ Agent (RAG)  │          │ Agent          │          │ Agent         │\n   └──────┬──────┘          └───────┬───────┘          └───────┬───────┘\n          │                         │                          │\n          └─────────────┬───────────┴─────────────┬────────────┘\n                         │                         │\n                 ┌───────▼────────┐        ┌───────▼────────┐\n                 │ Tool Registry   │        │ Memory Store    │\n                 │ (static +       │        │ (episodic +     │\n                 │  synthesized,   │        │  semantic,      │\n                 │  sandboxed)     │        │  vector-backed) │\n                 └────────────────┘        └────────────────┘\n                         │                         │\n                 ┌───────▼─────────────────────────▼────────┐\n                 │   Tracing (Langfuse) + Eval Harness        │\n                 │   (Day 96/97) — every run scored & logged  │\n                 └────────────────────────────────────────────┘</code></pre>\n\n<h3>1. The Orchestrator</h3>\n<p>The orchestrator is a lightweight router: given an incoming task, it classifies which specialist agent(s) should handle it and, for multi-part tasks, decomposes and dispatches sub-tasks, then aggregates results.</p>\n<pre><code class=\"language-python\">from enum import Enum\n\nclass AgentType(str, Enum):\n    RESEARCH = \"research\"   # agentic RAG over docs + web fallback\n    CODING = \"coding\"       # writes/executes/tests code\n    OPS = \"ops\"             # browser/computer-use for external actions\n\nclass Orchestrator:\n    def __init__(self, agents: dict[AgentType, \"BaseAgent\"], memory, tracer):\n        self.agents = agents\n        self.memory = memory\n        self.tracer = tracer\n\n    def handle(self, task: str, session_id: str) -> dict:\n        with self.tracer.span(\"orchestrator_run\", input={\"task\": task}) as span:\n            history = self.memory.get_session_context(session_id)\n            plan = self.route(task, history)\n\n            results = []\n            for sub in plan.sub_tasks:\n                agent = self.agents[sub.agent_type]\n                result = agent.run(sub.description, context=history)\n                results.append(result)\n                self.memory.record_episode(session_id, sub.description, result)\n\n            final = self.aggregate(task, results)\n            span.update(output={\"final\": final, \"n_subtasks\": len(plan.sub_tasks)})\n            return final\n\n    def route(self, task: str, history) -> \"Plan\":\n        # LLM call: classify task into 1+ sub-tasks each tagged with an AgentType\n        ...</code></pre>\n\n<h3>2. Persistent Memory Store</h3>\n<p>The platform needs two memory kinds: <strong>episodic</strong> memory (what happened in this and past sessions — a log of task/result pairs, and any Reflexion-style lessons learned) and <strong>semantic</strong> memory (a vector store of facts/documents the research agent retrieves from).</p>\n<pre><code class=\"language-python\">import chromadb\nfrom datetime import datetime\n\nclass MemoryStore:\n    def __init__(self, persist_dir=\"./memory_db\"):\n        self.client = chromadb.PersistentClient(path=persist_dir)\n        self.episodic = self.client.get_or_create_collection(\"episodic\")\n        self.semantic = self.client.get_or_create_collection(\"semantic\")\n\n    def record_episode(self, session_id: str, task: str, result: dict):\n        self.episodic.add(\n            documents=[f\"Task: {task}\\nResult: {result.get('summary', '')}\"],\n            metadatas=[{\"session_id\": session_id, \"timestamp\": datetime.utcnow().isoformat()}],\n            ids=[f\"{session_id}-{datetime.utcnow().timestamp()}\"],\n        )\n\n    def get_session_context(self, session_id: str, k: int = 5) -> list[str]:\n        results = self.episodic.query(\n            query_texts=[\"\"], where={\"session_id\": session_id}, n_results=k\n        )\n        return results[\"documents\"][0] if results[\"documents\"] else []\n\n    def record_lesson(self, task_category: str, lesson: str):\n        self.episodic.add(\n            documents=[f\"Lesson for {task_category}: {lesson}\"],\n            metadatas=[{\"type\": \"lesson\", \"category\": task_category}],\n            ids=[f\"lesson-{datetime.utcnow().timestamp()}\"],\n        )</code></pre>\n\n<h3>3. Tool Registry with Sandboxed Synthesis</h3>\n<pre><code class=\"language-python\">class ToolRegistry:\n    def __init__(self):\n        self._static: dict[str, callable] = {}\n\n    def register(self, name: str, fn: callable):\n        self._static[name] = fn\n\n    def get(self, name: str):\n        return self._static.get(name)\n\n    def synthesize_tool(self, llm, name: str, description: str) -> callable:\n        # See Day 99: generate code in a sandboxed subprocess/container, never inline exec()\n        code = llm.run(f\"Write a Python function `{name}(input_data: str) -> str` that: {description}. Stdlib only.\")\n        validated = run_in_sandbox_and_validate(code)   # container, no network, timeout, test cases\n        if validated:\n            self._static[name] = make_sandboxed_callable(code)\n            return self._static[name]\n        raise ValueError(f\"Synthesized tool '{name}' failed validation\")\n\nregistry = ToolRegistry()\nregistry.register(\"web_search\", web_search_tool)\nregistry.register(\"calculator\", calculator_tool)\nregistry.register(\"file_read\", file_read_tool)\nregistry.register(\"browser_navigate\", browser_agent_tool)  # Day 99 Playwright agent as a tool</code></pre>\n\n<h3>4. Tracing + Evaluation Gate Wired into Deployment</h3>\n<p>Every orchestrator run is traced (Day 96) and, before any new agent/prompt version is deployed, it must pass the Day 97 regression harness. This is the same principle as CI for traditional software, applied to agent behaviour.</p>\n<pre><code class=\"language-python\"># deploy.sh (conceptual)\n# 1. Run the regression harness against the new agent version\n# 2. Only build/push the Docker image if success rate >= threshold\npython run_eval.py --agent-version \"$NEW_VERSION\" --run-id \"pre-deploy-$NEW_VERSION\" \\\n  && python check_gate.py --run-id \"pre-deploy-$NEW_VERSION\" --threshold 0.85 \\\n  && docker build -t agent-platform:\"$NEW_VERSION\" . \\\n  && docker compose up -d</code></pre>\n\n<h3>5. Dockerized Deployment</h3>\n<pre><code class=\"language-yaml\"># docker-compose.yml\nversion: \"3.9\"\nservices:\n  agent-platform:\n    build: .\n    ports: [\"8000:8000\"]\n    environment:\n      - OPENAI_API_KEY=${OPENAI_API_KEY}\n      - LANGFUSE_PUBLIC_KEY=${LANGFUSE_PUBLIC_KEY}\n      - LANGFUSE_SECRET_KEY=${LANGFUSE_SECRET_KEY}\n    volumes:\n      - memory_data:/app/memory_db\n    healthcheck:\n      test: [\"CMD\", \"curl\", \"-f\", \"http://localhost:8000/health\"]\n      interval: 30s\n      timeout: 5s\n      retries: 3\n    deploy:\n      resources:\n        limits: { memory: 2G, cpus: \"1.5\" }\n\n  sandbox-runner:\n    image: python:3.11-slim\n    network_mode: none\n    command: [\"sleep\", \"infinity\"]   # attached to on-demand for tool synthesis execution\n\n  dashboard:\n    build: ./dashboard\n    ports: [\"8501:8501\"]\n    depends_on: [agent-platform]\n\nvolumes:\n  memory_data:</code></pre>\n\n<h3>Operations Runbook (Minimum Viable)</h3>\n<ul>\n  <li><strong>Health check:</strong> <code>GET /health</code> returns orchestrator + memory-store + tracer connectivity status</li>\n  <li><strong>Rollback:</strong> keep the last 3 Docker image tags; rollback = redeploy previous tag, no data migration needed since memory is version-independent</li>\n  <li><strong>Alerting:</strong> success rate from the live-traffic sampled eval (Day 96) drops below threshold for 3 consecutive windows → page on-call</li>\n  <li><strong>Cost guardrail:</strong> per-session token/cost cap enforced at the orchestrator level, independent of any individual agent's behaviour</li>\n</ul>\n\n<div class=\"info-box important\">⚠️ <strong>This capstone is intentionally an integration exercise, not a from-scratch build.</strong> Reuse your Day 91-99 code directly wherever possible — the goal is proving you can assemble previously-built, independently-tested components into one system that is observable, regression-tested, and deployable, which is the core skill separating \"I built an agent demo\" from \"I can ship an agent platform.\"</div>",
+  "project": {
+    "icon": "🚀",
+    "num": 38,
+    "title": "Capstone — Production-Grade Autonomous Agent Platform",
+    "requirements": [
+      "A multi-agent orchestrator routing tasks to at least 3 specialist agents (research/agentic-RAG, coding, ops/browser)",
+      "A persistent memory store (vector-backed) supporting both episodic session history and semantic document retrieval",
+      "A tool registry supporting static tools plus at least one sandboxed dynamically-synthesized tool path",
+      "Full trajectory tracing (Langfuse or equivalent) on every orchestrator run, plus your Day 97 evaluation harness wired in as a pre-deploy regression gate",
+      "A Docker Compose deployment with a health check endpoint, resource limits, and a documented rollback procedure",
+      "A written operations runbook covering health checks, alerting thresholds, cost guardrails, and rollback steps"
+    ],
+    "deliverables": [
+      "platform/orchestrator.py — task routing and multi-agent dispatch logic",
+      "platform/memory.py — episodic + semantic memory store implementation",
+      "platform/tools/ — static tool implementations plus the sandboxed synthesis pathway",
+      "platform/eval/ — your adapted Day 97 harness with a regression suite covering all 3 specialist agent types",
+      "docker-compose.yml + Dockerfile — full deployment configuration with health checks and resource limits",
+      "RUNBOOK.md — operations documentation: health checks, alert thresholds, rollback, cost guardrails",
+      "A demo recording or transcript of 5 end-to-end tasks each routed to a different agent type, with the corresponding trace visualisations"
+    ],
+    "steps": [
+      "Sketch the orchestrator's routing logic: define your 3 specialist AgentType categories and their task classification prompt",
+      "Port your Day 93/94-style multi-agent and memory code into a unified MemoryStore with episodic + semantic collections",
+      "Port your Day 99 agentic RAG agent, a coding agent (write/execute/test), and a browser/ops agent as the 3 specialists",
+      "Wire the Day 99 sandboxed tool-synthesis pathway into the ToolRegistry as an on-demand fallback",
+      "Add Langfuse tracing at the orchestrator, agent, and tool-call levels",
+      "Port and extend your Day 97 evaluation harness with tasks spanning all 3 agent types; set a regression threshold",
+      "Write the Dockerfile, docker-compose.yml, and a /health endpoint; verify `docker compose up` boots the full stack",
+      "Write RUNBOOK.md and run the full pre-deploy pipeline: eval gate -> build -> compose up -> smoke test 5 tasks end-to-end"
+    ]
+  },
+  "exercises": [
+    {
+      "title": "End-to-End Smoke Test Across All Three Agent Types",
+      "description": "After deploying the full stack with Docker Compose, run 5 tasks through the live orchestrator: at least one that should route to research/RAG, one to coding, and one to the ops/browser agent. Pull the corresponding traces from Langfuse (or your tracer) and confirm the routing decision, sub-agent execution, and memory writes all appear correctly in the trace tree.",
+      "hint": "If a task routes to the wrong specialist, inspect the orchestrator's classification prompt output directly rather than guessing — log the raw routing decision JSON before dispatch so misrouting is immediately diagnosable from the trace."
+    },
+    {
+      "title": "Simulate and Recover From a Regression",
+      "description": "Intentionally introduce a regression (e.g., weaken the coding agent's system prompt or remove a tool) and run your pre-deploy pipeline. Confirm the eval gate correctly blocks the deploy. Then perform a rollback to the previous Docker image tag and verify the platform recovers to its prior success rate without any memory-store data loss.",
+      "hint": "Because the memory store is a separate persistent volume from the application image, a rollback should not require any data migration — this is the point of decoupling state from the deployable artifact. Verify this explicitly rather than assuming it."
+    }
+  ],
+  "resources": [
+    {
+      "title": "Langfuse Docs — Tracing",
+      "url": "https://langfuse.com/docs/tracing",
+      "type": "official"
+    },
+    {
+      "title": "LangGraph Docs — Multi-Agent Systems",
+      "url": "https://langchain-ai.github.io/langgraph/concepts/multi_agent/",
+      "type": "official"
+    },
+    {
+      "title": "ChromaDB Documentation",
+      "url": "https://docs.trychroma.com/",
+      "type": "official"
+    },
+    {
+      "title": "Docker Compose Documentation",
+      "url": "https://docs.docker.com/compose/",
+      "type": "official"
+    },
+    {
+      "title": "Docker Docs — Resource Constraints for Containers",
+      "url": "https://docs.docker.com/config/containers/resource_constraints/",
+      "type": "official"
+    },
+    {
+      "title": "GAIA Benchmark Paper — Mialon et al., 2023",
+      "url": "https://arxiv.org/abs/2311.12983",
+      "type": "article"
+    },
+    {
+      "title": "AgentBench Paper — Liu et al., 2023",
+      "url": "https://arxiv.org/abs/2308.03688",
+      "type": "article"
+    },
+    {
+      "title": "A Survey on Evaluation of LLM-based Agents",
+      "url": "https://arxiv.org/abs/2503.16416",
+      "type": "article"
+    },
+    {
+      "title": "Anthropic — Building Effective Agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents",
+      "type": "official"
+    },
+    {
+      "title": "The Twelve-Factor App (deployment/operations principles)",
+      "url": "https://12factor.net/",
+      "type": "article"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "In the capstone platform's design, why is the memory store deployed as a separate persistent Docker volume rather than being baked into the application image alongside the orchestrator code?",
+      "options": [
+        "Docker does not allow application code and data to be in the same image under any circumstances",
+        "Decoupling state (memory) from the deployable artifact (application image) means a rollback to a previous image version does not lose or require migrating persisted memory data, and new deploys don't need to re-seed memory from scratch",
+        "It has no practical benefit, it's simply a stylistic convention",
+        "Persistent volumes are required for Docker Compose to function at all"
+      ],
+      "answer": 1,
+      "explanation": "Separating stateful data (memory store) from the stateless deployable artifact (application code/image) is a standard production practice: it means deploys, rollbacks, and version upgrades of the application logic don't touch persisted data, and the memory store survives across many application version changes without migration steps."
+    },
+    {
+      "question": "The capstone wires the Day 97 evaluation harness in as a pre-deploy gate rather than only running it after deployment in production. What is the primary benefit of gating before deploy?",
+      "options": [
+        "Pre-deploy gating is purely a formality with no functional benefit over post-deploy monitoring",
+        "It catches regressions on a controlled, version-controlled regression suite before real users are exposed to a degraded agent, whereas post-deploy monitoring only detects problems after they've already affected production traffic",
+        "Post-deploy monitoring is unnecessary once a pre-deploy gate exists",
+        "Pre-deploy gates replace the need for any tracing in production"
+      ],
+      "answer": 1,
+      "explanation": "A pre-deploy regression gate shifts detection left: it catches a broken agent version against a known, stable test suite before it ever serves real users, whereas post-deploy monitoring is inherently reactive — by the time it detects a problem, real traffic has already been affected. Production platforms use both: pre-deploy gates to prevent known regressions, and post-deploy tracing/sampling to catch issues the fixed regression suite didn't anticipate."
+    }
+  ]
+}

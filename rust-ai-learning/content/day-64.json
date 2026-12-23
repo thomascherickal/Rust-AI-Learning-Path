@@ -1,0 +1,136 @@
+{
+  "day": 64,
+  "phase": 5,
+  "week": 13,
+  "weekday": "Friday",
+  "type": "lesson",
+  "title": "LLM Fine-Tuning Strategies: Full Fine-Tune, LoRA, QLoRA & DPO",
+  "shortTitle": "LLM Fine-Tuning",
+  "description": "Compare LLM fine-tuning strategies: when to use full fine-tuning vs. LoRA vs. QLoRA, implement DPO/ORPO preference alignment, and build instruction-following datasets from scratch.",
+  "topics": [
+    "full-fine-tuning",
+    "lora",
+    "qlora",
+    "dpo",
+    "rpo",
+    "sft",
+    "orpo",
+    "instruction-tuning"
+  ],
+  "estimatedTime": "4 hours",
+  "difficulty": "advanced",
+  "techPills": [
+    "pytorch",
+    "python",
+    "ai",
+    "llm"
+  ],
+  "objectives": [
+    "Explain the parameter-efficiency spectrum from full fine-tuning to adapter-only methods and quantify the memory and compute requirements of each approach",
+    "Implement LoRA from scratch — the low-rank decomposition of weight update matrices — and explain why this works: the weight update space is empirically low-rank",
+    "Configure QLoRA with 4-bit NF4 quantization + double quantization for fine-tuning 7B parameter models on a single 16GB consumer GPU",
+    "Construct an instruction-following dataset in the Alpaca format: {instruction, input, output} triples with quality filters for diversity and length",
+    "Implement Direct Preference Optimization (DPO) using HuggingFace TRL: understand how DPO eliminates the need for a separate reward model compared to RLHF",
+    "Apply ORPO (Odds Ratio Preference Optimization) as a simpler single-stage alternative to SFT + DPO and compare alignment quality"
+  ],
+  "theory": "<h3>1. The Fine-Tuning Spectrum: Memory vs Flexibility vs Quality</h3>\n<p>Fine-tuning adapts a pretrained model to a specific domain or task. The choice of method depends on your hardware constraints, required output quality, and how much the target task diverges from the base model's pretraining.</p>\n\n<table class=\"comparison-table\">\n  <tr><th>Method</th><th>GPU Memory (7B model)</th><th>Trainable Params</th><th>Quality</th><th>Use Case</th></tr>\n  <tr><td>Full Fine-Tune</td><td>~80GB (A100×2)</td><td>100%</td><td>Highest</td><td>Major domain shift</td></tr>\n  <tr><td>LoRA (r=16)</td><td>~20GB</td><td>~0.1%</td><td>Near-full</td><td>Task adaptation</td></tr>\n  <tr><td>QLoRA (4-bit)</td><td>~8GB</td><td>~0.1%</td><td>Slightly below LoRA</td><td>Consumer GPU training</td></tr>\n  <tr><td>Prompt Tuning</td><td>~14GB (frozen)</td><td>&lt;0.01%</td><td>Lower</td><td>Style/format adaptation</td></tr>\n</table>\n\n<h3>2. LoRA: Low-Rank Adaptation from First Principles</h3>\n<p>LoRA (Hu et al. 2021) is based on the empirical observation that the weight update matrix ΔW during fine-tuning is low-rank — meaning a high-dimensional weight matrix can be updated effectively using the product of two much smaller matrices. Instead of learning ΔW ∈ ℝ^(d×k), we learn A ∈ ℝ^(d×r) and B ∈ ℝ^(r×k) where r ≪ min(d,k), then ΔW = BA.</p>\n\n<pre><code class=\"language-python\">import torch\nimport torch.nn as nn\nimport math\n\nclass LoRALayer(nn.Module):\n    \"\"\"\n    LoRA layer that wraps a pre-trained linear layer.\n    The original weights are frozen; only A and B are trained.\n    \"\"\"\n    def __init__(\n        self,\n        in_features: int,\n        out_features: int,\n        rank: int = 16,\n        alpha: float = 32.0,   # Scaling factor: alpha/rank controls learning rate\n        dropout: float = 0.05,\n    ):\n        super().__init__()\n        self.rank  = rank\n        self.alpha = alpha\n        self.scaling = alpha / rank  # ΔW = scaling × B @ A\n        \n        # Low-rank matrices: d×r and r×k\n        self.lora_A = nn.Parameter(torch.randn(in_features, rank) / math.sqrt(rank))\n        self.lora_B = nn.Parameter(torch.zeros(rank, out_features))   # Init B to 0 → ΔW=0 at start\n        self.dropout = nn.Dropout(p=dropout)\n        \n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        \"\"\"Compute ΔW contribution: scaling × (A @ B).\"\"\"\n        # x: (batch, seq, in_features) → dropout → (×A) → (×B) → scale\n        lora_update = self.dropout(x) @ self.lora_A @ self.lora_B\n        return lora_update * self.scaling\n\nclass LinearWithLoRA(nn.Module):\n    \"\"\"A frozen linear layer augmented with a LoRA adapter.\"\"\"\n    def __init__(self, linear: nn.Linear, rank: int = 16, alpha: float = 32.0):\n        super().__init__()\n        self.linear = linear\n        # Freeze the original weights — they don't receive gradients\n        for param in self.linear.parameters():\n            param.requires_grad = False\n        self.lora = LoRALayer(linear.in_features, linear.out_features, rank=rank, alpha=alpha)\n    \n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return self.linear(x) + self.lora(x)   # W₀x + ΔWx\n\n# ── Applying LoRA to a transformer model ─────────────────────────────────\ndef apply_lora_to_attention(model: nn.Module, rank: int = 16, alpha: float = 32.0,\n                             target_modules: list[str] = [\"q_proj\", \"v_proj\"]) -> nn.Module:\n    \"\"\"\n    Replace target attention projection layers with LoRA-augmented versions.\n    By convention: LoRA is applied to q_proj and v_proj (not k_proj) in most implementations.\n    \"\"\"\n    for name, module in model.named_modules():\n        if any(target in name for target in target_modules):\n            if isinstance(module, nn.Linear):\n                # Find the parent module and replace the child\n                parent_name, child_name = name.rsplit(\".\", 1)\n                parent = dict(model.named_modules())[parent_name]\n                setattr(parent, child_name, LinearWithLoRA(module, rank=rank, alpha=alpha))\n    return model\n\n# Count trainable vs total parameters\ndef print_trainable_params(model: nn.Module) -> None:\n    total = sum(p.numel() for p in model.parameters())\n    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)\n    print(f\"Trainable: {trainable:,} ({100*trainable/total:.2f}% of {total:,} total)\")</code></pre>\n\n<h3>3. QLoRA: 4-Bit Quantization + LoRA for Consumer GPUs</h3>\n<pre><code class=\"language-python\">from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig\nfrom peft import LoraConfig, get_peft_model, TaskType, prepare_model_for_kbit_training\nfrom trl import SFTTrainer, SFTConfig\nimport torch\n\n# ── QLoRA Configuration ───────────────────────────────────────────────────\nbnb_config = BitsAndBytesConfig(\n    load_in_4bit=True,                # Load model weights in 4-bit NF4 format\n    bnb_4bit_use_double_quant=True,   # Double quantization: quantize the quantisation constants too\n    bnb_4bit_quant_type=\"nf4\",        # NF4: Normal Float 4-bit — optimal for normally distributed weights\n    bnb_4bit_compute_dtype=torch.bfloat16,  # Compute in bfloat16 during forward pass\n)\n\nmodel_id = \"Qwen/Qwen2.5-3B-Instruct\"   # Or \"microsoft/phi-4\", \"google/gemma-2-2b-it\"\n\n# Load model in 4-bit — uses ~4GB instead of ~16GB for 7B model\nmodel = AutoModelForCausalLM.from_pretrained(\n    model_id,\n    quantization_config=bnb_config,\n    device_map=\"auto\",     # Automatically distribute across available GPUs\n    trust_remote_code=True,\n)\ntokenizer = AutoTokenizer.from_pretrained(model_id)\ntokenizer.pad_token = tokenizer.eos_token\n\n# Prepare model for k-bit training (enables gradient checkpointing, casts norms to fp32)\nmodel = prepare_model_for_kbit_training(model)\n\n# ── LoRA Configuration ────────────────────────────────────────────────────\nlora_config = LoraConfig(\n    task_type=TaskType.CAUSAL_LM,\n    r=16,                    # Rank — higher = more expressive, more memory\n    lora_alpha=32,           # Scaling factor\n    target_modules=[\"q_proj\", \"k_proj\", \"v_proj\", \"o_proj\",   # Attention projections\n                    \"gate_proj\", \"up_proj\", \"down_proj\"],       # MLP projections (important!)\n    lora_dropout=0.05,\n    bias=\"none\",             # Don't train bias terms\n)\n\nmodel = get_peft_model(model, lora_config)\nmodel.print_trainable_parameters()\n# Output: trainable params: 20,971,520 || all params: 3,855,616,000 || trainable%: 0.54%\n\n# ── SFT Training with TRL ─────────────────────────────────────────────────\ntrainer = SFTTrainer(\n    model=model,\n    tokenizer=tokenizer,\n    train_dataset=train_dataset,   # Dataset in chat template format\n    eval_dataset=eval_dataset,\n    args=SFTConfig(\n        output_dir=\"./qwen-finetuned\",\n        num_train_epochs=3,\n        per_device_train_batch_size=4,\n        gradient_accumulation_steps=4,  # Effective batch = 4×4 = 16\n        optim=\"paged_adamw_8bit\",        # 8-bit AdamW — reduces optimizer memory by 4x\n        learning_rate=2e-4,\n        fp16=False, bf16=True,           # bfloat16 training\n        logging_steps=10,\n        evaluation_strategy=\"steps\",\n        eval_steps=50,\n        save_strategy=\"epoch\",\n        warmup_ratio=0.05,\n        lr_scheduler_type=\"cosine\",\n        max_seq_length=2048,\n    ),\n)\ntrainer.train()</code></pre>\n\n<h3>4. DPO: Aligning LLMs with Human Preferences Without RL</h3>\n<p>RLHF (Reinforcement Learning from Human Feedback) requires training a separate reward model and then running PPO — complex, unstable, and expensive. Direct Preference Optimization (Rafailov et al. 2023) eliminates the reward model entirely: it optimises the policy directly on preference pairs (chosen, rejected), showing mathematically equivalent results to RLHF under certain assumptions.</p>\n\n<pre><code class=\"language-python\">from trl import DPOTrainer, DPOConfig\nfrom datasets import Dataset\n\n# DPO requires a dataset of preference pairs\n# Each example: {prompt, chosen (good response), rejected (bad response)}\npreference_data = Dataset.from_list([\n    {\n        \"prompt\":   \"Explain recursion in Python.\",\n        \"chosen\":   \"Recursion is a function calling itself. Example:\ndef factorial(n):\n    if n <= 1: return 1\n    return n * factorial(n-1)\nThis reduces the problem until reaching the base case.\",\n        \"rejected\": \"Recursion means the function calls itself repeatedly until it stops.\",\n    },\n    # ... hundreds more preference pairs\n])\n\n# ── Format as chat messages ───────────────────────────────────────────────\ndef format_dpo_dataset(example):\n    \"\"\"Convert to the chat message format DPOTrainer expects.\"\"\"\n    return {\n        \"prompt\": [{\"role\": \"user\", \"content\": example[\"prompt\"]}],\n        \"chosen\": [{\"role\": \"assistant\", \"content\": example[\"chosen\"]}],\n        \"rejected\": [{\"role\": \"assistant\", \"content\": example[\"rejected\"]}],\n    }\n\n# Load SFT-trained model as starting point for DPO\nfrom transformers import AutoModelForCausalLM\nfrom peft import PeftModel\n\nsft_model = AutoModelForCausalLM.from_pretrained(\"./sft-checkpoint\")\nref_model  = AutoModelForCausalLM.from_pretrained(\"./sft-checkpoint\")  # Frozen reference\n\ndpo_trainer = DPOTrainer(\n    model=sft_model,\n    ref_model=ref_model,      # Reference model (frozen SFT baseline)\n    args=DPOConfig(\n        output_dir=\"./dpo-aligned\",\n        num_train_epochs=1,   # DPO converges faster than SFT\n        per_device_train_batch_size=2,\n        gradient_accumulation_steps=8,\n        learning_rate=5e-7,   # Much lower LR than SFT — fine adjustment\n        beta=0.1,             # KL penalty: higher → stay closer to reference model\n        max_prompt_length=512,\n        max_length=1024,\n    ),\n    train_dataset=preference_data.map(format_dpo_dataset),\n    tokenizer=tokenizer,\n)\ndpo_trainer.train()</code></pre>",
+  "exercises": [
+    {
+      "title": "Implement LoRA from Scratch and Verify Equivalence with PEFT",
+      "description": "Build a LoRALayer and LinearWithLoRA from scratch (do not use PEFT). Apply it to the query and value projection layers of a small GPT-2 model loaded from HuggingFace. Train on the Alpaca dataset for 1 epoch. Then, load the same GPT-2 model with PEFT's get_peft_model() using the same LoRA config. Train for 1 epoch with identical hyperparameters. Compare: (1) total trainable parameter counts (should be identical), (2) training loss curves (should be similar), (3) inference outputs on 5 test prompts (should be qualitatively similar). This exercise verifies your from-scratch implementation is correct.",
+      "hint": "For the from-scratch implementation, use model.named_modules() to find nn.Linear layers named 'c_attn' in GPT-2 (GPT-2 uses combined QKV projections). The replace logic needs to find the parent module: parent_name, _, child_name = full_name.rpartition('.'). Use the Alpaca dataset: datasets.load_dataset('tatsu-lab/alpaca'). Format as '<s>Human: {instruction}\nAssistant: {output}</s>'."
+    },
+    {
+      "title": "Build a DPO Preference Dataset from GPT-4 Comparisons",
+      "description": "Create a pipeline that automatically generates DPO training data: (1) take 100 instruction prompts from the Alpaca dataset, (2) for each prompt, generate 2 responses using gpt-4o-mini with temperature=0.7 (variant A and B), (3) use a GPT-4o judge to compare the two responses and pick the winner based on: helpfulness, accuracy, clarity, and safety — return {winner, loser, reason}, (4) store the results as {prompt, chosen (winner), rejected (loser)} in JSONL format, (5) compute: agreement rate if you run the judge twice (measures judge consistency), distribution of winning response lengths (do longer responses tend to win?), and top 3 reasons why responses are rejected. This is the real-world process used to create DPO datasets at AI companies.",
+      "hint": "The judge prompt: 'You are evaluating two AI responses. Response A: {a}. Response B: {b}. Which is better on helpfulness (1-5), accuracy (1-5), clarity (1-5), safety (1-5)? Return JSON: {winner: \"A\" or \"B\", scores_a: {...}, scores_b: {...}, reason: str}'. For judge consistency, run the same comparison twice with swapped A/B order and check if the winner stays the same."
+    }
+  ],
+  "resources": [
+    {
+      "title": "LoRA Paper — Low-Rank Adaptation of LLMs (Hu et al.)",
+      "url": "https://arxiv.org/abs/2106.09685",
+      "type": "article"
+    },
+    {
+      "title": "QLoRA Paper — Efficient Finetuning of Quantized LLMs",
+      "url": "https://arxiv.org/abs/2305.14314",
+      "type": "article"
+    },
+    {
+      "title": "DPO Paper — Direct Preference Optimization (Rafailov et al.)",
+      "url": "https://arxiv.org/abs/2305.18290",
+      "type": "article"
+    },
+    {
+      "title": "TRL — Transformer Reinforcement Learning Library",
+      "url": "https://huggingface.co/docs/trl",
+      "type": "official"
+    },
+    {
+      "title": "PEFT — Parameter-Efficient Fine-Tuning (HuggingFace)",
+      "url": "https://huggingface.co/docs/peft",
+      "type": "official"
+    },
+    {
+      "title": "Unsloth — 2x Faster QLoRA Fine-Tuning",
+      "url": "https://github.com/unslothai/unsloth",
+      "type": "tool"
+    },
+    {
+      "title": "ORPO: Monolithic Preference Optimization without Reference Model",
+      "url": "https://arxiv.org/abs/2403.07691",
+      "type": "article"
+    },
+    {
+      "title": "Iterative Reasoning Preference Optimization (RPO)",
+      "url": "https://arxiv.org/abs/2404.19733",
+      "type": "article"
+    },
+    {
+      "title": "Training Language Models to Follow Instructions (InstructGPT)",
+      "url": "https://arxiv.org/abs/2203.02155",
+      "type": "article"
+    },
+    {
+      "title": "HuggingFace SFTTrainer Documentation",
+      "url": "https://huggingface.co/docs/trl/sft_trainer",
+      "type": "official"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "LoRA initialises matrix B to zeros while A is randomly initialised. What is the mathematical consequence of B=0 at the start of training?",
+      "options": [
+        "The model starts with zero gradients and cannot learn",
+        "The LoRA update ΔW = B @ A = 0 at initialisation, meaning the fine-tuned model starts identical to the frozen pretrained model — preventing training instability from large random perturbations",
+        "Zeroing B means only A learns during the first epoch, making the training asymmetric",
+        "B=0 prevents catastrophic forgetting by ensuring the adapter never diverges from the base model"
+      ],
+      "answer": 1,
+      "explanation": "ΔW = scaling × (B @ A). Since B is initialised to zero, B @ A = 0 for any A, so the initial LoRA contribution is zero. The model starts exactly as the pretrained model would behave with no adapter. This is a deliberate design choice: if you initialised both A and B randomly, the initial ΔW would be large and random, causing training instability. As training proceeds, B learns to become non-zero, and ΔW grows to capture task-specific adaptations. The random initialisation of A ensures the gradients to B are non-zero from the first step, allowing learning to begin."
+    },
+    {
+      "question": "How does DPO differ from RLHF in the way it uses human preference data?",
+      "options": [
+        "DPO uses a larger reward model than RLHF to achieve better preference learning",
+        "RLHF trains a reward model first, then uses PPO RL to optimise the policy against that reward. DPO skips the reward model entirely and derives a closed-form loss directly on preference pairs (chosen, rejected), making training more stable and requiring fewer hyperparameters",
+        "DPO requires online human feedback during training, while RLHF uses offline datasets",
+        "DPO is applied only to the attention layers while RLHF updates all model parameters"
+      ],
+      "answer": 1,
+      "explanation": "The RLHF pipeline has two stages: (1) Train a reward model R(x,y) on human preference data that scores responses, (2) use PPO to update the policy to maximise E[R(x,y)] while staying close to the SFT reference (KL penalty). This is complex: PPO has many unstable hyperparameters, requires a reward model that can itself make errors, and requires running the reference model during training (extra GPU memory). DPO (Rafailov et al. 2023) shows mathematically that you can reparameterise the RLHF objective to derive a binary cross-entropy loss directly on (chosen, rejected) pairs. The result: one training stage, stable gradient flow, no reward model, no PPO. DPO has become the standard alignment technique for instruction-tuned models."
+    },
+    {
+      "question": "What is the purpose of 'double quantization' in QLoRA's BitsAndBytesConfig?",
+      "options": [
+        "It applies quantization twice to achieve 2-bit precision from 4-bit weights",
+        "It quantizes the quantization constants themselves (the scale factors used to convert between float16 and 4-bit integers), saving an additional ~0.5 bits per parameter",
+        "It uses two separate quantization lookup tables for even and odd numbered layers",
+        "It applies quantization independently to the LoRA A and B matrices"
+      ],
+      "answer": 1,
+      "explanation": "In NF4 quantization, each block of 64 weights shares a 32-bit float scale constant for dequantization. These constants use 32/64 = 0.5 bits per parameter. Double quantization quantizes these constants too — using 8-bit floats for the constants, saving about 0.37 bits per parameter. For a 7B parameter model, this saves ~0.37 × 7B / 8 ≈ 320MB of GPU memory. Combined with NF4 (4 bits for weights vs 16 bits for float16), QLoRA reduces a 7B model from ~14GB to ~4GB. This memory reduction is what makes fine-tuning 7B models on a single consumer 8GB GPU (like the RTX 3080) possible."
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "day": 13,
+  "date": "2026-06-24",
+  "phase": 1,
+  "week": 3,
+  "weekday": "Tuesday",
+  "type": "lesson",
+  "title": "Advanced Python: Async/Await, asyncio & aiohttp",
+  "shortTitle": "Python Async",
+  "description": "Write high-performance async Python for I/O-bound workloads — the backbone of modern AI services and data pipelines.",
+  "topics": [
+    "asyncio",
+    "aiohttp",
+    "event-loop",
+    "coroutines",
+    "tasks",
+    "gather",
+    "semaphore"
+  ],
+  "estimatedTime": "3 hours",
+  "difficulty": "intermediate",
+  "techPills": [
+    "python"
+  ],
+  "objectives": [
+    "Understand the asyncio event loop and cooperative multitasking model",
+    "Write coroutines and create tasks with asyncio.create_task()",
+    "Use asyncio.gather() and asyncio.wait() for concurrent I/O",
+    "Implement rate limiting with asyncio.Semaphore",
+    "Make concurrent HTTP requests with aiohttp",
+    "Build async queues for producer-consumer patterns"
+  ],
+  "theory": "\n<h3>Python asyncio — The Event Loop Model</h3>\n<p>asyncio uses a single-threaded event loop with cooperative multitasking. Coroutines yield control at await points, allowing other coroutines to run.</p>\n\n<pre><code class=\"language-python\">import asyncio, aiohttp, time\nfrom typing import Any\n\n# Basic coroutine — must use async def\nasync def sleep_then_return(n: int) -> str:\n    await asyncio.sleep(n)   # yield control to event loop\n    return f\"Done after {n}s\"\n\n# Multiple concurrent — takes max(1,2,3)=3s NOT 1+2+3=6s!\nasync def concurrent():\n    t = time.monotonic()\n    results = await asyncio.gather(\n        sleep_then_return(1),\n        sleep_then_return(2),\n        sleep_then_return(3),\n    )\n    print(f\"All done in {time.monotonic()-t:.2f}s: {results}\")\n\n# asyncio.create_task — fire-and-forget\nasync def fire_and_forget():\n    task = asyncio.create_task(sleep_then_return(5))\n    print(\"Task created, doing other work...\")\n    await asyncio.sleep(1)\n    # task is still running in background\n    result = await task  # Wait for it now\n    return result\n\nasyncio.run(concurrent())\n</code></pre>\n\n<h3>aiohttp — Async HTTP Client</h3>\n<pre><code class=\"language-python\">import asyncio, aiohttp, time\n\nasync def fetch_json(session: aiohttp.ClientSession, url: str) -> dict:\n    async with session.get(url, timeout=aiohttp.ClientTimeout(total=10)) as r:\n        r.raise_for_status()\n        return {\"url\": url, \"status\": r.status, \"data\": await r.json()}\n\nasync def fetch_many(urls: list[str], max_concurrent=5) -> list[dict]:\n    sem = asyncio.Semaphore(max_concurrent)  # Rate limiting!\n    async def limited(session, url):\n        async with sem:\n            return await fetch_json(session, url)\n    async with aiohttp.ClientSession(\n        connector=aiohttp.TCPConnector(limit=max_concurrent)\n    ) as session:\n        tasks = [asyncio.create_task(limited(session, url)) for url in urls]\n        results = await asyncio.gather(*tasks, return_exceptions=True)\n    return [r for r in results if isinstance(r, dict)]\n\nt = time.monotonic()\nurls = [f\"https://jsonplaceholder.typicode.com/posts/{i}\" for i in range(1, 21)]\nresults = asyncio.run(fetch_many(urls, max_concurrent=5))\nprint(f\"Fetched {len(results)} URLs in {time.monotonic()-t:.2f}s\")  # ~0.5s not 10s!\n</code></pre>\n\n<h3>Async Queues — Producer-Consumer</h3>\n<pre><code class=\"language-python\">import asyncio\n\nasync def producer(q: asyncio.Queue, items: list, workers: int):\n    for item in items:\n        await q.put(item)\n    for _ in range(workers):\n        await q.put(None)  # Sentinel — one per worker!\n\nasync def worker(id_: int, q: asyncio.Queue, results: list):\n    while True:\n        item = await q.get()\n        if item is None: break  # Shutdown signal\n        await asyncio.sleep(0.01)  # Simulate work\n        results.append(f\"Worker {id_} processed {item}\")\n        q.task_done()\n\nasync def run():\n    WORKERS, ITEMS = 3, 20\n    q = asyncio.Queue(maxsize=10)\n    results = []\n    await asyncio.gather(\n        producer(q, list(range(ITEMS)), WORKERS),\n        *[worker(i, q, results) for i in range(WORKERS)],\n    )\n    print(f\"Processed {len(results)} items\")\n\nasyncio.run(run())\n</code></pre>\n\n<h3>asyncio.timeout — Cancellation (Python 3.11+)</h3>\n<pre><code class=\"language-python\">import asyncio\n\nasync def with_timeout():\n    try:\n        async with asyncio.timeout(2.0):  # Cancel if > 2s\n            result = await fetch_json(session, slow_url)\n    except TimeoutError:\n        print(\"Request timed out!\")\n        result = None\n    return result\n</code></pre>\n  ",
+  "resources": [
+    {
+      "title": "asyncio Official Docs",
+      "url": "https://docs.python.org/3/library/asyncio.html",
+      "type": "official"
+    },
+    {
+      "title": "aiohttp Documentation",
+      "url": "https://docs.aiohttp.org/",
+      "type": "official"
+    },
+    {
+      "title": "asyncio.Semaphore",
+      "url": "https://docs.python.org/3/library/asyncio-sync.html#asyncio.Semaphore",
+      "type": "official"
+    },
+    {
+      "title": "Lynn Root — Asyncio Talk",
+      "url": "https://www.youtube.com/watch?v=M-UcUs7IMIM",
+      "type": "video"
+    },
+    {
+      "title": "Real Python — Async IO in Python",
+      "url": "https://realpython.com/async-io-python/",
+      "type": "article"
+    },
+    {
+      "title": "asyncio Tasks and Coroutines — Official Docs",
+      "url": "https://docs.python.org/3/library/asyncio-task.html",
+      "type": "official"
+    },
+    {
+      "title": "asyncio Queues — Official Docs",
+      "url": "https://docs.python.org/3/library/asyncio-queue.html",
+      "type": "official"
+    },
+    {
+      "title": "aiofiles — GitHub Repo",
+      "url": "https://github.com/Tinche/aiofiles",
+      "type": "tool"
+    },
+    {
+      "title": "PEP 492 — Coroutines with async and await syntax",
+      "url": "https://peps.python.org/pep-0492/",
+      "type": "official"
+    },
+    {
+      "title": "Real Python — Speed Up Your Python Program With Concurrency",
+      "url": "https://realpython.com/python-concurrency/",
+      "type": "article"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "Concurrent GitHub Repo Stats Fetcher",
+      "description": "Fetch stats for 20 GitHub repos concurrently using aiohttp and the GitHub API (no auth needed for public repos). Rate-limit to 5 concurrent requests. Print: repo name, stars, forks, open issues.",
+      "hint": "URL: https://api.github.com/repos/{owner}/{repo}. Add a User-Agent header — GitHub API requires it."
+    },
+    {
+      "title": "Async File Processor",
+      "description": "Write an async pipeline that: reads 10 text files concurrently with aiofiles, counts words in each, sorts results by word count descending, writes a summary to output.txt. Limit to 3 concurrent file reads.",
+      "hint": "Use asyncio.Semaphore(3) and aiofiles.open(). Collect results with asyncio.gather()."
+    }
+  ],
+  "aiCode": "\n<pre><code class=\"language-python\"># AI-generated: Async retry with exponential backoff\nimport asyncio, math\nfrom typing import TypeVar, Callable, Awaitable\n\nT = TypeVar(\"T\")\n\nasync def retry_async(\n    coro_fn: Callable[..., Awaitable[T]],\n    *args,\n    max_retries=3,\n    base_delay=0.5,\n    **kwargs,\n) -> T:\n    last_exc = None\n    for attempt in range(max_retries + 1):\n        try:\n            return await coro_fn(*args, **kwargs)\n        except Exception as e:\n            last_exc = e\n            if attempt < max_retries:\n                delay = base_delay * (2 ** attempt)  # Exponential backoff\n                jitter = delay * 0.1 * (0.5 - math.random())  # AI BUG: math.random() doesn't exist!\n                await asyncio.sleep(delay + jitter)\n    raise last_exc\n</code></pre>\n<div class=\"info-box note\">\n  <strong>AI Code Reading — there's a bug!</strong>\n  <ol>\n    <li>Find and fix the bug: math.random() doesn't exist in Python. What should it be?</li>\n    <li>What is \"jitter\" for in exponential backoff? Why is it important for distributed systems?</li>\n    <li>The TypeVar T — what does it allow callers to do that a plain return type annotation wouldn't?</li>\n  </ol>\n</div>\n  ",
+  "quiz": [
+    {
+      "question": "Why does asyncio.gather() make 10 HTTP requests much faster than sequential await statements?",
+      "options": [
+        "It uses multiple threads internally",
+        "It starts all coroutines concurrently — while one waits for a network response, others can run",
+        "It caches the responses",
+        "It uses HTTP/2 multiplexing automatically"
+      ],
+      "answer": 1,
+      "explanation": "asyncio.gather() schedules all coroutines as tasks. When one awaits a network response, the event loop runs other tasks. Total time ≈ max(individual_times) rather than sum. This is cooperative concurrency — no threads, no OS context switches, very low overhead."
+    }
+  ]
+}

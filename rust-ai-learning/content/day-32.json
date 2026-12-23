@@ -1,0 +1,122 @@
+{
+  "day": 32,
+  "phase": 3,
+  "week": 7,
+  "weekday": "Monday",
+  "type": "lesson",
+  "title": "Vector Databases Deep Dive: FAISS, ChromaDB & Pinecone",
+  "shortTitle": "Vector Databases",
+  "description": "Master vector similarity search: understand ANN algorithms (HNSW, IVF), benchmark FAISS vs ChromaDB vs Pinecone, implement hybrid search, and choose the right vector store for production.",
+  "topics": [
+    "faiss",
+    "chromadb",
+    "pinecone",
+    "hnsw",
+    "ann",
+    "similarity-search",
+    "hybrid-search"
+  ],
+  "estimatedTime": "4 hours",
+  "difficulty": "advanced",
+  "techPills": [
+    "python",
+    "ai"
+  ],
+  "objectives": [
+    "Explain vector similarity search and the curse of dimensionality",
+    "Implement exact search and approximate nearest neighbour (ANN) with FAISS flat and IVF indexes",
+    "Build and query a ChromaDB collection with metadata filtering and hybrid search",
+    "Configure a Pinecone index and perform serverless vector search at scale",
+    "Benchmark FAISS, Chroma, and Pinecone on throughput, latency, and recall",
+    "Implement hybrid search combining dense vector similarity with sparse BM25 keyword matching"
+  ],
+  "theory": "<h3>Why Vector Databases?</h3>\n<p>Neural network embeddings convert text, images, and audio into dense vectors (typically 384-1536 dimensions). Finding the nearest neighbours in this high-dimensional space is the core operation of RAG, semantic search, and recommendation systems. Traditional SQL databases don't support this efficiently.</p>\n\n<table class=\"comparison-table\">\n  <tr><th>Solution</th><th>Type</th><th>Scale</th><th>Best For</th></tr>\n  <tr><td>FAISS</td><td>Library (in-process)</td><td>Up to ~100M vectors</td><td>Research, offline batch</td></tr>\n  <tr><td>ChromaDB</td><td>Local/embedded DB</td><td>Up to ~1M vectors</td><td>Development, small prod</td></tr>\n  <tr><td>Pinecone</td><td>Managed cloud service</td><td>Billions of vectors</td><td>Production at scale</td></tr>\n  <tr><td>Weaviate</td><td>Open-source server</td><td>~100M+ vectors</td><td>Hybrid search, GraphQL</td></tr>\n</table>\n\n<h3>FAISS: Facebook AI Similarity Search</h3>\n<pre><code class=\"language-python\">import faiss\nimport numpy as np\nfrom sentence_transformers import SentenceTransformer\n\nmodel = SentenceTransformer(\"all-MiniLM-L6-v2\")\nDIM = 384\n\n# ─── Index Types ─────────────────────────────────────────────────\n\n# 1. Flat L2 — exact brute force (use for &lt; 10K vectors)\nindex_flat = faiss.IndexFlatL2(DIM)\n\n# 2. IVF — inverted file index (fast for 100K-10M vectors)\nquantizer = faiss.IndexFlatL2(DIM)\nindex_ivf = faiss.IndexIVFFlat(quantizer, DIM, nlist=100)\n\n# 3. HNSW — hierarchical navigable small world (best recall/speed tradeoff)\nindex_hnsw = faiss.IndexHNSWFlat(DIM, 32)  # M=32 neighbours\n\n# ─── Build and Search ────────────────────────────────────────────\n\ntexts = [\"Rust is a systems programming language.\",\n         \"Python is great for data science.\",\n         \"Docker containers simplify deployment.\",\n         \"Transformers revolutionised NLP.\"]\n\nvectors = model.encode(texts, normalize_embeddings=True).astype(\"float32\")\n\nindex_hnsw.add(vectors)\nprint(f\"Index size: {index_hnsw.ntotal} vectors\")\n\n# ID mapping (FAISS uses integer indices)\nid_to_text = {i: t for i, t in enumerate(texts)}\n\nquery = model.encode([\"systems language\"], normalize_embeddings=True).astype(\"float32\")\nD, I = index_hnsw.search(query, k=3)  # Returns (distances, indices)\n\nprint(\"Top 3 results:\")\nfor dist, idx in zip(D[0], I[0]):\n    print(f\"  [{dist:.4f}] {id_to_text[idx]}\")\n\n# Persist\nfaiss.write_index(index_hnsw, \"index.faiss\")\nloaded = faiss.read_index(\"index.faiss\")</code></pre>\n\n<h3>ChromaDB: Metadata Filtering and Hybrid Search</h3>\n<pre><code class=\"language-python\">import chromadb\nfrom chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction\n\nclient = chromadb.PersistentClient(path=\"./chroma_store\")\nef = SentenceTransformerEmbeddingFunction(\"all-MiniLM-L6-v2\")\n\ncollection = client.get_or_create_collection(\n    name=\"docs\",\n    embedding_function=ef,\n    metadata={\"hnsw:space\": \"cosine\"},  # Use cosine similarity\n)\n\n# Add documents with metadata\ncollection.add(\n    ids=[\"doc1\", \"doc2\", \"doc3\", \"doc4\"],\n    documents=texts,\n    metadatas=[\n        {\"source\": \"rust-book\", \"chapter\": 1, \"language\": \"rust\"},\n        {\"source\": \"python-docs\", \"chapter\": 5, \"language\": \"python\"},\n        {\"source\": \"docker-guide\", \"chapter\": 2, \"language\": \"bash\"},\n        {\"source\": \"attention-paper\", \"chapter\": 0, \"language\": \"python\"},\n    ]\n)\n\n# Query with metadata filter\nresults = collection.query(\n    query_texts=[\"memory safety\"],\n    n_results=3,\n    where={\"language\": \"rust\"},        # Metadata filter\n)\nprint(results[\"documents\"])\n\n# Batch query\nresults = collection.query(\n    query_texts=[\"fast execution\", \"deep learning\"],\n    n_results=2,\n)\nfor i, (docs, dists) in enumerate(zip(results[\"documents\"], results[\"distances\"])):\n    print(f\"Query {i+1}: {docs}\")</code></pre>\n\n<h3>Hybrid Search: Dense + Sparse (BM25)</h3>\n<pre><code class=\"language-python\">from langchain_community.retrievers import BM25Retriever\nfrom langchain.retrievers import EnsembleRetriever\nfrom langchain_community.vectorstores import Chroma\nfrom langchain_community.embeddings import HuggingFaceEmbeddings\n\n# Dense retriever (semantic)\nembeddings = HuggingFaceEmbeddings(model_name=\"all-MiniLM-L6-v2\")\nvectorstore = Chroma.from_texts(texts, embeddings)\ndense_retriever = vectorstore.as_retriever(search_kwargs={\"k\": 3})\n\n# Sparse retriever (BM25 keyword)\nfrom langchain_core.documents import Document\ndocs_obj = [Document(page_content=t) for t in texts]\nbm25_retriever = BM25Retriever.from_documents(docs_obj)\nbm25_retriever.k = 3\n\n# Hybrid: 60% dense + 40% sparse\nensemble = EnsembleRetriever(\n    retrievers=[dense_retriever, bm25_retriever],\n    weights=[0.6, 0.4]\n)\n\nresults = ensemble.invoke(\"systems programming language\")\nfor doc in results:\n    print(doc.page_content)</code></pre>\n\n<div class=\"info-box tip\">💡 <strong>HNSW vs IVF:</strong> HNSW (Hierarchical Navigable Small World) has better recall and doesn't require training, but uses more memory (~64 bytes/vector). IVF (Inverted File) requires a training phase but scales to hundreds of millions of vectors. For most RAG systems (&lt;1M chunks), HNSW is the right choice.</div>",
+  "resources": [
+    {
+      "title": "FAISS Documentation",
+      "url": "https://faiss.ai/index.html",
+      "type": "official"
+    },
+    {
+      "title": "FAISS GitHub Repository",
+      "url": "https://github.com/facebookresearch/faiss",
+      "type": "official"
+    },
+    {
+      "title": "ChromaDB Documentation",
+      "url": "https://docs.trychroma.com/",
+      "type": "official"
+    },
+    {
+      "title": "Pinecone Documentation",
+      "url": "https://docs.pinecone.io/",
+      "type": "official"
+    },
+    {
+      "title": "ANN Benchmarks",
+      "url": "https://ann-benchmarks.com/",
+      "type": "article"
+    },
+    {
+      "title": "BM25Retriever in LangChain",
+      "url": "https://python.langchain.com/docs/integrations/retrievers/bm25/",
+      "type": "official"
+    },
+    {
+      "title": "HNSW Paper (Malkov & Yashunin 2016)",
+      "url": "https://arxiv.org/abs/1603.09320",
+      "type": "paper"
+    },
+    {
+      "title": "Pinecone Learning Center: Vector Similarity Search",
+      "url": "https://www.pinecone.io/learn/vector-similarity/",
+      "type": "article"
+    },
+    {
+      "title": "Qdrant Documentation",
+      "url": "https://qdrant.tech/documentation/",
+      "type": "official"
+    },
+    {
+      "title": "Weaviate Documentation",
+      "url": "https://weaviate.io/developers/weaviate",
+      "type": "official"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "FAISS index benchmark",
+      "description": "Generate 100,000 random 384-dim vectors. Build three FAISS indexes: IndexFlatL2, IndexIVFFlat (nlist=100), and IndexHNSWFlat (M=32). For 1000 queries, measure: average latency (ms), and recall@10 vs the exact flat index. Print a comparison table.",
+      "hint": "For recall: compare HNSW/IVF results against FlatL2 ground truth. recall@k = |ANN_results ∩ exact_results| / k."
+    },
+    {
+      "title": "ChromaDB metadata search",
+      "description": "Build a ChromaDB collection of 50 Python documentation snippets. Add metadata: module, version, type (class/function/method). Implement a search function that accepts both a query and optional metadata filters. Test 5 different query+filter combinations.",
+      "hint": "Use collection.query(where={'module': 'os', 'type': 'function'}) to combine semantic and metadata filtering."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the 'curse of dimensionality' in vector search?",
+      "options": [
+        "It means high-dimensional data is slow to store",
+        "In high dimensions, distances between random points become similar, making nearest-neighbour search increasingly difficult",
+        "It prevents GPU acceleration",
+        "It limits index size"
+      ],
+      "answer": 1,
+      "explanation": "As dimensionality increases, the ratio of max/min distances approaches 1 — all points appear equally distant. This is why ANN algorithms like HNSW use carefully designed graph structures rather than simple distance comparisons to maintain search quality."
+    },
+    {
+      "question": "What advantage does hybrid search (dense + BM25) have over pure vector search?",
+      "options": [
+        "It is always faster",
+        "It combines semantic understanding with exact keyword matching, improving recall for both conceptually similar and lexically specific queries",
+        "It reduces embedding model load",
+        "It works without embeddings"
+      ],
+      "answer": 1,
+      "explanation": "Pure dense search may miss documents containing a specific keyword if the semantic match is weak (e.g., product IDs, names, codes). BM25 catches exact matches. Combining both ensures high recall for both types of queries."
+    }
+  ]
+}

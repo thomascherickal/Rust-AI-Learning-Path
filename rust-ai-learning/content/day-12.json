@@ -1,0 +1,110 @@
+{
+  "day": 12,
+  "date": "2026-06-23",
+  "phase": 1,
+  "week": 3,
+  "weekday": "Monday",
+  "type": "lesson",
+  "title": "Advanced Python: Decorators, Context Managers & Metaclasses",
+  "shortTitle": "Python Deep Magic",
+  "description": "Unlock Python meta-programming — the power behind Django, FastAPI, SQLAlchemy, and modern AI frameworks.",
+  "topics": [
+    "decorators",
+    "context-managers",
+    "metaclasses",
+    "descriptors",
+    "dunder-methods",
+    "functools"
+  ],
+  "estimatedTime": "3 hours",
+  "difficulty": "intermediate",
+  "techPills": [
+    "python"
+  ],
+  "objectives": [
+    "Write parametrized decorator factories with functools.wraps",
+    "Implement context managers using both __enter__/__exit__ and @contextmanager",
+    "Understand metaclasses and when to use them vs class decorators",
+    "Implement the Singleton, Registry, and Observer patterns using metaclasses",
+    "Use descriptors to add computed properties to classes"
+  ],
+  "theory": "\n<h3>Decorators — Composable Behavior Modification</h3>\n<pre><code class=\"language-python\">import functools, time, logging\n\ndef timer(func):\n    @functools.wraps(func)  # Preserves __name__, __doc__, __annotations__!\n    def wrapper(*args, **kwargs):\n        t = time.perf_counter()\n        result = func(*args, **kwargs)\n        elapsed = time.perf_counter() - t\n        print(f\"{func.__name__}: {elapsed*1000:.2f}ms\")\n        return result\n    return wrapper\n\n# Parametrized decorator factory\ndef retry(max_attempts=3, delay=0.5, exceptions=(Exception,)):\n    def decorator(func):\n        @functools.wraps(func)\n        def wrapper(*args, **kwargs):\n            for attempt in range(1, max_attempts + 1):\n                try:\n                    return func(*args, **kwargs)\n                except exceptions as e:\n                    if attempt == max_attempts:\n                        raise\n                    time.sleep(delay * attempt)\n        return wrapper\n    return decorator\n\n# Class-based decorator — stateful\nclass cache:\n    def __init__(self, func):\n        self.func = func\n        self.store = {}\n        functools.update_wrapper(self, func)\n    def __call__(self, *args):\n        if args not in self.store:\n            self.store[args] = self.func(*args)\n        return self.store[args]\n\n@timer\n@retry(max_attempts=3, exceptions=(IOError,))\ndef unstable_fetch(url: str) -> str:\n    import urllib.request\n    return urllib.request.urlopen(url).read().decode()\n\n@cache\ndef fib(n: int) -> int:\n    if n < 2: return n\n    return fib(n-1) + fib(n-2)\n</code></pre>\n\n<h3>Context Managers</h3>\n<pre><code class=\"language-python\">from contextlib import contextmanager, suppress\n\nclass ManagedFile:\n    def __init__(self, path, mode='r'):\n        self.path = path; self.mode = mode; self.file = None\n    def __enter__(self):\n        self.file = open(self.path, self.mode)\n        return self.file\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        if self.file: self.file.close()\n        return False  # Don't suppress exceptions\n\n@contextmanager\ndef timer_ctx(name=\"block\"):\n    t = time.perf_counter()\n    try:\n        yield  # Body of 'with' statement runs here\n    finally:\n        print(f\"{name}: {(time.perf_counter()-t)*1000:.2f}ms\")\n\n# Use multiple at once\nwith timer_ctx(\"test\"), suppress(FileNotFoundError), ManagedFile(\"data.txt\") as f:\n    data = f.read()\n</code></pre>\n\n<h3>Metaclasses — Control Class Creation</h3>\n<pre><code class=\"language-python\">class SingletonMeta(type):\n    _instances: dict = {}\n    def __call__(cls, *args, **kwargs):\n        if cls not in cls._instances:\n            cls._instances[cls] = super().__call__(*args, **kwargs)\n        return cls._instances[cls]\n\nclass RegistryMeta(type):\n    \"\"\"Auto-registers all subclasses.\"\"\"\n    def __init_subclass__(cls, **kwargs):\n        super().__init_subclass__(**kwargs)\n        if not hasattr(cls, '_registry'):\n            cls._registry = {}\n        cls._registry[cls.__name__] = cls\n\nclass Plugin(metaclass=RegistryMeta):\n    def run(self): ...\n\nclass MyPlugin(Plugin):\n    def run(self): print(\"MyPlugin running!\")\n\n# Auto-registered: Plugin._registry == {\"MyPlugin\": MyPlugin}\nPlugin._registry[\"MyPlugin\"]().run()\n</code></pre>\n\n<h3>Descriptors — Property Protocol</h3>\n<pre><code class=\"language-python\">class Validated:\n    \"\"\"Descriptor that validates on assignment.\"\"\"\n    def __set_name__(self, owner, name):\n        self.name = name\n        self.private = f\"_{name}\"\n\n    def __get__(self, obj, objtype=None):\n        if obj is None: return self\n        return getattr(obj, self.private, None)\n\n    def __set__(self, obj, value):\n        value = self.validate(value)\n        setattr(obj, self.private, value)\n\n    def validate(self, value): return value  # Override in subclasses\n\nclass PositiveFloat(Validated):\n    def validate(self, value):\n        value = float(value)\n        if value <= 0: raise ValueError(f\"{self.name} must be positive, got {value}\")\n        return value\n\nclass Circle:\n    radius = PositiveFloat()  # Descriptor instance!\n    def __init__(self, r): self.radius = r\n    def area(self): return 3.14159 * self.radius**2\n\nc = Circle(5.0)\nprint(c.area())   # 78.54\nc.radius = -1     # ValueError: radius must be positive\n</code></pre>\n  ",
+  "resources": [
+    {
+      "title": "Python Decorator Docs",
+      "url": "https://docs.python.org/3/glossary.html#term-decorator",
+      "type": "official"
+    },
+    {
+      "title": "Python Data Model — Context Managers",
+      "url": "https://docs.python.org/3/reference/datamodel.html#context-managers",
+      "type": "official"
+    },
+    {
+      "title": "Real Python — Decorators Primer",
+      "url": "https://realpython.com/primer-on-python-decorators/",
+      "type": "article"
+    },
+    {
+      "title": "contextlib Module Docs",
+      "url": "https://docs.python.org/3/library/contextlib.html",
+      "type": "official"
+    },
+    {
+      "title": "Real Python — Python Metaclasses",
+      "url": "https://realpython.com/python-metaclasses/",
+      "type": "article"
+    },
+    {
+      "title": "Real Python — Python Descriptors: An Introduction",
+      "url": "https://realpython.com/python-descriptors/",
+      "type": "article"
+    },
+    {
+      "title": "Python Data Model — Implementing Descriptors",
+      "url": "https://docs.python.org/3/reference/datamodel.html#implementing-descriptors",
+      "type": "official"
+    },
+    {
+      "title": "functools — Official Docs",
+      "url": "https://docs.python.org/3/library/functools.html",
+      "type": "official"
+    },
+    {
+      "title": "Python Data Model — Customizing Class Creation",
+      "url": "https://docs.python.org/3/reference/datamodel.html#customizing-class-creation",
+      "type": "official"
+    },
+    {
+      "title": "PEP 3129 — Class Decorators",
+      "url": "https://peps.python.org/pep-3129/",
+      "type": "official"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "Build a Rate Limiter Decorator",
+      "description": "Write a @rate_limit(calls_per_second=5) decorator that raises RateLimitError if the function is called more than N times per second. Use time.monotonic() internally. Test it with a fast loop.",
+      "hint": "Track the last N call timestamps in a collections.deque(maxlen=N). If deque is full and the oldest call was < 1s ago, raise the error."
+    },
+    {
+      "title": "Registry Pattern for AI Models",
+      "description": "Create a MODEL_REGISTRY dict and a @register('name') decorator that adds any class to the registry. Then write load_model(name, **kwargs) that looks up the class and instantiates it. Register LinearModel, TreeModel, NeuralModel.",
+      "hint": "The decorator factory: def register(name): def decorator(cls): MODEL_REGISTRY[name] = cls; return cls; return decorator"
+    }
+  ],
+  "aiCode": "\n<pre><code class=\"language-python\"># AI-generated: Async context manager for connection pools\nimport asyncio\nfrom contextlib import asynccontextmanager\n\nclass ConnectionPool:\n    def __init__(self, size=10):\n        self._pool: asyncio.Queue = asyncio.Queue(size)\n        self._size = size\n\n    async def init(self):\n        for i in range(self._size):\n            conn = await self._create_connection(i)\n            await self._pool.put(conn)\n\n    async def _create_connection(self, id_): return {\"id\": id_, \"active\": True}\n\n    @asynccontextmanager\n    async def acquire(self):\n        conn = await self._pool.get()\n        try:\n            yield conn\n        finally:\n            await self._pool.put(conn)  # Always return to pool!\n\npool = ConnectionPool(5)\nasync def main():\n    await pool.init()\n    async with pool.acquire() as conn:\n        print(f\"Using: {conn}\")\n    # conn is automatically returned to pool here\n</code></pre>\n<div class=\"info-box note\">\n  <strong>AI Code Analysis:</strong>\n  <ol>\n    <li>What happens if the pool is empty and we call acquire()? (Check the asyncio.Queue docs)</li>\n    <li>Why is the finally block critical here? What would happen without it?</li>\n    <li>Is this implementation thread-safe (os-threads via threading)? Why or why not?</li>\n  </ol>\n</div>\n  ",
+  "quiz": [
+    {
+      "question": "Why must a decorator factory like @retry(max_attempts=3) return a decorator?",
+      "options": [
+        "It must because Python requires two levels of nesting",
+        "Because @retry(3) CALLS retry(3) immediately, which must RETURN the actual decorator function",
+        "It doesn't — you can return the result directly",
+        "Only class-based decorators need this pattern"
+      ],
+      "answer": 1,
+      "explanation": "@retry(max_attempts=3) is evaluated as: (1) Call retry(3), get back a decorator. (2) Apply that decorator to the function. So retry() is a 'decorator factory' that returns the real decorator. Without this pattern, you'd write @retry instead of @retry()."
+    }
+  ]
+}

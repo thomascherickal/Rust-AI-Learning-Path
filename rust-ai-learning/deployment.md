@@ -51,21 +51,29 @@ rust-ai-learning/
 │
 ├── index.html              # Entry point — full SPA shell
 │
-├── scripts/
-│   ├── app.js              # Main SPA controller (routing, views, state)
-│   ├── content-loader.js   # Dynamic import of day modules + renderer
-│   ├── scheduler.js        # Date-to-day mapping, streak/calendar logic
-│   ├── storage.js          # localStorage abstraction (progress, notes, quiz)
-│   └── ui.js               # Toasts, theme toggle, sidebar, copy buttons
+├── scripts/                # ES modules, each at most 100 lines
+│   ├── app.js              # Entry point: loads data, wires the UI, starts the router
+│   ├── router.js           # Hash router + sidebar/dashboard navigation
+│   ├── view-*.js           # Dashboard, phase, day, resources and notes views
+│   ├── render-*.js         # Lesson page markup (sections, project spec, quiz)
+│   ├── content-loader.js   # Fetches content/day-NN.json on demand
+│   ├── scheduler.js        # Date-to-day mapping, noon check
+│   ├── dates.js            # Pure date helpers
+│   ├── storage*.js         # localStorage layer (progress, notes, prefs)
+│   ├── ui*.js              # Toasts, navigation helpers, theme toggle, sidebar
+│   └── schedule-*.js, search.js, actions.js, progress-ui.js, data.js
 │
 ├── data/
-│   └── syllabus.js         # All 40 day metadata + PHASES + TECH_CARDS
+│   ├── syllabus.json       # startDate + 150 days of metadata + PHASES + TECH_CARDS
+│   └── resources.json      # The resource library
 │
 ├── content/
-│   ├── day-01.js           # Full lesson content for Day 1
-│   ├── day-02.js           # ...
-│   └── day-40.js           # Full lesson content for Day 40
+│   ├── day-01.json         # Full lesson content for Day 1
+│   ├── day-02.json         # ...
+│   └── day-150.json        # Full lesson content for Day 150
 │
+├── tests/                  # node --test + jsdom, 100% coverage
+├── tools/check-lines.cjs   # Fails when a code file has more than 100 lines
 ├── styles/
 │   ├── main.css            # CSS variables, reset, layout grid
 │   ├── components.css      # Cards, badges, quiz, notes, sidebar
@@ -76,7 +84,7 @@ rust-ai-learning/
 │
 ├── launch.sh               # One-click local server + browser launcher
 ├── launch.log              # Auto-generated server log
-└── update_dates.py         # Utility: recalculate lesson dates from START_DATE
+└── update_dates.py         # Utility: set startDate in data/syllabus.json
 ```
 
 ---
@@ -92,12 +100,12 @@ The SPA uses native ES Modules (`<script type="module">`). Browsers block ES mod
 ```
 index.html
   └─ scripts/app.js (ES module entry point)
-       ├─ data/syllabus.js         ← static lesson metadata
+       ├─ data/syllabus.json       ← static lesson metadata (fetched)
        ├─ scripts/scheduler.js     ← date ↔ day-number mapping
        ├─ scripts/storage.js       ← localStorage read/write
        ├─ scripts/ui.js            ← DOM helpers
        └─ scripts/content-loader.js
-            └─ content/day-XX.js  ← lazy-loaded on demand (cached in memory)
+            └─ content/day-XX.json ← fetched on demand (cached in memory)
 ```
 
 ### Routing
@@ -353,7 +361,7 @@ When deployed to any HTTPS host (GitHub Pages, Netlify, etc.), ES modules work n
 | **Noon toast** | Browser-side notification at 12:00 on weekdays reminding you of today's lesson |
 | **Resource library** | Curated links across Rust, AI, PyTorch, TensorFlow, Blockchain, Quantum, Python — all open in new tabs |
 | **Responsive sidebar** | Collapsible on mobile via hamburger button |
-| **Content lazy-loading** | `content/day-XX.js` modules are imported on demand and cached in memory for the session |
+| **Content lazy-loading** | `content/day-XX.json` files are fetched on demand and cached in memory for the session |
 
 ---
 
@@ -361,13 +369,13 @@ When deployed to any HTTPS host (GitHub Pages, Netlify, etc.), ES modules work n
 
 ### Changing the start date
 
-Edit `data/syllabus.js`, line near the bottom:
+Run the helper from the project root (or use the **Change schedule** button in the app, which shows the same command):
 
-```js
-export const START_DATE = new Date("2026-07-01");
+```bash
+python3 update_dates.py --start 2026-09-01
 ```
 
-Change the date string to your desired start Monday. The IIFE at the bottom of `syllabus.js` automatically recalculates all 40 lesson dates by skipping weekends.
+It rewrites `startDate` in `data/syllabus.json`; the app recalculates all 150 lesson dates from it, skipping weekends. Add `--preview` to see the schedule without changing anything.
 
 ### Changing the server port
 
@@ -383,10 +391,10 @@ var PORT=8765,
 
 ### Adding content for a day
 
-Each day's content lives in `content/day-NN.js` as a default export object. The schema:
+Each day's content lives in `content/day-NN.json`. The schema (JSON, so no comments or template strings; HTML goes in plain strings):
 
 ```js
-export default {
+{
   day: 5,
   date: "...",           // auto-set from syllabus
   phase: 1,
@@ -425,7 +433,7 @@ export default {
       explanation: "Because..."
     }
   ]
-};
+}
 ```
 
 Days without a content file show a "Content Coming Soon" placeholder — the app handles `null` gracefully.
@@ -435,7 +443,7 @@ Days without a content file show a "Content Coming Soon" placeholder — the app
 Open your browser's DevTools console and run:
 
 ```js
-import('./scripts/storage.js').then(s => s.resetAll());
+Object.keys(localStorage).filter(k => k.startsWith('rust_ai_90day_')).forEach(k => localStorage.removeItem(k));
 location.reload();
 ```
 
@@ -465,10 +473,10 @@ python3 -m http.server 9000
 
 ### Content doesn't load for a specific day
 
-The browser console will show a warning like `Content for day 5 not yet available`. This means `content/day-05.js` either doesn't exist or has a syntax error. Check the file with:
+The browser console will show a warning like `Content for day 5 not yet available`. This means `content/day-05.json` either doesn't exist or is not valid JSON. Check the file with:
 
 ```bash
-node --input-type=module < content/day-05.js
+python3 -m json.tool content/day-05.json > /dev/null
 ```
 
 ### Progress lost after browser update / private mode

@@ -1,0 +1,181 @@
+{
+  "day": 48,
+  "phase": 4,
+  "week": 10,
+  "weekday": "Wednesday",
+  "type": "project",
+  "title": "PROJECT 20: End-to-End MLOps Pipeline with MLflow + DVC + Evidently",
+  "shortTitle": "MLOps Pipeline",
+  "description": "Implement a complete MLOps pipeline: DVC data versioning, MLflow experiment tracking and model registry, automated drift monitoring with Evidently, and webhook-triggered retraining.",
+  "topics": [
+    "experiment-tracking",
+    "model-versioning",
+    "data-versioning",
+    "drift-monitoring",
+    "model-stage-transitions",
+    "webhook-retraining"
+  ],
+  "estimatedTime": "5 hours",
+  "difficulty": "advanced",
+  "techPills": [
+    "python",
+    "ai"
+  ],
+  "objectives": [
+    "Design and implement a full MLOps loop architecture connecting data versioning, experiment tracking, and drift monitoring",
+    "Build a DVC pipeline with four reproducible stages tracked in Git: prepare, featurize, train, evaluate",
+    "Use MLflow autolog() for scikit-learn and add custom metrics for domain-specific performance indicators",
+    "Implement model stage transitions (None → Staging → Production) using MlflowClient with automated promotion gates",
+    "Set up an Evidently monitoring workflow comparing reference and current datasets with a custom drift threshold",
+    "Wire a GitHub Actions webhook to trigger pipeline retraining when drift alerts exceed the configured threshold"
+  ],
+  "theory": "<h3>The MLOps Feedback Loop Architecture</h3>\n<p>A production MLOps system is not a one-way pipeline — it is a closed loop where monitoring results feed back into training. The architecture below shows how the tools connect:</p>\n\n<pre><code class=\"language-bash\">┌─────────────────────────────────────────────────────────────┐\n│                    MLOps Feedback Loop                       │\n│                                                             │\n│  Raw Data ──► DVC (version) ──► dvc repro ──► model.pkl    │\n│      │                              │              │        │\n│      │                         MLflow Tracking     │        │\n│      │                         (experiments)       │        │\n│      │                              │              │        │\n│      │                    MlflowClient promotes    │        │\n│      │                    to Production registry   │        │\n│      │                              │              ▼        │\n│  New Data                    FastAPI /predict   Serving     │\n│      │                              │              │        │\n│      ▼                              ▼              │        │\n│  Evidently ◄──── production logs ◄──────────────┘         │\n│  (drift check)                                             │\n│      │                                                     │\n│      │ drift > threshold                                   │\n│      ▼                                                     │\n│  GitHub webhook ──► retrigger dvc repro ──► new model.pkl  │\n└─────────────────────────────────────────────────────────────┘</code></pre>\n\n<h3>DVC Pipeline YAML with Four Stages</h3>\n<p>The pipeline is defined in <code>dvc.yaml</code>. DVC builds a DAG from the <code>deps</code> and <code>outs</code> declarations and re-runs only stages whose upstream dependencies have changed. Hyperparameters in <code>params.yaml</code> are tracked as first-class dependencies — changing a hyperparameter marks the train stage as stale.</p>\n\n<pre><code class=\"language-yaml\"># dvc.yaml\nstages:\n  prepare:\n    cmd: python src/prepare.py\n    deps:\n      - src/prepare.py\n      - data/raw/iris.csv\n    outs:\n      - data/prepared/iris_clean.csv\n\n  featurize:\n    cmd: python src/featurize.py\n    deps:\n      - src/featurize.py\n      - data/prepared/iris_clean.csv\n    params:\n      - params.yaml:\n          - featurize.test_size\n          - featurize.random_state\n    outs:\n      - data/features/train.pkl\n      - data/features/test.pkl\n\n  train:\n    cmd: python src/train.py\n    deps:\n      - src/train.py\n      - data/features/train.pkl\n    params:\n      - params.yaml:\n          - model.n_estimators\n          - model.max_depth\n          - model.min_samples_leaf\n    outs:\n      - models/clf.pkl\n    metrics:\n      - metrics/train_metrics.json:\n          cache: false\n\n  evaluate:\n    cmd: python src/evaluate.py\n    deps:\n      - src/evaluate.py\n      - models/clf.pkl\n      - data/features/test.pkl\n    metrics:\n      - metrics/eval_metrics.json:\n          cache: false\n    plots:\n      - plots/confusion_matrix.csv:\n          cache: false\n          x: actual\n          y: predicted</code></pre>\n\n<pre><code class=\"language-yaml\"># params.yaml — tracked by DVC, also readable by Python scripts\nfeaturize:\n  test_size: 0.2\n  random_state: 42\n\nmodel:\n  n_estimators: 100\n  max_depth: 5\n  min_samples_leaf: 2</code></pre>\n\n<h3>MLflow autolog() and Custom Metrics</h3>\n<p>MLflow's <code>autolog()</code> for scikit-learn automatically captures: all parameters passed to the estimator's constructor, training metrics (training accuracy for classifiers), the fitted model as an artifact, and a feature importance plot. Custom metrics supplement autolog for domain-specific KPIs.</p>\n\n<pre><code class=\"language-python\"># src/train.py\nimport mlflow\nimport mlflow.sklearn\nimport pickle, json, time\nimport numpy as np\nfrom pathlib import Path\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.metrics import accuracy_score, f1_score, classification_report\n\n# Enable autolog before instantiating the estimator\nmlflow.sklearn.autolog(\n    log_input_examples=True,\n    log_model_signatures=True,\n    log_models=True,\n    silent=True\n)\n\nmlflow.set_tracking_uri(\"http://localhost:5000\")\nmlflow.set_experiment(\"iris-classification\")\n\nimport yaml\nparams = yaml.safe_load(open(\"params.yaml\"))[\"model\"]\n\nwith open(\"data/features/train.pkl\", \"rb\") as f:\n    X_train, y_train = pickle.load(f)\n\nwith mlflow.start_run(run_name=f\"rf-n{params['n_estimators']}-d{params['max_depth']}\"):\n    # autolog captures all RandomForestClassifier constructor params\n    clf = RandomForestClassifier(**params, random_state=42)\n    clf.fit(X_train, y_train)\n\n    # ── Custom metric: inference latency ───────────────────────────\n    sample = X_train[:1]\n    latencies = []\n    for _ in range(100):\n        t0 = time.perf_counter()\n        clf.predict(sample)\n        latencies.append((time.perf_counter() - t0) * 1000)\n\n    mlflow.log_metric(\"p50_latency_ms\", float(np.percentile(latencies, 50)))\n    mlflow.log_metric(\"p95_latency_ms\", float(np.percentile(latencies, 95)))\n    mlflow.log_metric(\"p99_latency_ms\", float(np.percentile(latencies, 99)))\n\n    # ── Save model for DVC to track ────────────────────────────────\n    Path(\"models\").mkdir(exist_ok=True)\n    with open(\"models/clf.pkl\", \"wb\") as f:\n        pickle.dump(clf, f)\n\n    # ── Write DVC metrics ─────────────────────────────────────────\n    train_acc = clf.score(X_train, y_train)\n    Path(\"metrics\").mkdir(exist_ok=True)\n    json.dump({\"train_accuracy\": train_acc, \"n_estimators\": params[\"n_estimators\"]},\n              open(\"metrics/train_metrics.json\", \"w\"))</code></pre>\n\n<h3>Model Stage Transitions via MlflowClient</h3>\n<p>Automated promotion should enforce a policy: only transition to Production if the model on the held-out test set beats the current Production model AND all model validation gates pass. Below is the promotion script that implements this policy:</p>\n\n<pre><code class=\"language-python\"># scripts/promote.py\nimport pickle, mlflow\nfrom mlflow.tracking import MlflowClient\nfrom sklearn.metrics import accuracy_score\n\nclient = MlflowClient(tracking_uri=\"http://localhost:5000\")\nMODEL_NAME = \"IrisClassifier\"\nACCURACY_THRESHOLD = 0.92\n\nwith open(\"data/features/test.pkl\", \"rb\") as f:\n    X_test, y_test = pickle.load(f)\n\n# ── Get the latest model in Staging ────────────────────────────\nstaging_versions = client.get_latest_versions(MODEL_NAME, stages=[\"Staging\"])\nif not staging_versions:\n    raise RuntimeError(\"No model in Staging. Run training first.\")\n\nstaging_mv = staging_versions[0]\nstaging_model = mlflow.sklearn.load_model(\n    f\"models:/{MODEL_NAME}/Staging\"\n)\nstaging_acc = accuracy_score(y_test, staging_model.predict(X_test))\nprint(f\"Staging model v{staging_mv.version} accuracy: {staging_acc:.4f}\")\n\n# ── Get current Production model if it exists ──────────────────\nprod_versions = client.get_latest_versions(MODEL_NAME, stages=[\"Production\"])\nif prod_versions:\n    prod_model = mlflow.sklearn.load_model(f\"models:/{MODEL_NAME}/Production\")\n    prod_acc = accuracy_score(y_test, prod_model.predict(X_test))\n    print(f\"Production model v{prod_versions[0].version} accuracy: {prod_acc:.4f}\")\nelse:\n    prod_acc = 0.0\n\n# ── Promotion gate: accuracy > threshold AND beats current prod ─\nif staging_acc >= ACCURACY_THRESHOLD and staging_acc > prod_acc:\n    client.transition_model_version_stage(\n        name=MODEL_NAME,\n        version=staging_mv.version,\n        stage=\"Production\",\n        archive_existing_versions=True\n    )\n    client.set_model_version_tag(MODEL_NAME, staging_mv.version, \"promoted_by\", \"automated-gate\")\n    print(f\"Promoted v{staging_mv.version} to Production (acc={staging_acc:.4f})\")\nelse:\n    print(f\"Promotion BLOCKED: staging_acc={staging_acc:.4f} (threshold={ACCURACY_THRESHOLD})\"\n          f\", prod_acc={prod_acc:.4f}\")</code></pre>\n\n<h3>Evidently Drift Monitoring Workflow</h3>\n<p>The monitoring workflow uses a \"reference window\" (training data snapshot) and a \"current window\" (a rolling 7-day production data window). The comparison is run on a schedule and writes alerts to a webhook if drift exceeds the threshold.</p>\n\n<pre><code class=\"language-python\"># scripts/monitor.py — Run on schedule or via cron\nimport pandas as pd, requests\nfrom evidently.report import Report\nfrom evidently.metric_preset import DataDriftPreset\nfrom evidently.metrics import DatasetDriftMetric\n\nreference = pd.read_parquet(\"data/monitoring/reference_week1.parquet\")\ncurrent   = pd.read_parquet(\"data/monitoring/current_week2.parquet\")\n\nreport = Report(metrics=[\n    DatasetDriftMetric(),\n    DataDriftPreset(num_stattest=\"ks\", cat_stattest=\"chi2\"),\n])\nreport.run(reference_data=reference, current_data=current)\nreport.save_html(\"evidently_report.html\")\n\nresult = report.as_dict()\ndataset_drift = result[\"metrics\"][0][\"result\"]\ndrift_detected = dataset_drift[\"dataset_drift\"]\ndrifted_cols   = dataset_drift[\"number_of_drifted_columns\"]\ntotal_cols     = dataset_drift[\"number_of_columns\"]\n\nprint(f\"Drift detected: {drift_detected} | {drifted_cols}/{total_cols} columns drifted\")\n\n# ── Trigger retraining via GitHub Actions webhook ──────────────\nif drift_detected:\n    GH_PAT = os.environ[\"GITHUB_PAT\"]\n    response = requests.post(\n        \"https://api.github.com/repos/myorg/ml-repo/actions/workflows/retrain.yml/dispatches\",\n        headers={\"Authorization\": f\"Bearer {GH_PAT}\", \"Accept\": \"application/vnd.github+json\"},\n        json={\"ref\": \"main\", \"inputs\": {\"reason\": \"data_drift\", \"drifted_columns\": str(drifted_cols)}}\n    )\n    print(f\"Retraining webhook response: {response.status_code}\")</code></pre>\n\n<h3>Makefile: The MLOps Entrypoint</h3>\n<pre><code class=\"language-makefile\"># Makefile\n.PHONY: setup data train evaluate monitor promote clean\n\nsetup:\n\tpip install -r requirements.txt\n\tdvc pull\n\tmlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:///mlruns.db &\n\ndata:\n\tdvc repro prepare featurize\n\ntrain:\n\tdvc repro train\n\tpython scripts/register_model.py   # Register run in MLflow registry as Staging\n\nevaluate:\n\tdvc repro evaluate\n\tdvc metrics show\n\nmonitor:\n\tpython scripts/monitor.py          # Run Evidently drift check\n\npromote:\n\tpython scripts/promote.py          # Gate-based promotion to Production\n\nall: data train evaluate monitor promote\n\nclean:\n\tdvc gc -w    # Remove cache files not referenced by current workspace</code></pre>",
+  "project": {
+    "icon": "🔁",
+    "num": 20,
+    "title": "End-to-End MLOps Pipeline with MLflow + DVC + Evidently",
+    "requirements": [
+      "DVC pipeline with 4 stages (prepare, featurize, train, evaluate) using dvc.yaml, all tracked in Git",
+      "MLflow tracking server (local, SQLite backend) with at least 5 logged experiment runs across different hyperparameters",
+      "Model registry: IrisClassifier transitions through None → Staging → Production via MlflowClient with accuracy gate",
+      "Evidently drift report comparing synthetic Week 1 vs Week 2 datasets with at least one deliberately drifted column",
+      "Promotion gate: script that only promotes Staging to Production if accuracy ≥ 0.92 AND beats current Production accuracy",
+      "Makefile with targets: make train, make evaluate, make monitor, make promote, make all"
+    ],
+    "deliverables": [
+      "dvc.yaml — 4-stage pipeline definition with deps, outs, params, and metrics",
+      "params.yaml — hyperparameter file tracked by DVC and readable by train script",
+      "src/ — Python scripts for each pipeline stage (prepare.py, featurize.py, train.py, evaluate.py)",
+      "scripts/promote.py — automated gate-based model promotion to Production",
+      "scripts/monitor.py — Evidently drift check with webhook trigger",
+      "evidently_report.html — HTML drift report comparing reference vs current datasets",
+      "Makefile — all MLOps workflow targets",
+      "metrics/eval_metrics.json — final evaluation metrics tracked by DVC"
+    ],
+    "steps": [
+      "Bootstrap the project: git init, dvc init, create directory structure (src/, data/raw/, models/, metrics/)",
+      "Add the Iris CSV dataset via dvc add and configure a local DVC remote: dvc remote add -d local /tmp/dvc-storage",
+      "Write all four src/ stage scripts (prepare.py, featurize.py, train.py, evaluate.py) with MLflow tracking in train.py",
+      "Define dvc.yaml with all four stages, their deps/outs/params/metrics, and run dvc repro to verify the pipeline",
+      "Start the MLflow server (mlflow server --port 5000) and run 5 experiments with varying n_estimators and max_depth",
+      "Write scripts/register_model.py to register the best run in the MLflow registry and transition it to Staging",
+      "Write scripts/promote.py with the accuracy gate and run make promote to transition to Production",
+      "Generate synthetic Week 1 and Week 2 dataframes, run scripts/monitor.py, and open evidently_report.html to verify the drift report"
+    ]
+  },
+  "exercises": [
+    {
+      "title": "Custom Inference Latency Metric in MLflow",
+      "description": "Modify src/train.py to measure the median and 95th-percentile inference latency (in milliseconds) by timing 1000 calls to clf.predict() on a single sample. Log these as custom MLflow metrics named p50_latency_ms and p95_latency_ms. Add a check in scripts/promote.py that blocks promotion if p95_latency_ms > 50.0, even if accuracy is above threshold.",
+      "hint": "Use time.perf_counter() before and after clf.predict() and collect latencies in a list. Use np.percentile(latencies, 95) for P95. In scripts/promote.py, retrieve the latency metric from the run: client.get_run(staging_mv.run_id).data.metrics['p95_latency_ms']"
+    },
+    {
+      "title": "Hyperparameter Comparison with DVC params.yaml",
+      "description": "Add a new section to params.yaml called 'experiment' with a field 'optimizer' (even though this is sklearn, simulate it with a different random_state). Run dvc exp run --set-param model.n_estimators=50 and again with n_estimators=200. Use dvc metrics diff and dvc params diff to compare the two experiments in the terminal.",
+      "hint": "DVC experiments (dvc exp run) are a higher-level abstraction than dvc repro — they snapshot the entire workspace state as a Git stash. Use dvc exp show --md to display a markdown table of all experiments with their params and metrics."
+    },
+    {
+      "title": "Evidently Drift Check as GitHub Actions Cron Job",
+      "description": "Create .github/workflows/drift-monitor.yml that runs on a cron schedule (every Monday at 6am UTC). The job should: install dependencies, run scripts/monitor.py, upload evidently_report.html as a GitHub Actions artifact, and post a summary comment to the most recent open pull request if drift is detected.",
+      "hint": "Use on: schedule: cron: '0 6 * * 1'. Upload the HTML report with actions/upload-artifact. Use the gh CLI (gh pr comment --body) to post drift alerts. Set GITHUB_PAT as a repository secret. Use if: always() on the artifact upload step so the report is saved even when drift triggers a non-zero exit."
+    }
+  ],
+  "resources": [
+    {
+      "title": "MLflow Tracking — Quickstart Tutorial",
+      "url": "https://mlflow.org/docs/latest/getting-started/intro-quickstart/index.html",
+      "type": "official"
+    },
+    {
+      "title": "DVC User Guide — Pipelines",
+      "url": "https://dvc.org/doc/user-guide/pipelines/defining-pipelines",
+      "type": "official"
+    },
+    {
+      "title": "Evidently AI — Getting Started",
+      "url": "https://docs.evidentlyai.com/get-started/tutorial",
+      "type": "official"
+    },
+    {
+      "title": "Chip Huyen Blog — Real-time Machine Learning Challenges",
+      "url": "https://huyenchip.com/2022/01/02/real-time-machine-learning-challenges-and-solutions.html",
+      "type": "article"
+    },
+    {
+      "title": "neptune.ai MLOps Guide",
+      "url": "https://neptune.ai/blog/mlops",
+      "type": "article"
+    },
+    {
+      "title": "Weights & Biases — A Guide to MLOps",
+      "url": "https://wandb.ai/site/solutions/mlops",
+      "type": "course"
+    },
+    {
+      "title": "MLflow Model Registry — Workflow Guide",
+      "url": "https://mlflow.org/docs/latest/model-registry.html",
+      "type": "official"
+    },
+    {
+      "title": "DVC Documentation — Get Started",
+      "url": "https://dvc.org/doc/start",
+      "type": "official"
+    },
+    {
+      "title": "Continuous Delivery for Machine Learning (CD4ML)",
+      "url": "https://martinfowler.com/articles/cd4ml.html",
+      "type": "article"
+    },
+    {
+      "title": "Great Expectations Documentation",
+      "url": "https://docs.greatexpectations.io/docs/",
+      "type": "official"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "You run dvc repro and DVC says 'Stage train is cached, skipping'. What does this mean and when is it incorrect behaviour?",
+      "options": [
+        "The stage output (models/clf.pkl) already exists on disk, so DVC skips running it regardless of whether inputs changed",
+        "DVC computed the MD5 hashes of all deps and params declared for the train stage and found them identical to a previous run, so it restores the cached output without re-running",
+        "DVC found a running MLflow experiment with the same run name and assumes training is already in progress",
+        "The stage was manually marked as skipped with dvc stage skip in a previous run"
+      ],
+      "answer": 1,
+      "explanation": "DVC uses content-addressed caching: it hashes every file listed in deps and every value in params. If the combined hash matches a previous run, DVC restores the cached outs instead of re-running. This is only incorrect if you have side effects that DVC cannot detect (e.g., the train script reads from a database not listed as a dep). The fix: declare all inputs as deps in dvc.yaml."
+    },
+    {
+      "question": "What happens to an existing Production model version when you call client.transition_model_version_stage(name, version, stage='Production', archive_existing_versions=True)?",
+      "options": [
+        "The existing Production version is deleted from the MLflow artifact store",
+        "The existing Production version is demoted to Staging for further evaluation",
+        "The existing Production version is transitioned to the Archived stage, making the new version the sole Production model",
+        "The existing Production version remains in Production, creating two simultaneous Production versions"
+      ],
+      "answer": 2,
+      "explanation": "archive_existing_versions=True atomically moves all current Production versions to Archived before promoting the new version. The Archived stage preserves the model and all its metadata — it is never deleted. This allows instant rollback: transition the archived version back to Production. Without this flag, multiple versions could be in Production simultaneously."
+    },
+    {
+      "question": "In an Evidently drift report, what is the 'reference dataset' and why does its choice matter?",
+      "options": [
+        "The reference dataset is the most recent production data; it acts as a benchmark for future batches",
+        "The reference dataset is the data used to train the model; it represents the distribution the model was optimised for — any deviation in production data is measured against this baseline",
+        "The reference dataset is a synthetic dataset generated by the data science team to represent ideal input distributions",
+        "The reference dataset is the holdout test set used during model validation"
+      ],
+      "answer": 1,
+      "explanation": "The reference dataset should be the training data (or a representative sample of it) because it captures the distribution P(X) that the model was trained on. Drift is defined as P_current(X) diverging from P_reference(X). If you choose a recent production window as reference, you lose the ability to detect gradual drift — each window looks similar to the previous one, masking long-term distribution shift."
+    },
+    {
+      "question": "Which of the following is a threshold-based retraining trigger?",
+      "options": [
+        "Retraining every Sunday at midnight regardless of model performance",
+        "Retraining when a human data scientist manually decides the model needs updating",
+        "Retraining when Evidently reports that more than 30% of feature columns have drifted, as measured by a weekly automated monitoring job",
+        "Retraining immediately after every new data record is ingested (online learning)"
+      ],
+      "answer": 2,
+      "explanation": "A threshold-based trigger fires when a quantitative metric crosses a defined threshold — in this case, the percentage of drifted columns exceeding 30%. It is automated (no human decision required) and data-driven (tied to a measurable signal). Option A is schedule-based. Option B is manual (Level 0 MLOps). Option D is online learning, which is a fundamentally different architecture from batch retraining."
+    }
+  ]
+}

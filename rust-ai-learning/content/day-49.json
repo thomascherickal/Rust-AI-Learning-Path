@@ -1,0 +1,150 @@
+{
+  "day": 49,
+  "phase": 4,
+  "week": 10,
+  "weekday": "Thursday",
+  "type": "lesson",
+  "title": "AIOps & DataOps: AI-Driven Operations & Data Pipeline Engineering",
+  "shortTitle": "AIOps & DataOps",
+  "description": "Apply AI to IT operations (AIOps): anomaly detection in logs/metrics, intelligent alerting. Then master DataOps: Airflow DAGs, dbt transformations, and Great Expectations quality gates.",
+  "topics": [
+    "aiops",
+    "anomaly-detection",
+    "log-intelligence",
+    "airflow",
+    "dbt",
+    "great-expectations",
+    "data-lineage"
+  ],
+  "estimatedTime": "4 hours",
+  "difficulty": "advanced",
+  "techPills": [
+    "python",
+    "ai"
+  ],
+  "objectives": [
+    "Define AIOps and articulate its four pillars: observe, engage, act, automate — with concrete examples for each",
+    "Implement log volume anomaly detection using Isolation Forest from scikit-learn on time-series log data",
+    "Compare the 3-sigma rule with Facebook Prophet for seasonality-aware metric anomaly detection",
+    "Understand Apache Airflow's architecture: DAGs, tasks, operators, sensors, and XComs for inter-task communication",
+    "Write a complete Airflow DAG in Python that ingests CSV data, validates it, transforms it, and loads it to a database",
+    "Define dbt models, sources, refs, and data tests to transform raw data into curated data marts",
+    "Build a Great Expectations suite with column-level expectations and run it as a validation checkpoint"
+  ],
+  "theory": "<h3>AIOps: The Four Pillars</h3>\n<p>AIOps (Artificial Intelligence for IT Operations) augments and automates the traditional IT operations lifecycle. Gartner defines four capability pillars that distinguish AIOps from conventional monitoring:</p>\n\n<table class=\"comparison-table\">\n  <tr><th>Pillar</th><th>What It Does</th><th>AI Technique</th><th>Example</th></tr>\n  <tr><td><strong>Observe</strong></td><td>Collect and correlate telemetry at scale</td><td>Stream processing, feature extraction</td><td>Ingesting 10M log lines/sec from microservices</td></tr>\n  <tr><td><strong>Engage</strong></td><td>Surface insights to the right team at the right time</td><td>NLP for log parsing, event correlation</td><td>Grouping 500 alerts into 3 root-cause incidents</td></tr>\n  <tr><td><strong>Act</strong></td><td>Recommend or execute remediation</td><td>Reinforcement learning, runbook automation</td><td>Auto-scaling a service when CPU anomaly is detected</td></tr>\n  <tr><td><strong>Automate</strong></td><td>Close the feedback loop without human intervention</td><td>Causal inference, self-healing systems</td><td>Automatically rolling back a deployment when error rate spikes</td></tr>\n</table>\n\n<h3>Log Anomaly Detection with Isolation Forest</h3>\n<p>Isolation Forest is effective for log volume anomaly detection because it isolates outliers rather than profiling normal behaviour — it requires no assumptions about data distribution and works well on high-dimensional telemetry data. The key hyperparameter is <code>contamination</code>: the expected fraction of anomalies in the dataset.</p>\n\n<pre><code class=\"language-python\">import numpy as np\nimport pandas as pd\nfrom sklearn.ensemble import IsolationForest\nfrom sklearn.preprocessing import StandardScaler\nimport matplotlib.pyplot as plt\n\n# ── Simulate hourly log volume time series ──────────────────────\nnp.random.seed(42)\nhours = 24 * 30   # 30 days of hourly data\nt = np.arange(hours)\n\n# Normal traffic: sinusoidal daily pattern + noise\nbase_volume = 1000 + 500 * np.sin(2 * np.pi * t / 24)\nnoise = np.random.normal(0, 50, hours)\nlog_volume = base_volume + noise\n\n# Inject 5 anomalies (outages, traffic spikes)\nanomaly_indices = [120, 240, 360, 480, 600]\nlog_volume[anomaly_indices] *= np.random.uniform(0.05, 0.1, len(anomaly_indices))  # drops\n\ndf = pd.DataFrame({\n    \"timestamp\": pd.date_range(\"2024-01-01\", periods=hours, freq=\"h\"),\n    \"log_volume\": log_volume\n})\n\n# ── Feature engineering: rolling statistics ──────────────────────\ndf[\"rolling_mean_6h\"] = df[\"log_volume\"].rolling(6).mean().fillna(method=\"bfill\")\ndf[\"rolling_std_6h\"]  = df[\"log_volume\"].rolling(6).std().fillna(method=\"bfill\")\ndf[\"hour_of_day\"]     = df[\"timestamp\"].dt.hour\ndf[\"day_of_week\"]     = df[\"timestamp\"].dt.dayofweek\ndf[\"lag_1h\"]          = df[\"log_volume\"].shift(1).fillna(method=\"bfill\")\ndf[\"lag_24h\"]         = df[\"log_volume\"].shift(24).fillna(method=\"bfill\")\n\n# ── Train Isolation Forest ───────────────────────────────────────\nfeatures = [\"log_volume\", \"rolling_mean_6h\", \"rolling_std_6h\",\n            \"hour_of_day\", \"day_of_week\", \"lag_1h\", \"lag_24h\"]\nX = df[features].values\n\nscaler = StandardScaler()\nX_scaled = scaler.fit_transform(X)\n\niso_forest = IsolationForest(\n    n_estimators=200,\n    contamination=0.02,   # Expect ~2% anomalies\n    random_state=42,\n    n_jobs=-1\n)\ndf[\"anomaly_score\"] = iso_forest.fit_predict(X_scaled)  # -1 = anomaly, 1 = normal\ndf[\"is_anomaly\"] = df[\"anomaly_score\"] == -1\n\ndetected = df[df[\"is_anomaly\"]]\nprint(f\"Detected {len(detected)} anomalies at hours: {detected.index.tolist()}\")\n\n# ── Alert on anomaly detection ───────────────────────────────────\nfor _, row in detected.iterrows():\n    print(f\"ALERT [{row['timestamp']}]: Log volume dropped to {row['log_volume']:.0f} \"\n          f\"(expected ~{row['rolling_mean_6h']:.0f})\")</code></pre>\n\n<h3>Metric Anomaly Detection: 3-Sigma vs Prophet</h3>\n<p>The <strong>3-sigma rule</strong> (μ ± 3σ) is fast and simple but fails for seasonal time series — it flags weekend traffic dips as anomalies because the baseline uses all data equally.</p>\n<p><strong>Facebook Prophet</strong> decomposes the time series into trend, weekly seasonality, and daily seasonality components. Anomalies are detected as points outside the uncertainty interval of the Prophet forecast — automatically accounting for expected seasonal patterns.</p>\n\n<pre><code class=\"language-python\">from prophet import Prophet\nimport pandas as pd\n\n# Prophet requires columns named 'ds' (datestamp) and 'y' (value)\ndf_prophet = df[[\"timestamp\", \"log_volume\"]].rename(\n    columns={\"timestamp\": \"ds\", \"log_volume\": \"y\"}\n)\n\nmodel = Prophet(\n    interval_width=0.99,          # 99% uncertainty interval\n    daily_seasonality=True,\n    weekly_seasonality=True,\n    yearly_seasonality=False,\n    changepoint_prior_scale=0.05  # Sensitivity to trend changes\n)\nmodel.fit(df_prophet)\n\n# Forecast for the same period\nforecast = model.predict(df_prophet)\n\n# Anomalies: actual value outside the [yhat_lower, yhat_upper] band\nanomalies = df_prophet[\n    (df_prophet[\"y\"] < forecast[\"yhat_lower\"]) |\n    (df_prophet[\"y\"] > forecast[\"yhat_upper\"])\n]\nprint(f\"Prophet detected {len(anomalies)} anomalies (vs 3-sigma: may overfit weekends)\")</code></pre>\n\n<h3>Apache Airflow Architecture</h3>\n<p>Airflow is a platform for authoring, scheduling, and monitoring data pipelines as Directed Acyclic Graphs (DAGs). The key architectural components are:</p>\n<ul>\n  <li><strong>Scheduler:</strong> Parses DAG files and schedules task instances. Uses Celery or Kubernetes executor to distribute work.</li>\n  <li><strong>Workers:</strong> Execute individual tasks. Can be Python functions (PythonOperator), shell commands (BashOperator), or any sensor/operator from the provider ecosystem.</li>\n  <li><strong>Metadata Database:</strong> PostgreSQL/MySQL stores all DAG run state, task instance status, XCom values, and connection credentials.</li>\n  <li><strong>Web Server:</strong> FastAPI-based UI for monitoring DAG runs, viewing logs, and triggering runs manually.</li>\n  <li><strong>XComs (Cross-Communications):</strong> Key-value pairs pushed by one task and pulled by another — the primary mechanism for passing data between tasks within a DAG run.</li>\n</ul>\n\n<h3>Complete Airflow DAG: CSV Ingest → Validate → Transform → Load</h3>\n<pre><code class=\"language-python\"># dags/etl_pipeline.py\nfrom datetime import datetime, timedelta\nfrom airflow import DAG\nfrom airflow.operators.python import PythonOperator\nfrom airflow.operators.bash import BashOperator\nfrom airflow.sensors.filesystem import FileSensor\nimport pandas as pd, logging, os\n\nlogger = logging.getLogger(__name__)\n\ndefault_args = {\n    \"owner\": \"data-engineering\",\n    \"depends_on_past\": False,\n    \"start_date\": datetime(2024, 1, 1),\n    \"email_on_failure\": True,\n    \"email\": [\"alerts@company.com\"],\n    \"retries\": 2,\n    \"retry_delay\": timedelta(minutes=5),\n}\n\ndef validate_csv(**context):\n    \"\"\"Check CSV has expected columns and no critical nulls.\"\"\"\n    path = context[\"templates_dict\"][\"csv_path\"]\n    df = pd.read_csv(path)\n    required_cols = {\"trip_id\", \"pickup_datetime\", \"fare_amount\", \"passenger_count\"}\n    missing = required_cols - set(df.columns)\n    if missing:\n        raise ValueError(f\"CSV missing required columns: {missing}\")\n    null_fares = df[\"fare_amount\"].isna().sum()\n    if null_fares > len(df) * 0.05:\n        raise ValueError(f\"Too many null fares: {null_fares} ({null_fares/len(df):.1%})\")\n    logger.info(f\"Validation passed: {len(df)} rows, all required columns present\")\n    # Push row count to XCom for downstream tasks\n    context[\"ti\"].xcom_push(key=\"row_count\", value=len(df))\n\ndef transform_csv(**context):\n    \"\"\"Clean and aggregate: compute daily revenue per passenger count.\"\"\"\n    ti = context[\"ti\"]\n    row_count = ti.xcom_pull(task_ids=\"validate\", key=\"row_count\")\n    logger.info(f\"Transforming {row_count} rows\")\n    df = pd.read_csv(\"/tmp/trips.csv\", parse_dates=[\"pickup_datetime\"])\n    df[\"date\"] = df[\"pickup_datetime\"].dt.date\n    df = df[df[\"fare_amount\"] > 0]   # Remove invalid fares\n    daily = df.groupby([\"date\", \"passenger_count\"]).agg(\n        total_fare=(\"fare_amount\", \"sum\"),\n        trip_count=(\"trip_id\", \"count\"),\n        avg_fare=(\"fare_amount\", \"mean\")\n    ).reset_index()\n    daily.to_parquet(\"/tmp/daily_revenue.parquet\", index=False)\n    ti.xcom_push(key=\"output_rows\", value=len(daily))\n\ndef load_to_db(**context):\n    \"\"\"Load transformed data to PostgreSQL.\"\"\"\n    from airflow.hooks.postgres_hook import PostgresHook\n    df = pd.read_parquet(\"/tmp/daily_revenue.parquet\")\n    hook = PostgresHook(postgres_conn_id=\"postgres_default\")\n    engine = hook.get_sqlalchemy_engine()\n    df.to_sql(\"fct_daily_revenue\", engine, if_exists=\"append\", index=False, method=\"multi\")\n    row_count = context[\"ti\"].xcom_pull(task_ids=\"transform\", key=\"output_rows\")\n    logger.info(f\"Loaded {row_count} rows to fct_daily_revenue\")\n\nwith DAG(\n    dag_id=\"csv_etl_pipeline\",\n    default_args=default_args,\n    schedule=\"@daily\",\n    catchup=False,\n    tags=[\"etl\", \"trips\"],\n    doc_md=\"\"\"### CSV ETL Pipeline\nIngest → validate → transform → load daily trip data.\"\"\",\n) as dag:\n    wait_for_file = FileSensor(\n        task_id=\"wait_for_file\",\n        filepath=\"/tmp/trips.csv\",\n        poke_interval=30,\n        timeout=600,\n        mode=\"poke\",\n    )\n    validate = PythonOperator(\n        task_id=\"validate\",\n        python_callable=validate_csv,\n        templates_dict={\"csv_path\": \"/tmp/trips.csv\"},\n    )\n    transform = PythonOperator(\n        task_id=\"transform\",\n        python_callable=transform_csv,\n    )\n    load = PythonOperator(\n        task_id=\"load\",\n        python_callable=load_to_db,\n    )\n    cleanup = BashOperator(\n        task_id=\"cleanup\",\n        bash_command=\"rm -f /tmp/trips.csv /tmp/daily_revenue.parquet\",\n        trigger_rule=\"all_done\",   # Run even if upstream tasks fail\n    )\n\n    wait_for_file >> validate >> transform >> load >> cleanup</code></pre>\n\n<h3>dbt: Transform Raw Data into Analytics-Ready Models</h3>\n<p>dbt (data build tool) turns SQL SELECT statements into versioned, tested data transformations. The key concepts: <strong>models</strong> (SQL files that define a table or view), <strong>ref()</strong> (reference other models, building the DAG), <strong>sources()</strong> (reference raw tables with freshness checks), <strong>tests</strong> (schema.yml tests run by dbt test).</p>\n\n<pre><code class=\"language-sql\">-- models/staging/stg_trips.sql\n-- Staging model: clean and standardise raw trip data\n{{ config(materialized='view') }}   -- Run as a view, not a table\n\nWITH source AS (\n    SELECT * FROM {{ source('raw', 'nyc_taxi_trips') }}  -- Reference raw source\n),\ncleaned AS (\n    SELECT\n        trip_id,\n        CAST(pickup_datetime AS TIMESTAMP)  AS pickup_datetime,\n        CAST(dropoff_datetime AS TIMESTAMP) AS dropoff_datetime,\n        passenger_count,\n        ROUND(CAST(fare_amount AS NUMERIC), 2) AS fare_amount,\n        -- Normalise payment type\n        CASE payment_type\n            WHEN '1' THEN 'credit_card'\n            WHEN '2' THEN 'cash'\n            ELSE 'other'\n        END AS payment_type\n    FROM source\n    WHERE fare_amount > 0\n      AND passenger_count BETWEEN 1 AND 6  -- Remove data quality issues\n      AND pickup_datetime IS NOT NULL\n)\nSELECT * FROM cleaned</code></pre>\n\n<pre><code class=\"language-sql\">-- models/marts/fct_daily_revenue.sql\n-- Fact table: aggregate daily revenue by payment type\n{{ config(materialized='table', indexes=[{'columns': ['trip_date']}]) }}\n\nSELECT\n    DATE(pickup_datetime)   AS trip_date,\n    payment_type,\n    COUNT(*)                AS trip_count,\n    SUM(fare_amount)        AS total_revenue,\n    AVG(fare_amount)        AS avg_fare,\n    PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY fare_amount) AS median_fare\nFROM {{ ref('stg_trips') }}   -- ref() builds the dependency DAG\nGROUP BY 1, 2</code></pre>\n\n<pre><code class=\"language-yaml\"># models/staging/schema.yml — dbt tests\nversion: 2\n\nsources:\n  - name: raw\n    database: my_db\n    schema: raw\n    freshness:\n      warn_after: {count: 24, period: hour}\n      error_after: {count: 48, period: hour}\n    tables:\n      - name: nyc_taxi_trips\n        loaded_at_field: pickup_datetime\n\nmodels:\n  - name: stg_trips\n    description: \"Cleaned and standardised trip records\"\n    columns:\n      - name: trip_id\n        tests: [unique, not_null]\n      - name: fare_amount\n        tests:\n          - not_null\n          - dbt_utils.accepted_range:\n              min_value: 0\n              max_value: 500\n      - name: payment_type\n        tests:\n          - accepted_values:\n              values: ['credit_card', 'cash', 'other']</code></pre>\n\n<h3>Great Expectations: Data Quality Suites</h3>\n<p>Great Expectations organises validation logic into <strong>Expectation Suites</strong> (collections of expectations) and runs them via <strong>Checkpoints</strong> (which connect a suite to a data source). A Checkpoint can be invoked from Airflow, dbt, or CI/CD.</p>\n\n<pre><code class=\"language-python\">import great_expectations as gx\nfrom great_expectations.core.batch import RuntimeBatchRequest\nimport pandas as pd\n\ncontext = gx.get_context()   # Loads great_expectations.yml\n\n# ── Create or load a suite ────────────────────────────────────────\nsuite = context.add_or_update_expectation_suite(\"trips_suite\")\n\n# ── Add expectations programmatically ────────────────────────────\nvalidator = context.get_validator(\n    batch_request=RuntimeBatchRequest(\n        datasource_name=\"my_pandas_datasource\",\n        data_connector_name=\"runtime_data_connector\",\n        data_asset_name=\"nyc_trips\",\n        runtime_parameters={\"batch_data\": pd.read_csv(\"/tmp/trips.csv\")},\n        batch_identifiers={\"run_date\": \"2024-01-15\"},\n    ),\n    expectation_suite_name=\"trips_suite\",\n)\n\nvalidator.expect_column_values_to_not_be_null(\"trip_id\")\nvalidator.expect_column_values_to_not_be_null(\"fare_amount\")\nvalidator.expect_column_values_to_be_between(\"fare_amount\", min_value=0, max_value=500)\nvalidator.expect_column_values_to_be_in_set(\"payment_type\", [\"credit_card\", \"cash\", \"other\"])\nvalidator.expect_column_mean_to_be_between(\"fare_amount\", min_value=8.0, max_value=25.0)\nvalidator.expect_table_row_count_to_be_between(min_value=100, max_value=10_000_000)\n\nvalidator.save_expectation_suite()\n\n# ── Create a Checkpoint that ties the suite to a data source ─────\ncheckpoint = context.add_or_update_checkpoint(\n    name=\"trips_checkpoint\",\n    validations=[{\n        \"batch_request\": RuntimeBatchRequest(...),  # same as above\n        \"expectation_suite_name\": \"trips_suite\",\n    }],\n    action_list=[\n        {\"name\": \"store_validation_result\", \"action\": {\"class_name\": \"StoreValidationResultAction\"}},\n        {\"name\": \"update_data_docs\", \"action\": {\"class_name\": \"UpdateDataDocsAction\"}},\n    ]\n)\n\nresults = checkpoint.run()\nif not results.success:\n    failed = [r for r in results.list_validation_results() if not r.success]\n    raise ValueError(f\"Data quality checks failed: {[str(f) for f in failed]}\")</code></pre>\n\n<h3>Data Lineage: OpenLineage and Why It Matters</h3>\n<p>Data lineage answers: \"Where did this column come from? Which jobs wrote to this table? If the source data changes, which downstream models are affected?\" Without lineage, debugging data quality incidents requires manual archaeology through dozens of ETL scripts.</p>\n<p><strong>OpenLineage</strong> is an open standard for capturing lineage metadata at runtime — producers (Airflow, Spark, dbt) emit events via the OpenLineage API. <strong>Marquez</strong> is the reference metadata server that stores and visualises these events. DataHub and Apache Atlas provide richer data catalog capabilities built on similar lineage concepts.</p>",
+  "exercises": [
+    {
+      "title": "Airflow DAG: Daily Weather Data to Parquet",
+      "description": "Write an Airflow DAG named 'weather_ingest' that runs daily and: (1) uses a PythonOperator to fetch current weather data from the Open-Meteo API (https://api.open-meteo.com/v1/forecast?latitude=40.71&longitude=-74.01&hourly=temperature_2m — no API key needed); (2) converts the JSON response to a Pandas DataFrame; (3) saves it as a Parquet file with the run date in the filename (e.g., weather_2024-01-15.parquet). Use XCom to pass the file path from the fetch task to the save task.",
+      "hint": "Use from airflow.models import Variable for any configurable params. Use context['ds'] (execution date as string) in the PythonOperator callable via **context. The Open-Meteo API is free and requires no authentication — fetch with requests.get(url).json(). The response has 'hourly': {'time': [...], 'temperature_2m': [...]}"
+    },
+    {
+      "title": "dbt Model: Daily Revenue with Uniqueness Test",
+      "description": "Using a local PostgreSQL database with a raw orders table (columns: order_id, customer_id, order_date, amount, status), create two dbt models: (1) stg_orders (view) that filters only 'completed' orders and casts amount to NUMERIC(10,2); (2) fct_daily_revenue (table) that aggregates to one row per date with total_revenue and order_count. Add dbt schema.yml tests: not_null and unique on the date column of fct_daily_revenue. Run dbt run && dbt test.",
+      "hint": "Use dbt init orders_project to scaffold the project. Put models in models/staging/ and models/marts/. Use {{ config(materialized='table') }} in fct_daily_revenue. Run dbt debug first to verify your profiles.yml connection. The unique test on date ensures no duplicate aggregation rows."
+    },
+    {
+      "title": "Great Expectations Suite on Sample CSV",
+      "description": "Download any CSV with at least 5 columns (e.g., the Titanic dataset from https://raw.githubusercontent.com/datasciencedojo/datasets/master/titanic.csv). Create a Great Expectations suite named 'titanic_suite' with exactly 5 expectations: (1) expect_column_values_to_not_be_null on 'PassengerId'; (2) expect_column_values_to_be_between on 'Age' (0 to 120); (3) expect_column_values_to_be_in_set on 'Sex' (['male', 'female']); (4) expect_column_mean_to_be_between on 'Fare' (20, 50); (5) expect_table_row_count_to_be_between (800, 1000). Run the checkpoint and inspect the HTML Data Docs report.",
+      "hint": "Run great_expectations init to bootstrap the project. Use context.open_data_docs() to launch the HTML report in your browser. If a column has nulls that fail not_null, use mostly=0.95 to allow up to 5% nulls: validator.expect_column_values_to_not_be_null('Age', mostly=0.95)"
+    }
+  ],
+  "resources": [
+    {
+      "title": "Apache Airflow Documentation",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/index.html",
+      "type": "official"
+    },
+    {
+      "title": "dbt Documentation — Getting Started",
+      "url": "https://docs.getdbt.com/docs/introduction",
+      "type": "official"
+    },
+    {
+      "title": "Great Expectations Documentation",
+      "url": "https://docs.greatexpectations.io/docs/",
+      "type": "official"
+    },
+    {
+      "title": "Prophet by Meta — Forecasting at Scale",
+      "url": "https://facebook.github.io/prophet/docs/quick_start.html",
+      "type": "official"
+    },
+    {
+      "title": "OpenLineage Specification",
+      "url": "https://openlineage.io/docs/",
+      "type": "official"
+    },
+    {
+      "title": "Apache Airflow — Docker Compose Quickstart",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html",
+      "type": "official"
+    },
+    {
+      "title": "dbt Best Practices Guide",
+      "url": "https://docs.getdbt.com/guides/best-practices",
+      "type": "official"
+    },
+    {
+      "title": "Great Expectations — Getting Started Tutorial",
+      "url": "https://docs.greatexpectations.io/docs/tutorials/getting_started/tutorial_overview",
+      "type": "official"
+    },
+    {
+      "title": "OpenLineage — GitHub Repository",
+      "url": "https://github.com/OpenLineage/OpenLineage",
+      "type": "tool"
+    },
+    {
+      "title": "Marquez — OpenLineage Reference Implementation (GitHub)",
+      "url": "https://github.com/MarquezProject/marquez",
+      "type": "tool"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "An Airflow DAG is scheduled with schedule='@daily' and catchup=False. It was paused for 2 weeks and then re-enabled. How many DAG runs will Airflow immediately trigger?",
+      "options": [
+        "14 runs — one for each day the DAG was paused",
+        "2 runs — the latest missed run and the current run",
+        "1 run — only the most recent missed run or the next scheduled run",
+        "0 runs — Airflow requires a manual trigger after being re-enabled"
+      ],
+      "answer": 2,
+      "explanation": "With catchup=False, Airflow only triggers the most recent run when a paused DAG is re-enabled — it does not backfill missed runs. With catchup=True (the default), Airflow would trigger all 14 missed runs sequentially. catchup=False is the recommended production setting for most data pipelines to prevent overwhelming downstream systems."
+    },
+    {
+      "question": "In dbt, what does the ref() function do that makes it essential for pipeline correctness?",
+      "options": [
+        "ref() automatically refreshes the model if the source data has changed since the last run",
+        "ref() creates a foreign key relationship in the database between the referencing and referenced tables",
+        "ref() builds a DAG between dbt models so that dbt run executes models in dependency order, and dbt test knows which upstream models to check first",
+        "ref() caches the result of the referenced model in memory for faster access during the current run"
+      ],
+      "answer": 2,
+      "explanation": "ref('model_name') does two things: (1) at compile time, it resolves to the correct fully-qualified table name for the current target environment (dev vs prod); (2) it tells dbt's DAG compiler that the current model depends on 'model_name', ensuring correct execution order. Without ref(), dbt cannot determine model dependencies and you must manually order your runs."
+    },
+    {
+      "question": "What is the difference between a Great Expectations Checkpoint and a Validation in the context of a production data pipeline?",
+      "options": [
+        "A Checkpoint validates data in memory; a Validation validates data in a database",
+        "A Checkpoint is a saved configuration that pairs an Expectation Suite with a Data Source and specifies post-validation actions (like storing results and updating Data Docs); a Validation is a single run of expectations against a batch of data",
+        "A Checkpoint runs all suites in the project; a Validation runs only a single suite",
+        "A Checkpoint blocks the pipeline on failure; a Validation only logs warnings"
+      ],
+      "answer": 1,
+      "explanation": "A Checkpoint is a reusable, saveable object that bundles: which batch of data to validate, which Expectation Suite to run, and what Actions to take after validation (store results, update HTML Data Docs, send alerts). Running checkpoint.run() triggers a Validation Result. This is the recommended way to integrate GE into Airflow — the Airflow task calls checkpoint.run() and raises an exception if results.success is False."
+    },
+    {
+      "question": "How does AIOps differ from traditional monitoring with threshold-based alerting (e.g., alert when CPU > 80%)?",
+      "options": [
+        "AIOps uses cloud-based monitoring services while traditional monitoring is on-premises",
+        "AIOps monitors more metrics per second than traditional alerting tools can handle",
+        "AIOps uses ML to detect anomalies contextually (accounting for seasonality and correlations across systems), correlates thousands of raw alerts into a few root-cause incidents, and can recommend or execute automated remediation",
+        "AIOps is a marketing term for traditional monitoring with a modern dashboard"
+      ],
+      "answer": 2,
+      "explanation": "Threshold alerting fires when a metric crosses a fixed value, generating thousands of individual alerts during an incident. AIOps addresses three limitations: (1) context-awareness — ML models know that Sunday traffic is expected to be lower, so a 40% drop on Sunday is not an anomaly; (2) alert correlation — grouping 500 related alerts into one incident with a probable root cause; (3) automated action — executing runbooks or rolling back deployments without pager fatigue."
+    }
+  ]
+}

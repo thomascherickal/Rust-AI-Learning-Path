@@ -1,0 +1,122 @@
+{
+  "day": 30,
+  "phase": 3,
+  "week": 6,
+  "weekday": "Thursday",
+  "type": "lesson",
+  "title": "LangChain, LlamaIndex & LiteLLM: LLM Orchestration Frameworks",
+  "shortTitle": "LangChain & LlamaIndex",
+  "description": "Master the three pillars of LLM application development: LangChain for chains and agents, LlamaIndex for document indexing, and LiteLLM for model-agnostic routing across OpenAI, Anthropic, and local models.",
+  "topics": [
+    "langchain",
+    "llamaindex",
+    "litellm",
+    "chains",
+    "runnables",
+    "prompt-templates",
+    "llm-routing"
+  ],
+  "estimatedTime": "4 hours",
+  "difficulty": "advanced",
+  "techPills": [
+    "python",
+    "ai"
+  ],
+  "objectives": [
+    "Build LangChain LCEL (LangChain Expression Language) chains with pipe operator composition",
+    "Use LlamaIndex to index documents, build a query engine, and retrieve context-aware answers",
+    "Route LLM calls across providers (OpenAI, Anthropic, Ollama) with LiteLLM's unified API",
+    "Implement prompt templates with ChatPromptTemplate and structured output parsing",
+    "Add memory to conversational chains with ConversationBufferWindowMemory",
+    "Monitor and trace LLM calls with LangSmith or local logging"
+  ],
+  "theory": "<h3>The LLM Orchestration Landscape</h3>\n<table class=\"comparison-table\">\n  <tr><th>Framework</th><th>Primary Use Case</th><th>Key Abstraction</th></tr>\n  <tr><td>LangChain</td><td>Chains, agents, tool use</td><td>LCEL Runnable pipeline</td></tr>\n  <tr><td>LlamaIndex</td><td>Document indexing + RAG</td><td>Index + QueryEngine</td></tr>\n  <tr><td>LiteLLM</td><td>Multi-provider LLM routing</td><td>Unified completion() API</td></tr>\n</table>\n\n<h3>LangChain LCEL: Chains with the Pipe Operator</h3>\n<pre><code class=\"language-python\">from langchain_core.prompts import ChatPromptTemplate\nfrom langchain_core.output_parsers import StrOutputParser, JsonOutputParser\nfrom langchain_openai import ChatOpenAI\nfrom pydantic import BaseModel\n\n# Simple chain: prompt | llm | parser\nllm = ChatOpenAI(model=\"gpt-4o-mini\", temperature=0)\n\nprompt = ChatPromptTemplate.from_messages([\n    (\"system\", \"You are an expert AI engineer. Answer concisely.\"),\n    (\"human\", \"{question}\"),\n])\n\nchain = prompt | llm | StrOutputParser()\nanswer = chain.invoke({\"question\": \"What is LoRA fine-tuning?\"})\nprint(answer)\n\n# Structured output chain\nclass ModelAnalysis(BaseModel):\n    name: str\n    params_billion: float\n    use_case: str\n    strengths: list[str]\n\njson_chain = prompt | llm.with_structured_output(ModelAnalysis)\nanalysis = json_chain.invoke({\"question\": \"Analyse the LLaMA-3 8B model.\"})\nprint(f\"Model: {analysis.name}, Params: {analysis.params_billion}B\")</code></pre>\n\n<h3>Conversational Chain with Memory</h3>\n<pre><code class=\"language-python\">from langchain.memory import ConversationBufferWindowMemory\nfrom langchain.chains import ConversationChain\nfrom langchain_core.prompts import PromptTemplate\n\nmemory = ConversationBufferWindowMemory(k=10)  # Keep last 10 exchanges\n\nconv_prompt = PromptTemplate(\n    input_variables=[\"history\", \"input\"],\n    template='''You are a Rust + AI tutor. Be precise and technical.\n\nCurrent conversation:\n{history}\nHuman: {input}\nAI:'''\n)\n\nconversation = ConversationChain(\n    llm=ChatOpenAI(model=\"gpt-4o-mini\"),\n    prompt=conv_prompt,\n    memory=memory,\n    verbose=True,\n)\n\nprint(conversation.predict(input=\"What is Tokio?\"))\nprint(conversation.predict(input=\"How does it compare to async-std?\"))\nprint(conversation.predict(input=\"Show me a code example\"))  # LLM has context</code></pre>\n\n<h3>LlamaIndex: Document Indexing and Query Engine</h3>\n<pre><code class=\"language-python\">from llama_index.core import VectorStoreIndex, SimpleDirectoryReader, Settings\nfrom llama_index.llms.openai import OpenAI\nfrom llama_index.embeddings.openai import OpenAIEmbedding\n\n# Configure models\nSettings.llm = OpenAI(model=\"gpt-4o-mini\")\nSettings.embed_model = OpenAIEmbedding(model=\"text-embedding-3-small\")\n\n# Load and index documents\ndocuments = SimpleDirectoryReader(\"./docs\").load_data()\nindex = VectorStoreIndex.from_documents(documents)\n\n# Persist index to disk\nindex.storage_context.persist(persist_dir=\"./index_store\")\n\n# Query engine\nquery_engine = index.as_query_engine(similarity_top_k=3)\nresponse = query_engine.query(\"How does Rust's ownership system prevent memory leaks?\")\nprint(str(response))\nprint(\"\nSources:\")\nfor node in response.source_nodes:\n    print(f\"  - {node.metadata.get('file_name')}: score={node.score:.3f}\")</code></pre>\n\n<h3>LiteLLM: Unified Multi-Provider API</h3>\n<pre><code class=\"language-python\">import litellm\nfrom litellm import completion\n\n# LiteLLM provides identical API across ALL providers\nmodels = [\n    \"gpt-4o-mini\",                # OpenAI\n    \"claude-3-haiku-20240307\",    # Anthropic\n    \"ollama/llama3\",              # Local Ollama\n    \"groq/llama-3.1-8b-instant\",  # Groq (fast inference)\n]\n\nquestion = \"Explain transformer attention in one sentence.\"\n\nfor model in models:\n    try:\n        resp = completion(\n            model=model,\n            messages=[{\"role\": \"user\", \"content\": question}],\n            max_tokens=100,\n        )\n        print(f\"[{model}]: {resp.choices[0].message.content}\")\n        print(f\"  Tokens: {resp.usage.total_tokens}, Cost: ${litellm.completion_cost(resp):.5f}\")\n    except Exception as e:\n        print(f\"[{model}]: Error — {e}\")\n\n# Fallback: try models in order until one succeeds\nfrom litellm import Router\nrouter = Router(model_list=[\n    {\"model_name\": \"fast\", \"litellm_params\": {\"model\": \"groq/llama-3.1-8b-instant\"}},\n    {\"model_name\": \"fast\", \"litellm_params\": {\"model\": \"gpt-4o-mini\"}},\n], fallbacks=[{\"fast\": [\"gpt-4o-mini\"]}])\nresp = router.completion(model=\"fast\", messages=[{\"role\":\"user\",\"content\":\"Hi\"}])</code></pre>\n\n<div class=\"info-box tip\">💡 <strong>LCEL Streaming:</strong> Any LCEL chain supports streaming: <code>for chunk in chain.stream({\"question\": \"...\"}):\n    print(chunk, end=\"\", flush=True)</code>. This works transparently across all LangChain LLM providers without changing the chain definition.</div>",
+  "resources": [
+    {
+      "title": "LangChain Python Documentation",
+      "url": "https://python.langchain.com/docs/",
+      "type": "official"
+    },
+    {
+      "title": "LangChain Expression Language (LCEL)",
+      "url": "https://python.langchain.com/docs/expression_language/",
+      "type": "official"
+    },
+    {
+      "title": "LlamaIndex Documentation",
+      "url": "https://docs.llamaindex.ai/en/stable/",
+      "type": "official"
+    },
+    {
+      "title": "LiteLLM Documentation",
+      "url": "https://docs.litellm.ai/docs/",
+      "type": "official"
+    },
+    {
+      "title": "LangSmith — LLM Observability",
+      "url": "https://www.langchain.com/langsmith",
+      "type": "tool"
+    },
+    {
+      "title": "Ollama — Run LLMs Locally",
+      "url": "https://ollama.com/",
+      "type": "tool"
+    },
+    {
+      "title": "LangChain GitHub Repository",
+      "url": "https://github.com/langchain-ai/langchain",
+      "type": "github"
+    },
+    {
+      "title": "LlamaIndex GitHub Repository",
+      "url": "https://github.com/run-llama/llama_index",
+      "type": "github"
+    },
+    {
+      "title": "LiteLLM GitHub Repository",
+      "url": "https://github.com/BerriAI/litellm",
+      "type": "github"
+    },
+    {
+      "title": "Pydantic Documentation",
+      "url": "https://docs.pydantic.dev/latest/",
+      "type": "official"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "Build a code review chain",
+      "description": "Build a LangChain LCEL chain that: (1) takes a Python code snippet as input, (2) uses a system prompt saying you are a senior engineer, (3) returns a structured review with fields: bugs, suggestions, quality_score (1-10). Use with_structured_output() with a Pydantic model.",
+      "hint": "Define a CodeReview(BaseModel) with bugs: list[str], suggestions: list[str], quality_score: int. Pass it to llm.with_structured_output(CodeReview)."
+    },
+    {
+      "title": "Index and query your notes",
+      "description": "Take any folder of markdown or text files. Use LlamaIndex to create a VectorStoreIndex, persist it to disk, and build a query engine. Ask 3 different questions and print answers with source citations.",
+      "hint": "Use SimpleDirectoryReader with required_exts=['.md', '.txt']. After first run, load from persisted index with StorageContext.from_defaults(persist_dir=...)."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is LCEL's pipe operator `|` used for in LangChain?",
+      "options": [
+        "It performs OR operations on booleans",
+        "It composes Runnable objects into a sequential chain where each component's output feeds the next input",
+        "It merges two prompts",
+        "It enables parallel execution"
+      ],
+      "answer": 1,
+      "explanation": "LCEL's | operator creates a RunnableSequence. `prompt | llm | parser` means: invoke prompt, pass result to llm, pass result to parser. This makes chain composition declarative, readable, and type-safe."
+    },
+    {
+      "question": "What does LiteLLM's Router provide over direct API calls?",
+      "options": [
+        "Faster responses",
+        "Automatic fallback across providers, load balancing, and cost tracking with a single unified API signature",
+        "GPU acceleration",
+        "Local model hosting"
+      ],
+      "answer": 1,
+      "explanation": "LiteLLM Router abstracts away provider-specific APIs and handles failover automatically. If Groq is down, it falls back to OpenAI. This prevents single-provider outages from breaking your application."
+    }
+  ]
+}
